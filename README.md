@@ -4,7 +4,7 @@
 
 Fun, free and fulfilling activities to do instead of falling into a screen.
 
-Instead is a browser extension for Chrome and Firefox. Open a site on your list and you land on a page suggesting something better to do. Its website, with a live demo, is served from this repo on GitHub Pages.
+Instead is a browser extension for Chrome, Firefox and Safari on iPhone. Open a site on your list and you land on a page suggesting something better to do. Its website, with a live demo, is served from this repo on GitHub Pages.
 
 Instead has no server and collects nothing. Its settings live in your browser, which syncs them between your devices if you've turned on syncing. The [privacy page](https://jackbush.github.io/instead/privacy.html) (`privacy.html`) has the details.
 
@@ -37,12 +37,13 @@ Build everything (it needs only Node 22 or later and `zip`; there are no depende
 npm run build
 ```
 
-This makes three flat builds in `dist/`: one for each browser, `dist/chrome/` and `dist/firefox/`, each with only its browser's manifest keys, and the website, `dist/site/`. Their zips, `dist/instead-chrome.zip` and `dist/instead-firefox.zip`, are what you upload to each store. The website is published from `dist/site/` by `.github/workflows/pages.yml` on every push to main.
+This makes four flat builds in `dist/`: one for each browser, `dist/chrome/`, `dist/firefox/` and `dist/safari/`, each with only its browser's manifest keys, and the website, `dist/site/`. Their zips, `dist/instead-chrome.zip` and `dist/instead-firefox.zip`, are what you upload to each store. The website is published from `dist/site/` by `.github/workflows/pages.yml` on every push to main.
 
 To install it from the build:
 
 - **Chrome:** open `chrome://extensions`, turn on Developer mode, choose Load unpacked, and pick `dist/chrome`.
 - **Firefox:** open `about:debugging#/runtime/this-firefox`, choose Load Temporary Add-on, and pick `dist/firefox/manifest.json`. It's removed when Firefox restarts; to keep it, use Firefox Developer Edition: set `xpinstall.signatures.required` to false in `about:config`, then install `dist/instead-firefox.zip` from `about:addons` with Install Add-on From File. Or have Mozilla sign it for free as an unlisted add-on. If settings ask for permission under the sites, click Allow.
+- **Safari on iPhone:** open `apple/Instead.xcodeproj` in Xcode and run the Instead scheme on a simulator or a phone. The extension target runs `scripts/build.sh` and copies `dist/safari` into the app, so it needs Node 22 or later (from Homebrew or nvm). Then in Safari, open any website, tap the button at the left of the address bar, choose Manage Extensions and turn Instead on. Safari doesn't grant site access at install, so settings show an Allow button under the sites. To run it on a phone or send it to the App Store, set a development team under Signing & Capabilities.
 
 Instead will be available soon on [Firefox Add-ons](https://addons.mozilla.org/en-GB/firefox/addon/instead-do-this/) and the [Chrome Web Store](https://chromewebstore.google.com/detail/pjlabllieiaoigjcolbkjafijbgomeoh). `npm run lint` builds and checks the Firefox build with Mozilla's `web-ext` tool; like signing with it, that needs Node 22, as it crashes on Node 24.
 
@@ -70,6 +71,7 @@ Where things live:
 
 - `src/page/`: the suggestion page (`demo.html`, `app.js`), which the extension opens and the website shows as a live demo, and the list of every suggestion (`list.html`, `list.js`)
 - `src/extension/`: the manifest, redirect rules (`worker.js`), in-page watcher (`content.js`) and settings page
+- `apple/`: the Xcode project for the app that carries the Safari extension. It has no extension code of its own: Xcode runs `scripts/build.sh` and copies in `dist/safari`
 - `src/shared/`: what both need
   - `background.js` and `okhsl.js`: the gradient and colour maths
   - `brand.css`: shared colour fallbacks, line weight, warning icon and pill buttons
