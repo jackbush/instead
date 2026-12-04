@@ -5,7 +5,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import {
   PRESETS, DEFAULT_SITES, presetSites, redirectedSites, allowedPages, normaliseSite, normaliseException,
-  originFor, siteFor, isException, exceptionFilter,
+  originFor, siteFor, isException, exceptionFilter, siteRegex,
 } from "../src/shared/settings.js";
 
 // Chrome's documented urlFilter semantics, for the `||` and `^` tokens only:
@@ -157,6 +157,20 @@ describe("normaliseException", () => {
 describe("originFor / exceptionFilter", () => {
   test("originFor", () => assert.equal(originFor("reddit.com"), "*://*.reddit.com/*"));
   test("exceptionFilter", () => assert.equal(exceptionFilter("reddit.com/r/x"), "||reddit.com/r/x^"));
+});
+
+describe("siteRegex", () => {
+  const matches = (url) => new RegExp(siteRegex("reddit.com")).test(url);
+  test("matches the site and its subdomains, with any path or port", () => {
+    for (const url of ["https://reddit.com", "https://reddit.com/", "http://www.reddit.com/r/x?y=1#z",
+      "https://old.reddit.com:443/r/x", "https://reddit.com?x", "https://reddit.com#x"]) assert.ok(matches(url), url);
+  });
+  test("leaves every other site alone", () => {
+    for (const url of ["https://example.org/", "https://notreddit.com/", "https://reddit.com.evil.org/",
+      "https://redditXcom/", "https://example.org/?u=https://reddit.com/", "https://example.org/reddit.com"]) {
+      assert.ok(!matches(url), url);
+    }
+  });
 });
 
 describe("siteFor", () => {
@@ -423,6 +437,24 @@ describe("saveLists / getLists with a stub storage", () => {
     assert.equal(lists.otherSitesOn, false);
     assert.equal(lists.exceptionsOn, false);
     assert.equal(lists.customOn, false);
+  });
+  const NEWS = [
+    "bbc.co.uk", "bbc.com", "cnn.com", "foxnews.com", "nytimes.com", "washingtonpost.com",
+    "theguardian.com", "dailymail.co.uk", "reuters.com", "apnews.com", "news.google.com", "news.yahoo.com",
+  ];
+  test("a list that had News sites ticked gets Custom on, so they stay redirected", async () => {
+    const { getLists, saveLists, keepFormerNewsPreset, redirectedSites } = await load();
+    await saveLists({ sites: [...DEFAULT_SITES, ...NEWS], otherSitesOn: false });
+    assert.equal(await keepFormerNewsPreset(), true);
+    assert.deepEqual(redirectedSites(await getLists()), [...DEFAULT_SITES, ...NEWS]);
+  });
+  test("any other list is left alone", async () => {
+    const { store, saveLists, keepFormerNewsPreset } = await load();
+    await saveLists({ sites: [...DEFAULT_SITES, "bbc.com"], otherSitesOn: false });
+    assert.equal(await keepFormerNewsPreset(), false);
+    assert.equal(store.otherSitesOn, false);
+    await saveLists({ sites: [...DEFAULT_SITES, ...NEWS], otherSitesOn: true });
+    assert.equal(await keepFormerNewsPreset(), false, "or one with Custom already on");
   });
 });
 

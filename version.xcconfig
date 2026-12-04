@@ -1,0 +1,5 @@
+// The version of the extension and the iOS and Mac app. It's in Xcode's
+// format so the Xcode project can read it as a build setting; scripts/build.sh
+// copies it into each manifest. Bumping it re-renders the images on commit
+// (.githooks/pre-commit).
+MARKETING_VERSION = 1.2.0

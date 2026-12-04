@@ -4,8 +4,8 @@
 // can stop it at any time, so all state lives in storage and DNR rules.
 
 import {
-  ext, DEFAULT_SITES, loadPacks, getLists, redirectedSites, allowedPages,
-  originFor, siteFor, isException, exceptionFilter, sitesWithAccess, syncFromApp,
+  ext, DEFAULT_SITES, loadPacks, getLists, redirectedSites, allowedPages, keepFormerNewsPreset,
+  originFor, siteFor, isException, exceptionFilter, siteRegex, sitesWithAccess, syncFromApp,
 } from "./settings.js";
 
 const PAGE = ext.runtime.getURL("demo.html");
@@ -31,26 +31,24 @@ function serial(task) {
   return run;
 }
 
-// Redirect rule, exception rules and the URL watcher, for the sites the
-// extension has host access to.
+// Redirect rules (one per site), exception rules and the URL watcher, for the
+// sites the extension has host access to.
 async function rebuild() {
   const lists = await getLists();
   const allowed = await sitesWithAccess(redirectedSites(lists));
 
-  const rules = allowedPages(lists).map((e, i) => ({
-    id: i + 2,
-    priority: EXCEPTION,
-    action: { type: "allow" },
-    condition: { urlFilter: exceptionFilter(e), resourceTypes: ["main_frame"] },
-  }));
-  if (allowed.length) {
-    rules.push({
-      id: 1,
+  const rules = [
+    ...allowedPages(lists).map((e) => ({
+      priority: EXCEPTION,
+      action: { type: "allow" },
+      condition: { urlFilter: exceptionFilter(e), resourceTypes: ["main_frame"] },
+    })),
+    ...allowed.map((site) => ({
       priority: REDIRECT,
       action: { type: "redirect", redirect: { regexSubstitution: pageFor("\\0") } },
-      condition: { regexFilter: "^.+$", requestDomains: allowed, resourceTypes: ["main_frame"] },
-    });
-  }
+      condition: { regexFilter: siteRegex(site), requestDomains: [site], resourceTypes: ["main_frame"] },
+    })),
+  ].map((rule, i) => ({ id: i + 1, ...rule }));
   const old = await ext.declarativeNetRequest.getDynamicRules();
   await ext.declarativeNetRequest.updateDynamicRules({
     removeRuleIds: old.map((r) => r.id),
@@ -90,7 +88,7 @@ async function bypass(tabId, url) {
       id,
       priority: BYPASS,
       action: { type: "allow" },
-      condition: { tabIds: [tabId], requestDomains: [site], resourceTypes: ["main_frame"] },
+      condition: { tabIds: [tabId], urlFilter: `||${site}^`, requestDomains: [site], resourceTypes: ["main_frame"] },
     }],
   });
   bypasses[id] = { tabId, site, expires: Date.now() + BYPASS_MS };
@@ -163,6 +161,7 @@ ext.runtime.onInstalled.addListener(({ reason }) => serial(async () => {
     await ext.storage.sync.set({ custom: saved.suggestions.filter((s) => !bundled.has(s)) });
     await ext.storage.sync.remove("suggestions");
   }
+  await keepFormerNewsPreset();
   await rebuild();
   await expire();
   if (reason === "install") await ext.tabs.create({ url: ext.runtime.getURL("options.html?welcome") });

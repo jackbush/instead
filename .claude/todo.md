@@ -33,7 +33,7 @@ The record is made in App Store Connect as "Instead: Do Something Real" (bundle 
 - [ ] **12. Listing.** Category, age rating, free pricing and availability, subtitle (30 characters), keywords (100, comma-separated with no spaces, none of "instead", "do", "something", "real", no other apps' names), description (`store/description.txt` is a start), and the support URL. Jack's copy, in his voice: run it past `jack-voice` and the messaging framework's don't-say list.
 - [ ] **13. Decide on iPad.** `TARGETED_DEVICE_FAMILY` is `1,2`, so the App Store wants iPad screenshots too. Either test on an iPad simulator and keep it, or make it iPhone only.
 - [ ] **14. Encryption and icon.** Add `ITSAppUsesNonExemptEncryption = NO` to the app's Info.plist so uploads stop asking. Flatten `AppIcon.appiconset/universal-icon-1024@1x.png` onto a solid background: it's RGBA, and the App Store rejects icons with alpha.
-- [ ] **15. Upload.** Product → Archive in Xcode, then Distribute App → App Store Connect. `MARKETING_VERSION` must match `manifest.json` (1.2.0).
+- [ ] **15. Upload.** Product → Archive in Xcode, then Distribute App → App Store Connect.
 - [ ] **16. Test.** Install it from TestFlight on a real iPhone first.
 - [ ] **17. Submit for review.** The review notes should say how to turn the extension on, since reviewers sometimes miss that step.
 
@@ -51,13 +51,12 @@ Decided with Jack on 2026-12-04: a native SwiftUI app; iOS 26.2 minimum; iPhone 
 - [x] **One source for the brand values.** The gradient's colour offsets, chroma cap and the site presets live in one file in `src/shared`, which the pages and the extension read directly. The build writes the same values, plus the suggestion packs, to a JSON file the app reads.
 - [x] **App icon:** format A (the logo, black hand with a white outline) at 80% of the height, on the brand gradient at hue 300, built as an Icon Composer `.icon` so iOS makes the dark, tinted and clear versions. It replaces the PNG with alpha (item 14 above). Later: 20 hues, Jack picks 5 and a default, then a setting for alternate icons.
 - [x] **SwiftUI app in the brand:** the arc gradient in OKLab from a random hue (drawn with Canvas, not Metal: the Metal Toolchain isn't installed), Hanken Grotesk and Gloock, ink pills. Light and dark.
-- [x] **Setup until Instead is on with access to every site:** the live state (`SFSafariExtensionManager`, iOS 26.2) and a button that opens Instead's page in Settings (`SFSafariSettings.openExtensionsSettings`). In the simulator it opens the top of Settings, not Instead's page: check on an iPhone. Site access is reported by the extension, so it shows the last known state. After setup, the app opens to settings with setup as a row at the top.
+- [x] **Install until Instead is on with access to every site:** two steps, each ticked as Safari reports it, with the live state (`SFSafariExtensionManager`, iOS 26.2) and a button that opens Instead's page in Settings (`SFSafariSettings.openExtensionsSettings`). In the simulator it opens the top of Settings, not Instead's page: check on an iPhone. Site access is reported by the extension, so it shows the last known state. Settings show only while both are true, under a "Safari extension is connected" banner; otherwise the app shows Install.
 - [x] **Settings in the app:** sites, always allowed, suggestions, and apps (iPhone and iPad). They're kept in an App Group. The extension fetches them through its native handler whenever it wakes and copies them into `storage.sync`, so the rest of the extension doesn't change.
 - [ ] **Safari's settings page on iOS** shows the access banner and Allow button and links to the app for everything else. Built, not yet seen in Safari.
 - [ ] **Screen Time:** the Family Controls picker for apps, a block screen with the hand, a suggestion and the hue, a shuffle button (it asks iOS to redraw the screen, which picks a new suggestion) and a 15-minute let-through. Built, and in Release builds on iPhone and iPad (the Mac never embeds it). Jack is testing it on his iPhone for at least a week before release, including whether the shuffle redraws.
 - [x] **Family Controls (Distribution):** granted on 2026-12-04 and ticked on all four App IDs. The `SCREEN_TIME` flag is gone; Screen Time is built for iOS only, by platform.
 - [ ] **Jack rewrites the app's new copy.** Every new string is listed in `apple/COPY.md`.
-- [ ] **Keep `MARKETING_VERSION` in the Xcode project in step with `manifest.json`** until something derives one from the other.
 
 ### Mac version and iCloud settings sync
 

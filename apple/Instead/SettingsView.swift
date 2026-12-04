@@ -9,63 +9,78 @@ struct SettingsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 40) {
-                VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 24) {
+                ConnectedBanner()
+                VStack(alignment: .leading, spacing: 27) {
                     Text("Settings")
                         .font(Brand.display(56))
                         .accessibilityAddTraits(.isHeader)
-                    Status()
-                    if !model.ready {
-                        OpenSettingsButton()
+
+                    VStack(alignment: .leading, spacing: 40) {
+                        section("Sites to redirect") {
+                            ForEach(model.data.presets, id: \.name) { preset in
+                                Toggle(preset.name, isOn: model.presetBinding(preset))
+                            }
+                            Toggle("Custom", isOn: model.binding(\.otherSitesOn))
+                            if model.lists.otherSitesOn {
+                                HelpText("Other sites, one per line.")
+                                LinesField(placeholder: "example.com", lines: model.otherSitesBinding)
+                            }
+                        }
+
+                        #if os(iOS)
+                        AppsSection()
+                        #endif
+
+                        section("Exceptions") {
+                            Toggle("Direct messages", isOn: model.binding(\.allowMessages))
+                            Toggle("Custom", isOn: model.binding(\.exceptionsOn))
+                            if model.lists.exceptionsOn {
+                                HelpText("Sub-pages that are never redirected, one per line.")
+                                LinesField(placeholder: "reddit.com/r/name", lines: model.binding(\.exceptions))
+                            }
+                        }
+
+                        section("Suggestions") {
+                            ForEach(model.data.packs, id: \.name) { pack in
+                                Toggle(pack.name, isOn: model.packBinding(pack))
+                            }
+                            Toggle("Custom", isOn: model.binding(\.customOn))
+                            if model.lists.customOn {
+                                HelpText("Add your own, one per line.")
+                                LinesField(placeholder: "Water the plants", lines: model.binding(\.custom), autocapitalise: true)
+                            }
+                        }
                     }
                 }
-
-                section("Sites to redirect", help: "Subdomains are included.") {
-                    ForEach(model.data.presets, id: \.name) { preset in
-                        Toggle(preset.name, isOn: model.presetBinding(preset))
-                    }
-                    Toggle("Custom", isOn: model.binding(\.otherSitesOn))
-                    if model.lists.otherSitesOn {
-                        HelpText("Other sites, one per line.")
-                        LinesField(placeholder: "example.com", lines: model.otherSitesBinding)
-                    }
-                }
-
-                #if os(iOS)
-                AppsSection()
-                #endif
-
-                section("Always allowed") {
-                    Toggle("Direct messages on redirected sites", isOn: model.binding(\.allowMessages))
-                    Toggle("Allow specific pages, like a group or subreddit", isOn: model.binding(\.exceptionsOn))
-                    if model.lists.exceptionsOn {
-                        HelpText("Pages that are never redirected, one per line.")
-                        LinesField(placeholder: "reddit.com/r/name", lines: model.binding(\.exceptions))
-                    }
-                }
-
-                section("Suggestions", help: "Choose the kinds you’d like.") {
-                    ForEach(model.data.packs, id: \.name) { pack in
-                        Toggle(pack.name, isOn: model.packBinding(pack))
-                    }
-                    Toggle("Custom", isOn: model.binding(\.customOn))
-                    if model.lists.customOn {
-                        HelpText("Add your own, one per line.")
-                        LinesField(placeholder: "Water the plants", lines: model.binding(\.custom), autocapitalise: true)
-                    }
-                }
-
-                Text("Instead is free but you can [buy me a coffee](https://ko-fi.com/jjjack).")
-                    .font(Brand.text(15))
             }
             .toggleStyle(CheckStyle())
             .foregroundStyle(palette.ink)
-            .frame(maxWidth: 640, alignment: .leading)
-            .padding(.horizontal, 24)
-            .padding(.vertical, 64)
-            .frame(maxWidth: .infinity)
+            .column(top: 24)
         }
         .scrollDismissesKeyboard(.interactively)
+    }
+}
+
+/// At the top of settings, which only show while it's true: Safari has
+/// Instead on with every website allowed.
+struct ConnectedBanner: View {
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image("Check")
+                .resizable()
+                .frame(width: 14, height: 14)
+                .accessibilityHidden(true)
+            Text("Safari extension is connected")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .font(Brand.text(15, .semibold))
+        .foregroundStyle(.white)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(Capsule().fill(palette.ink))
     }
 }
 

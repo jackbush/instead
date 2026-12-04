@@ -29,6 +29,19 @@ for (const id of ["done", "close"]) {
 cutOut($("done"));
 cutOut($("open-app"));
 
+// The Firefox build is the one with Gecko settings in its manifest.
+if (ext.runtime.getManifest?.().browser_specific_settings?.gecko) $("browser").textContent = "Firefox";
+
+// Following the link to the app leaves Safari on the Mac with a blank tab, so
+// the app's extension handler opens it there. On iPhone and iPad it can't, and
+// the link opens it.
+$("open-app").addEventListener("click", async (e) => {
+  e.preventDefault();
+  const { href } = e.currentTarget;
+  const reply = await ext.runtime.sendNativeMessage("application.id", { type: "open" }).catch(() => null);
+  if (!reply?.opened) location.href = href;
+});
+
 // A checkbox like the direct-messages one, added to `group`.
 function checkbox(group, name) {
   const label = Object.assign(document.createElement("label"), { className: "check" });
@@ -333,7 +346,8 @@ async function showAppOwnsSettings() {
   if (!(await syncFromApp().catch(() => false))) return;
   appOwnsSettings = true;
   for (const el of [$("in-app"), $("open-app"), $("close")]) el.hidden = false;
-  for (const el of [$("welcome"), $("privacy"), $("done"), resetButton, document.querySelector(".fields")]) el.hidden = true;
+  // The Apple app is paid for, so Safari's page doesn't ask for a coffee.
+  for (const el of [$("welcome"), $("privacy"), $("done"), resetButton, document.querySelector(".fields"), $("support")]) el.hidden = true;
 }
 
 try {

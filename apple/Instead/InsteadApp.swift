@@ -7,7 +7,6 @@ struct InsteadApp: App {
     #endif
     @State private var model = AppModel()
     @State private var palette = Palette.random(from: .bundled)
-    @State private var showSettings = false
     @Environment(\.scenePhase) private var scenePhase
 
     init() { Brand.registerFonts() }
@@ -15,9 +14,11 @@ struct InsteadApp: App {
     var body: some Scene {
         #if os(macOS)
         // One window, not a group, so a link from Safari comes to it instead
-        // of opening another.
+        // of opening another. It opens as wide as a phone, and can be made as
+        // big as the screen.
         Window("Instead", id: "main") { content }
-            .windowResizability(.contentSize)
+            .defaultSize(width: 440, height: 760)
+            .windowResizability(.contentMinSize)
         #else
         WindowGroup { content }
         #endif
@@ -26,11 +27,12 @@ struct InsteadApp: App {
     private var content: some View {
         ZStack {
             GradientBackground()
-            // Setup until Instead is on with access to every site, then settings.
-            if model.ready || showSettings {
+            // Settings while Safari has Instead on with every website allowed,
+            // and Install whenever it hasn't.
+            if model.ready {
                 SettingsView()
-            } else {
-                SetupView(showSettings: $showSettings)
+            } else if model.checked {
+                InstallView()
             }
         }
         .environment(model)
@@ -40,11 +42,16 @@ struct InsteadApp: App {
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active { Task { await model.refresh() } }
         }
-        // Safari's settings page links here (instead://settings).
-        .onOpenURL { _ in showSettings = true }
         #if os(macOS)
-        // The phone's screens, in a window as wide as a phone.
-        .frame(width: 440, height: 760)
+        // On the Mac the scene stays active while another app is in front,
+        // so coming back from Safari only shows as the app becoming active.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            Task { await model.refresh() }
+        }
+        .frame(minWidth: 440, minHeight: 600)
+        // The screens are light whatever the Mac's appearance, so the title
+        // bar over them is too.
+        .preferredColorScheme(.light)
         #endif
     }
 }

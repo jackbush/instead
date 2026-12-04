@@ -41,9 +41,30 @@ enum Brand {
         }
     }
 
+    /// Every screen is one column, left-aligned like the pages. On the Mac it
+    /// keeps the width of the window it opens in, however big the window gets.
+    #if os(macOS)
+    static let columnWidth: CGFloat = 392
+    #else
+    static let columnWidth: CGFloat = 640
+    #endif
+    static let columnSide: CGFloat = 24
+    static let columnTop: CGFloat = 64
+
     static func display(_ size: CGFloat) -> Font { .custom("Gloock", size: size, relativeTo: .largeTitle) }
     static func text(_ size: CGFloat, _ weight: Font.Weight = .medium, relativeTo style: Font.TextStyle = .body) -> Font {
         .custom("Hanken Grotesk", size: size, relativeTo: style).weight(weight)
+    }
+}
+
+extension View {
+    /// Brand's column: its width, then the page's margins.
+    func column(top: CGFloat = Brand.columnTop) -> some View {
+        frame(maxWidth: Brand.columnWidth, alignment: .leading)
+            .padding(.horizontal, Brand.columnSide)
+            .padding(.top, top)
+            .padding(.bottom, Brand.columnTop)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -145,6 +166,7 @@ struct CutOutButtonStyle: ButtonStyle {
         configuration.label
             .font(Brand.text(17, .semibold, relativeTo: .headline))
             .lineLimit(1)
+            .frame(maxWidth: .infinity)
             .padding(.horizontal, 22)
             .padding(.vertical, 13)
             .foregroundStyle(.black)
@@ -163,6 +185,7 @@ struct OutlineButtonStyle: ButtonStyle {
         configuration.label
             .font(Brand.text(17, .semibold, relativeTo: .headline))
             .lineLimit(1)
+            .frame(maxWidth: .infinity)
             .padding(.horizontal, 22)
             .padding(.vertical, 13)
             .foregroundStyle(palette.ink)
@@ -172,7 +195,7 @@ struct OutlineButtonStyle: ButtonStyle {
 }
 
 /// The drawn checkbox from options.css: Field White with an ink border, and
-/// filled with ink and a ground-coloured tick when on.
+/// filled with ink and a white tick when on.
 struct CheckStyle: ToggleStyle {
     @Environment(\.palette) private var palette
 
@@ -183,7 +206,7 @@ struct CheckStyle: ToggleStyle {
                     RoundedRectangle(cornerRadius: 7).fill(configuration.isOn ? palette.ink : .white)
                     RoundedRectangle(cornerRadius: 7).strokeBorder(palette.ink, lineWidth: 1.5)
                     if configuration.isOn {
-                        Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(palette.primary)
+                        Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
                     }
                 }
                 .frame(width: 24, height: 24)
@@ -211,6 +234,7 @@ struct LinesField: View {
 
     var body: some View {
         TextField(placeholder, text: $text, axis: .vertical)
+            .textFieldStyle(.plain) // the ink border below is the only one
             .lineLimit(2...)
             .font(Brand.text(17))
             .foregroundStyle(palette.ink)

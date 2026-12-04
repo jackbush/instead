@@ -17,8 +17,8 @@ Instead has no server and collects nothing. Its settings live in your browser, w
 
 The first install opens the settings, with a welcome; after that the toolbar button opens them. They save as you go:
 
-- **Sites to redirect:** one-click checkboxes for Facebook, Instagram, Reddit, TikTok, YouTube, Twitter/X and LinkedIn (on by default), and a group of news sites, then Custom, which shows a field for any other sites, one per line. Ticking a site that isn't on by default asks the browser for access to it.
-- **Always allowed:** a checkbox for direct messages on redirected sites, and Allow specific pages, which shows a field for pages as the start of an address, such as `reddit.com/r/name`.
+- **Sites to redirect:** one-click checkboxes for Facebook, Instagram, Reddit, TikTok, YouTube, Twitter/X and LinkedIn (on by default), then Custom, which shows a field for any other sites, one per line. Subdomains are included. Adding a custom site asks the browser for access to it.
+- **Exceptions:** a checkbox for direct messages on redirected sites, and Custom, which shows a field for pages as the start of an address, such as `reddit.com/r/name`.
 - **Suggestions:** a checkbox for each pack (all on by default), and Custom, which shows a field for your own, one per line.
 
 Each field sits behind its checkbox, off until it has something in it. Unticking one keeps its lines but stops using them.
@@ -105,7 +105,7 @@ It needs Node 22 or later, ffmpeg and Chrome. An image is only replaced when the
 
 When the rest are rendered, so is the cover video for [jackbush.github.io](https://jackbush.github.io), which takes a few minutes. It's saved in that repo (`src/assets/covers/instead.mp4`, with its first frame as `instead.jpg`), which it expects next to this one; set `HOMEPAGE` to its path if it's somewhere else. Commit it there yourself, as the hook only adds images in this repo.
 
-A pre-commit hook in `.githooks/` runs it whenever a commit changes the page, settings or suggestions, and adds any images that changed. Turn it on once per clone:
+A pre-commit hook in `.githooks/` runs it whenever a commit bumps the version in `version.xcconfig`, and adds any images that changed. Turn it on once per clone:
 
 ```bash
 git config core.hooksPath .githooks

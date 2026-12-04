@@ -1,5 +1,5 @@
 #!/bin/sh
-# When a commit changes anything the images show, re-render them
+# When a commit bumps the version in version.xcconfig, re-render the images
 # (scripts/capture-images.mjs) and add the ones that changed to the commit.
 # The images are drawn from the working tree, so stage everything you want
 # them to show. Skip with `git commit --no-verify`.
@@ -8,7 +8,7 @@ set -eu
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 
-if git diff --cached --quiet -- src scripts; then
+if ! git diff --cached -U0 -- version.xcconfig | grep -q '^+MARKETING_VERSION'; then
   exit 0
 fi
 

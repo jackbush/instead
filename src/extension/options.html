@@ -38,7 +38,6 @@
     <div class="fields">
       <section>
         <h2 id="sites-h">Sites to redirect</h2>
-        <p class="help">Subdomains are included.</p>
         <div id="presets" class="presets" role="group" aria-labelledby="sites-h"></div>
         <div id="sites-field" hidden>
           <p id="sites-help" class="help">Other sites, one per line.</p>
@@ -48,19 +47,19 @@
       </section>
 
       <section>
-        <h2 id="exceptions-h">Always allowed</h2>
+        <h2 id="exceptions-h">Exceptions</h2>
         <label class="check">
           <input id="allow-messages" type="checkbox" disabled>
           <span class="box" aria-hidden="true"><svg viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg></span>
-          <span>Direct messages on redirected sites</span>
+          <span>Direct messages</span>
         </label>
         <label class="check">
           <input id="exceptions-on" type="checkbox" aria-controls="exceptions-field" disabled>
           <span class="box" aria-hidden="true"><svg viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg></span>
-          <span>Allow specific pages, like a group or subreddit</span>
+          <span>Custom</span>
         </label>
         <div id="exceptions-field" hidden>
-          <p id="exceptions-help" class="help">Pages that are never redirected, one per line.</p>
+          <p id="exceptions-help" class="help">Sub-pages that are never redirected, one per line.</p>
           <textarea id="exceptions" name="exceptions" rows="1" placeholder="reddit.com/r/name" aria-labelledby="exceptions-h" aria-describedby="exceptions-help exceptions-note" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" disabled></textarea>
           <ul id="exceptions-note" class="note" aria-live="polite"></ul>
         </div>
@@ -68,7 +67,7 @@
 
       <section>
         <h2 id="suggestions-h">Suggestions</h2>
-        <p class="help">Choose the kinds you’d like. <a href="list.html" target="_blank" rel="noopener">See every suggestion<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+        <p class="help"><a href="list.html" target="_blank" rel="noopener">See every suggestion<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
         <div id="packs" class="presets" role="group" aria-labelledby="suggestions-h"></div>
         <div id="custom-field" hidden>
           <p id="custom-help" class="help">Add your own, one per line.</p>
@@ -79,7 +78,7 @@
 
     </div>
 
-    <p class="help support">Instead is free but you can <a href="https://ko-fi.com/jjjack" target="_blank" rel="noopener">buy me a coffee<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+    <p id="support" class="help support">Instead for <span id="browser">Chrome</span> is free, but you can <a href="https://ko-fi.com/jjjack" target="_blank" rel="noopener">buy me a coffee<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
   </main>
   <p id="status" class="status" role="status" aria-live="polite" hidden></p>
 </body>

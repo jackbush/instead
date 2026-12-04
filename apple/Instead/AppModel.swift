@@ -14,6 +14,9 @@ final class AppModel {
     private(set) var enabled: Bool?
     /// What the extension last reported about its access.
     private(set) var report: Report?
+    /// Whether Safari has been asked yet, so the app doesn't show Install for
+    /// a moment before settings.
+    private(set) var checked = false
 
     init() {
         lists = Shared.lists ?? AppData.bundled.defaultLists
@@ -28,12 +31,19 @@ final class AppModel {
 
     func refresh() async {
         syncLists()
+        await checkSafari()
+    }
+
+    /// Asks Safari whether Instead is on, and reads what the extension last
+    /// reported about its access.
+    func checkSafari() async {
         report = Shared.report
         #if os(macOS)
         enabled = try? await SFSafariExtensionManager.stateOfSafariExtension(withIdentifier: Shared.safariExtension).isEnabled
         #else
         enabled = try? await SFSafariExtensionManager.stateOfExtension(withIdentifier: Shared.safariExtension).isEnabled
         #endif
+        checked = true
     }
 
     private func syncLists() {

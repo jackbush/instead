@@ -3,7 +3,8 @@
 # by bare name:
 #   dist/chrome, dist/firefox  the extension: src/shared, src/page and
 #                              src/extension, each manifest keeping only its
-#                              browser's keys, zipped as dist/instead-<browser>.zip
+#                              browser's keys, with the version from
+#                              version.xcconfig, zipped as dist/instead-<browser>.zip
 #   dist/safari                the same for Safari, unzipped: the Xcode project
 #                              in apple/ builds the iOS and Mac app from it
 #   dist/site                  the website: src/shared, src/page and website
@@ -31,6 +32,7 @@ for browser in chrome firefox safari; do
     const fs = require("fs");
     const [file, browser] = process.argv.slice(1);
     const m = JSON.parse(fs.readFileSync(file, "utf8"));
+    m.version = fs.readFileSync("version.xcconfig", "utf8").match(/^MARKETING_VERSION = (\S+)$/m)[1];
     if (browser !== "firefox") {
       delete m.background.scripts;
       delete m.browser_specific_settings;

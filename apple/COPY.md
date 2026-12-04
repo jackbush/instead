@@ -1,27 +1,27 @@
 # App copy
 
-Claude's drafts of every new string in the app, for Jack to rewrite. Strings the app shares with the extension's settings page (section titles, help lines, placeholders, "Suggest something else", the ko-fi line) aren't listed: change them there and here together.
+Claude's drafts of every new string in the app, for Jack to rewrite. Strings the app shares with the extension's settings page (section titles, help lines, placeholders, "Suggest something else") aren't listed: change them there and here together.
 
-## Setup
+## Install
 
 | Where | Draft |
 | --- | --- |
-| Title | Turn Instead on in Safari |
-| Instructions, iPhone and iPad | In Settings, turn Instead on, then set All Websites to Allow. |
-| Instructions, Mac | In Safari’s Settings, tick Instead in Extensions, then set Other Websites to Allow. |
-| Button, iPhone and iPad | Open Settings |
-| Button, Mac | Open Safari Settings |
-| Button | Change what’s redirected |
+| Title | Install |
+| Intro, iPhone and iPad | To set up Instead, turn on its extension in Settings. |
+| Step 1, iPhone and iPad | Turn Instead on. |
+| Step 2, iPhone and iPad | Set All Websites to Allow. |
+| Intro, Mac | To set up Instead, turn on its extension in Safari’s settings. |
+| Step 1, Mac | Tick the box next to Instead in the left-hand column. |
+| Step 2, Mac | Choose Always Allow on Every Website, so Instead can see which sites you open. |
+| Primary button, iPhone and iPad | Open Settings |
+| Primary button, Mac | Open Safari Settings |
+| Secondary button (opens jackbush.github.io/instead/privacy.html) | Read the privacy policy |
 
-## Status lines (setup and the top of settings)
+## Banner at the top of settings
 
-| When | Draft |
+| Where | Text |
 | --- | --- |
-| Extension on | Instead is on in Safari. |
-| Extension off | Instead is off in Safari. |
-| Access to every site | It can redirect on every website. |
-| No access yet | It can’t redirect on every website yet. |
-| On, but Safari hasn't reported access yet | Open any website in Safari so Instead can check its access. |
+| Banner | Safari extension is connected |
 
 ## Settings
 

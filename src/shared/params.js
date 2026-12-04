@@ -37,11 +37,4 @@ globalThis.PRESETS = [
   { name: "YouTube", sites: ["youtube.com"], default: true },
   { name: "Twitter/X", sites: ["x.com", "twitter.com"], default: true },
   { name: "LinkedIn", sites: ["linkedin.com"], default: true },
-  {
-    name: "News sites",
-    sites: [
-      "bbc.co.uk", "bbc.com", "cnn.com", "foxnews.com", "nytimes.com", "washingtonpost.com",
-      "theguardian.com", "dailymail.co.uk", "reuters.com", "apnews.com", "news.google.com", "news.yahoo.com",
-    ],
-  },
 ];

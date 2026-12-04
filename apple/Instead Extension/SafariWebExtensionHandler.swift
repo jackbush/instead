@@ -1,4 +1,7 @@
 import SafariServices
+#if os(macOS)
+import AppKit
+#endif
 
 // The extension's worker sends { type: "sync", lists, allSites } each time it
 // wakes and each time its access changes (src/extension/worker.js). The
@@ -13,6 +16,13 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         let message = item?.userInfo?[SFExtensionMessageKey] as? [String: Any]
 
         var reply: [String: Any] = [:]
+        #if os(macOS)
+        // On the Mac the settings page's link opens the app through here, as
+        // following it would leave Safari with a blank tab.
+        if message?["type"] as? String == "open" {
+            reply["opened"] = NSWorkspace.shared.open(URL(string: "instead://settings")!)
+        }
+        #endif
         if message?["type"] as? String == "sync" {
             if let allSites = message?["allSites"] as? Bool {
                 Shared.report = Report(allSites: allSites, at: .now)

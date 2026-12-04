@@ -45,6 +45,20 @@ const MESSAGE_PAGES = [
 export const presetSites = (sites) =>
   PRESETS.filter((p) => p.sites.every((s) => sites.includes(s))).flatMap((p) => p.sites);
 
+// News sites was a preset; a list with all of its sites had it ticked. They
+// stay on the list as other sites, which are only redirected with Custom on,
+// so this turns Custom on for such a list. Resolves to whether it did.
+const FORMER_NEWS_PRESET = [
+  "bbc.co.uk", "bbc.com", "cnn.com", "foxnews.com", "nytimes.com", "washingtonpost.com",
+  "theguardian.com", "dailymail.co.uk", "reuters.com", "apnews.com", "news.google.com", "news.yahoo.com",
+];
+export async function keepFormerNewsPreset() {
+  const { sites, otherSitesOn } = await getLists();
+  if (otherSitesOn || !FORMER_NEWS_PRESET.every((s) => sites.includes(s))) return false;
+  await ext.storage.sync.set({ otherSitesOn: true });
+  return true;
+}
+
 // The sites that are redirected.
 export const redirectedSites = ({ sites, otherSitesOn }) => otherSitesOn ? sites : presetSites(sites);
 
@@ -198,6 +212,13 @@ export function isException(url, exceptions) {
 }
 
 export const exceptionFilter = (exception) => `||${exception}^`;
+
+// A DNR regexFilter for a whole URL on a site or its subdomains. The site is
+// in the pattern, not only in requestDomains, because Safari ignores
+// requestDomains: with access to every website, a rule limited only by it
+// redirects everything. No alternation, which Safari's rules don't support.
+export const siteRegex = (site) =>
+  `^https?://([^/?#]*\\.)?${site.replaceAll(".", "\\.")}(:[0-9]+)?([/?#].*)?$`;
 
 // The sites the extension may redirect: the user granted it host access.
 export async function sitesWithAccess(sites) {
