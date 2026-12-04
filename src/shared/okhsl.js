@@ -120,10 +120,38 @@ function oklabCss([L, a, b]) {
   return `oklab(${L.toFixed(4)} ${a.toFixed(4)} ${b.toFixed(4)})`;
 }
 
+// sRGB as [r, g, b] from 0 to 1, clipped.
+function oklabSrgb(lab) {
+  const gamma = (x) => (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055);
+  return oklabToLinearSrgb(...lab).map((x) => clamp01(gamma(x)));
+}
+
 // "#rrggbb", clipped to sRGB, for places that want plain hex (theme-color).
 function oklabHex(lab) {
-  const gamma = (x) => (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055);
-  return "#" + oklabToLinearSrgb(...lab)
-    .map((x) => Math.round(Math.min(1, Math.max(0, gamma(x))) * 255).toString(16).padStart(2, "0"))
-    .join("");
+  return "#" + oklabSrgb(lab).map((x) => Math.round(x * 255).toString(16).padStart(2, "0")).join("");
+}
+
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const wrapHue = (h) => ((h % 360) + 360) % 360;
+
+// OKHSL saturation is relative to each hue's gamut limit, so at the same
+// saturation yellow-greens get far more colour than blues or pinks. Capping
+// chroma (OKLab distance from grey) evens that out.
+function cappedOkhsl(h, s, l, cap) {
+  const [L, a, b] = okhslToOklab(h, s, l);
+  const k = Math.min(1, cap / (Math.hypot(a, b) || 1));
+  return [L, a * k, b * k];
+}
+
+// The brand's colours in OKLab for a set of the background's params
+// (params.js): the pages, the app icon and the Apple app all use these.
+function brandColours({ cap, h, s, l, dh, ds, dl, th, ts, tl }) {
+  const c = (hue, sat, light) => cappedOkhsl(hue, sat, light, cap);
+  return {
+    primary: c(h, s / 100, l / 100),
+    secondary: c(wrapHue(h + dh), clamp01((s + ds) / 100), clamp01((l + dl) / 100)),
+    text: c(wrapHue(h + th), ts / 100, tl / 100),
+    // Opposite of the primary: the complementary hue at the inverted lightness.
+    guide: c(wrapHue(h + 180), s / 100, 1 - l / 100),
+  };
 }

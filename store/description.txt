@@ -1,14 +1,21 @@
-Instead turns the sites you lose time to into a nudge towards something better.
+Instead swaps time-hole websites for one thing to do instead. It isn't a blocker, just a few seconds to consider something that might make you feel better.
 
-Open Facebook, Instagram, Reddit or TikTok and, in place of the feed, you get one big suggestion of something fun, free and fulfilling to do: go for a run, tell a friend why you love them, find a leaf and draw it. Up for it? "I'm on it" closes the tab. Not feeling it? Ask for another. Still want the site? After five seconds, a "Take me to …" link lets that tab through for 15 minutes.
+The feed is built like a slot machine. Instagram, Tinder, Facebook and YouTube borrow heavily from casinos. One trick is intermittent reward, where you get a mix of things you like and things you don't, so you keep scrolling for another hit. Another is rewarding you with likes for posting the content that draws everyone else further in. Thousands of smart people are paid to make this work on you.
 
-Blockers say no. Instead says what else you could do, and leaves the choice with you.
+You already know what feels good. It's probably a walk, or a chat with a friend, or making something with your hands. It isn't the feed, which is designed to eat your time and leave you less satisfied with what you have, so you buy more and they can sell more ads.
 
-Make it yours
-• Choose which sites to redirect: social media is on from the start, news sites are one click away, or add your own.
-• Keep the useful parts: let direct messages through, or allow particular pages.
-• Pick the kinds of suggestion you like (mindfulness, crafting, exercise, social, learning) and add your own.
-• Open settings from the toolbar button.
+How it works
+Open a site on your list and your browser lands on Instead before the site loads. You get one big suggestion of something fun, free and fulfilling, like "Find a leaf and draw it". If you don't fancy it, ask for another. "I'm on it" closes the tab. Or wait five seconds, and "Take me to …" lets that tab through for 15 minutes.
 
-Private by design
-Instead has no server and collects nothing. Your settings stay in your browser, which syncs them between your devices if you've turned on syncing. Redirects happen inside the browser before the site loads, and Instead only asks for access to the sites on your list.
+There's no wall, because a wall just makes you want to climb it. Nothing is locked and there are no streaks.
+
+Make it work for you
+• Choose the sites you want to use less. Facebook, Instagram, Reddit, TikTok, YouTube, Twitter/X and LinkedIn to begin with, or any site you add.
+• Let your direct messages through.
+• Make exceptions, like a single subreddit or group.
+• Pick the kinds of suggestion you like, and add your own.
+
+What about my data?
+Instead runs entirely in your browser and only asks for access to the sites on your list. There's no account and no analytics, and nothing is sent anywhere. Your settings sync between your devices if you've turned on syncing in your browser. The code is open source under the MIT licence.
+
+It'll always be free, with no paid version and no ads.

@@ -84,17 +84,6 @@ let [topEdge, bottomEdge] = ["top", "bottom"].map((e) => document.querySelector(
 const startHue = params.h;
 let frame = 0;
 
-// Safari reads a strip's colour once, when the strip is added, so a new
-// colour needs a new strip. Returns the strip now in the page.
-function tint(strip, colour) {
-  if (strip.dataset.colour === colour) return strip;
-  const fresh = strip.cloneNode();
-  fresh.dataset.colour = colour;
-  fresh.style.backgroundColor = colour;
-  strip.replaceWith(fresh);
-  return fresh;
-}
-
 function turn() {
   frame = 0;
   params.h = Math.round(startHue + Math.min(1, scrollY / ground.offsetTop) * 360) % 360;
@@ -107,10 +96,10 @@ function turn() {
   const groundTop = ground.getBoundingClientRect().top;
   const at = (lab, y) => mixHex(oklabHex(lab), PAPER, Math.min(1, Math.max(0, (y - groundTop) / fade)));
   const top = at(edges.top, 0);
-  topEdge = tint(topEdge, top);
+  topEdge = tintStrip(topEdge, top);
   // The footer is ink, so the bottom bar turns ink once the footer reaches it.
   const footerOnEdge = footer.getBoundingClientRect().top < innerHeight;
-  bottomEdge = tint(bottomEdge, footerOnEdge ? oklabHex(text) : at(edges.bottom, innerHeight));
+  bottomEdge = tintStrip(bottomEdge, footerOnEdge ? oklabHex(text) : at(edges.bottom, innerHeight));
   document.documentElement.style.backgroundColor = top;
   themeColor.content = top;
 }

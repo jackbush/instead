@@ -1,51 +1,11 @@
 // Background: a circular arc from a random height on the left edge to a random
 // height on the right edge guides a vertical gradient — secondary above, primary
-// below. Colours are set in OKHSL from the params sidebar.
-
-const PARAMS = [
-  { group: "All colours" },
-  { key: "cap", label: "Max chroma", min: 0, max: 0.32, step: 0.01, value: 0.13 },
-  { group: "Primary (bottom)" },
-  { key: "h", label: "Hue", min: 0, max: 359, value: 249 },
-  { key: "s", label: "Saturation", min: 0, max: 100, value: 100 },
-  { key: "l", label: "Lightness", min: 0, max: 100, value: 90 },
-  { group: "Secondary (top), offset from primary" },
-  { key: "dh", label: "Hue", min: -180, max: 180, value: 120 },
-  { key: "ds", label: "Saturation", min: -100, max: 100, value: 0 },
-  { key: "dl", label: "Lightness", min: -100, max: 100, value: 0 },
-  { group: "Gradient" },
-  { key: "width", label: "Width (% of height)", min: 10, max: 400, value: 150 },
-  { key: "guide", label: "Show guide line", type: "checkbox", value: false },
-  { group: "Text and button" },
-  { key: "th", label: "Hue offset", min: -180, max: 180, value: -120 },
-  { key: "ts", label: "Saturation", min: 0, max: 100, value: 100 },
-  { key: "tl", label: "Lightness", min: 0, max: 100, value: 5 },
-];
+// below. Colours are set in OKHSL from the params sidebar; PARAMS comes from
+// params.js, which pages load first.
 
 const params = Object.fromEntries(PARAMS.filter((p) => p.key).map((p) => [p.key, p.value]));
 
-const clamp01 = (x) => Math.min(1, Math.max(0, x));
-const wrapHue = (h) => ((h % 360) + 360) % 360;
-
-// OKHSL saturation is relative to each hue's gamut limit, so at the same
-// saturation yellow-greens get far more colour than blues or pinks. Capping
-// chroma (OKLab distance from grey) evens that out.
-function okhsl(h, s, l) {
-  const [L, a, b] = okhslToOklab(h, s, l);
-  const k = Math.min(1, params.cap / (Math.hypot(a, b) || 1));
-  return [L, a * k, b * k];
-}
-
-function colours() {
-  const { h, s, l, dh, ds, dl, th, ts, tl } = params;
-  return {
-    primary: okhsl(h, s / 100, l / 100),
-    secondary: okhsl(wrapHue(h + dh), clamp01((s + ds) / 100), clamp01((l + dl) / 100)),
-    text: okhsl(wrapHue(h + th), ts / 100, tl / 100),
-    // Opposite of the primary: the complementary hue at the inverted lightness.
-    guide: okhsl(wrapHue(h + 180), s / 100, 1 - l / 100),
-  };
-}
+const colours = () => brandColours(params);
 
 // The arc's shape is random per load and kept as fractions so it survives resizes.
 function randomArc() {
@@ -236,11 +196,26 @@ function paintBackground(canvas) {
 
 function applyColours() {
   const c = colours();
+  const ink = oklabHex(c.text);
   const root = document.documentElement.style;
   root.setProperty("--primary", oklabCss(c.primary));
+  root.setProperty("--secondary", oklabCss(c.secondary));
   root.setProperty("--ink", oklabCss(c.text));
-  // Browsers that tint their bars from this (Chrome on Android) match the text.
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", oklabHex(c.text));
+  // Browsers that tint their bars from these match the text: Safari reads the
+  // strips, Chrome on Android theme-color.
+  for (const strip of document.querySelectorAll(".edge.ink")) tintStrip(strip, ink);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", ink);
+}
+
+// Safari reads a strip's colour once, when the strip is added, so a new
+// colour needs a new strip. Returns the strip now in the page.
+function tintStrip(strip, colour) {
+  if (strip.dataset.colour === colour) return strip;
+  const fresh = strip.cloneNode();
+  fresh.dataset.colour = colour;
+  fresh.style.backgroundColor = colour;
+  strip.replaceWith(fresh);
+  return fresh;
 }
 
 function buildSidebar(panel, onChange) {

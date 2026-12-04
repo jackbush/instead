@@ -1,6 +1,7 @@
 import {
   ext, PRESETS, DEFAULT_LISTS, loadPacks, getLists, saveLists, redirectedSites,
-  normaliseSite, normaliseException, sitesWithAccess, requestAccess,
+  normaliseSite, normaliseException, sitesWithAccess, requestAccess, syncFromApp,
+  originFor, EVERY_SITE,
 } from "./settings.js";
 import { parseLines } from "./shared.js";
 
@@ -18,6 +19,15 @@ if (new URLSearchParams(location.search).has("welcome")) {
   $("title").textContent = document.title = "Welcome to Instead";
   $("welcome").hidden = false;
 }
+
+// Done gets the user on with their day. Settings save as they go, so it only
+// closes the tab (always its own: open_in_tab), through the API because pages
+// can only close tabs a script opened.
+for (const id of ["done", "close"]) {
+  $(id).addEventListener("click", async () => ext.tabs.remove((await ext.tabs.getCurrent()).id));
+}
+cutOut($("done"));
+cutOut($("open-app"));
 
 // A checkbox like the direct-messages one, added to `group`.
 function checkbox(group, name) {
@@ -90,7 +100,6 @@ let clearStatus = 0;
 
 paintBackground($("bg"));
 addEventListener("resize", () => fitAll());
-cutOut($("preview"));
 
 // Size a textarea to its text; the user's own suggestions get one extra line.
 function fit({ el, extraLine }) {
@@ -174,27 +183,35 @@ function render(lists) {
   fitAll();
 }
 
-// A note under the sites, only when some redirected sites can't be
-// because the browser hasn't given the extension access to them.
+// Whether the Instead app keeps the settings (Safari).
+let appOwnsSettings = false;
+// The origins the banner's Allow asks for. In Safari that's every website, so
+// sites added in the app later need no prompt of their own. Elsewhere, the
+// redirected sites without access.
+let needed = [];
+
+// A banner at the top, only when the extension lacks access it needs.
 async function refreshAccess() {
   const sites = redirectedSites(saved);
   granted = new Set(await sitesWithAccess(sites));
-  const missing = sites.filter((s) => !granted.has(s));
-  if (!missing.length) return access.replaceChildren();
+  needed = appOwnsSettings
+    ? (await ext.permissions.contains({ origins: [EVERY_SITE] }) ? [] : [EVERY_SITE])
+    : sites.filter((s) => !granted.has(s)).map(originFor);
+  if (!needed.length) return access.replaceChildren();
   if (access.children.length) return;
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "btn outline";
+  button.className = "btn";
   button.textContent = "Allow";
   const li = document.createElement("li");
-  li.append("Some of these sites need your permission before they can be redirected. ", button);
+  li.append("Instead needs your permission to work", button);
   access.replaceChildren(li);
 }
 
-// requestAccess comes first: Firefox only shows the prompt before the first await.
+// The request comes first: Firefox only shows the prompt before the first await.
 access.addEventListener("click", async (e) => {
   if (!e.target.closest("button")) return;
-  const request = requestAccess(redirectedSites(saved).filter((s) => !granted.has(s)));
+  const request = ext.permissions.request({ origins: needed });
   try {
     if (!(await request)) setStatus("message", "Access wasn’t granted");
   } catch (error) {
@@ -309,7 +326,18 @@ addEventListener("beforeunload", (e) => {
 ext.permissions.onAdded?.addListener(() => refreshAccess());
 ext.permissions.onRemoved?.addListener(() => refreshAccess());
 
+// In Safari the settings are in the Instead app, so the page keeps only the
+// access banner, since access has to be granted here in Safari, and a link to
+// the app.
+async function showAppOwnsSettings() {
+  if (!(await syncFromApp().catch(() => false))) return;
+  appOwnsSettings = true;
+  for (const el of [$("in-app"), $("open-app"), $("close")]) el.hidden = false;
+  for (const el of [$("welcome"), $("privacy"), $("done"), resetButton, document.querySelector(".fields")]) el.hidden = true;
+}
+
 try {
+  await showAppOwnsSettings();
   addPacks(await loadPacks());
   render(await getLists());
   for (const { el, toggle } of Object.values(fields)) el.disabled = toggle.disabled = false;

@@ -4,6 +4,7 @@
 :root {
   /* Until applyColours() sets the page's hue. */
   --primary: oklab(0.9 -0.03 -0.06);
+  --secondary: var(--primary);
   --ink: oklab(0.2 0 -0.04);
   --line: 1.5px;
   /* Phosphor warning-circle (fill), for use as a mask. */
@@ -58,3 +59,15 @@
 .btn.cut-out .pill { fill: var(--ink); }
 .btn.cut-out mask text, .btn.cut-out mask path { fill: #000; }
 .btn.cut-out mask text { font: inherit; }
+
+/* Strips in the colour at each edge of the window, for Safari to tint its
+   bars from. It only reads a solid background on the topmost element at the
+   edge, at least ~8px tall, so they sit over everything; content scrolls
+   under them as if under the bar. Without them content shows through the
+   bars. applyColours() keeps strips marked .ink in the ink; the home page
+   colours its own (site.js). Ink strips are for iOS only, where Safari's
+   bars cover them; elsewhere they'd show as dark lines over the page. */
+.edge { position: fixed; inset-inline: 0; height: 8px; z-index: 1; pointer-events: none; }
+.edge[data-edge="top"] { top: 0; }
+.edge[data-edge="bottom"] { bottom: 0; }
+@supports not (-webkit-touch-callout: none) { .edge.ink { display: none; } }

@@ -211,7 +211,7 @@ The logo mark is the Phosphor hand-palm (fill) in black with a white outline; it
 ### Buttons
 Two pills of the same size, one cut out and one drawn, and a link. All are defined once, in `brand.css`, which every page loads.
 - **Shape:** full pill (999px), at least 2.75rem tall, 0.6em × 1.4em padding, label then a Phosphor bold icon at 1.1em, 0.4em apart.
-- **Cut-out (primary):** an ink pill with the label and icon masked out, so the live gradient shows through the letters (`cutout.js` draws an SVG mask over the real, invisible label, which keeps the accessible name and size). One per group: the visitor's own browser's install link, "I'm on it", "Preview".
+- **Cut-out (primary):** an ink pill with the label and icon masked out, so the live gradient shows through the letters (`cutout.js` draws an SVG mask over the real, invisible label, which keeps the accessible name and size). One per group: the visitor's own browser's install link, "I'm on it", the settings page's "Done".
 - **Outline (secondary):** transparent, 1.5px inset ink ring, ink label. "Suggest something else", the other browser, "Reset to defaults".
 - **Link (tertiary):** no pill or padding, just the label then its icon. Hover underlines the label at 0.08em with 0.2em offset. "Take me to …".
 - **Hover:** the outline fills with a 12% ink tint; the cut-out darkens its pill (`brightness(0.7)`).

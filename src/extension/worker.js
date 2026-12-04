@@ -5,7 +5,7 @@
 
 import {
   ext, DEFAULT_SITES, loadPacks, getLists, redirectedSites, allowedPages,
-  originFor, siteFor, isException, exceptionFilter, sitesWithAccess,
+  originFor, siteFor, isException, exceptionFilter, sitesWithAccess, syncFromApp,
 } from "./settings.js";
 
 const PAGE = ext.runtime.getURL("demo.html");
@@ -177,8 +177,11 @@ ext.storage.onChanged.addListener((changes, area) => {
   const keys = ["sites", "otherSitesOn", "exceptions", "exceptionsOn", "allowMessages"];
   if (area === "sync" && keys.some((k) => changes[k])) serial(rebuild);
 });
-ext.permissions.onAdded.addListener(() => serial(rebuild));
-ext.permissions.onRemoved.addListener(() => serial(rebuild));
+// In Safari, access is changed in Safari's Settings, and the app shows
+// whether it covers every site, so the change goes to the app too.
+for (const event of [ext.permissions.onAdded, ext.permissions.onRemoved]) {
+  event.addListener(() => serial(async () => { await rebuild(); await syncFromApp(); }));
+}
 
 ext.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === "expire") serial(() => expire());
@@ -186,3 +189,8 @@ ext.alarms.onAlarm.addListener((alarm) => {
 ext.tabs.onRemoved.addListener((tabId) => serial(() => expire(tabId)));
 
 ext.action.onClicked.addListener(() => ext.runtime.openOptionsPage());
+
+// In Safari the settings live in the Instead app, which can't tell
+// the extension when they change, so it asks each time the worker wakes.
+// Saving them rebuilds the rules through storage.onChanged.
+serial(syncFromApp);

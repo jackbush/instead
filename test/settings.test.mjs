@@ -425,3 +425,49 @@ describe("saveLists / getLists with a stub storage", () => {
     assert.equal(lists.customOn, false);
   });
 });
+
+describe("syncFromApp with a stub extension", () => {
+  async function load({ permissions = ["nativeMessaging"], reply = null, saved = {} } = {}) {
+    const store = { ...saved };
+    const sent = [];
+    let writes = 0;
+    globalThis.chrome = {
+      runtime: {
+        getManifest: () => ({ permissions }),
+        sendNativeMessage: async (app, message) => { sent.push(message); return reply; },
+      },
+      permissions: { contains: async () => true },
+      storage: { sync: {
+        get: async (keys) => Object.fromEntries(keys.filter((k) => k in store).map((k) => [k, store[k]])),
+        set: async (o) => { writes++; Object.assign(store, o); },
+      } },
+    };
+    const mod = await import(`../src/shared/settings.js?stub=${Math.random()}`);
+    delete globalThis.chrome;
+    return { store, sent, writes: () => writes, ...mod };
+  }
+  test("only asks in builds with native messaging", async () => {
+    const { syncFromApp, sent } = await load({ permissions: ["storage"] });
+    assert.equal(await syncFromApp(), false);
+    assert.equal(sent.length, 0);
+  });
+  test("sends its settings and access, and saves the app's, normalised", async () => {
+    const { syncFromApp, sent, store, DEFAULT_LISTS } = await load({
+      reply: { lists: { sites: ["https://www.Reddit.com"], otherSitesOn: true, custom: [" tea "] } },
+    });
+    assert.equal(await syncFromApp(), true);
+    assert.deepEqual(sent, [{ type: "sync", lists: DEFAULT_LISTS, allSites: true }]);
+    assert.deepEqual(store, { sites: ["reddit.com"], otherSitesOn: true, custom: ["tea"] });
+  });
+  test("doesn't write when nothing changed", async () => {
+    const lists = { sites: ["reddit.com"], otherSitesOn: true };
+    const { syncFromApp, writes } = await load({ reply: { lists }, saved: lists });
+    assert.equal(await syncFromApp(), true);
+    assert.equal(writes(), 0);
+  });
+  test("an app with nothing to say changes nothing", async () => {
+    const { syncFromApp, writes } = await load({ reply: {} });
+    assert.equal(await syncFromApp(), false);
+    assert.equal(writes(), 0);
+  });
+});

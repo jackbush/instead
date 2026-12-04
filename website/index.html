@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="brand.css">
   <script src="okhsl.js"></script>
+  <script src="params.js"></script>
   <script src="background.js"></script>
   <script src="cutout.js"></script>
   <style>
@@ -51,14 +52,6 @@
 
     /* The canvas falls back to the primary if WebGL is unavailable. */
     #bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; background: var(--primary); }
-
-    /* Strips in the colour at each edge of the window (set by site.js), for
-       Safari to tint its bars from. It only reads a solid background on the
-       topmost element at the edge, at least ~8px tall, so they sit over
-       everything; content scrolls under them as if under the bar. */
-    .edge { position: fixed; inset-inline: 0; height: 8px; z-index: 1; pointer-events: none; }
-    .edge[data-edge="top"] { top: 0; }
-    .edge[data-edge="bottom"] { bottom: 0; }
 
     ::selection { background: var(--ink); color: var(--paper); }
 

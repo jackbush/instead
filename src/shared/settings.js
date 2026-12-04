@@ -13,29 +13,13 @@
 // Turning a list off keeps its lines. A switch that was never saved is on
 // when its list has lines in it.
 
+import "./params.js";
 import { parsePacks } from "./shared.js";
 
 export const ext = globalThis.browser ?? globalThis.chrome;
 
-// One-click groups of sites for the settings page. The default ones are on
-// the list from install, and manifest.json grants host access to their sites
-// up front; the others ask for access when they're ticked.
-export const PRESETS = [
-  { name: "Facebook", sites: ["facebook.com"], default: true },
-  { name: "Instagram", sites: ["instagram.com"], default: true },
-  { name: "Reddit", sites: ["reddit.com"], default: true },
-  { name: "TikTok", sites: ["tiktok.com"], default: true },
-  { name: "YouTube", sites: ["youtube.com"], default: true },
-  { name: "Twitter/X", sites: ["x.com", "twitter.com"], default: true },
-  { name: "LinkedIn", sites: ["linkedin.com"], default: true },
-  {
-    name: "News sites",
-    sites: [
-      "bbc.co.uk", "bbc.com", "cnn.com", "foxnews.com", "nytimes.com", "washingtonpost.com",
-      "theguardian.com", "dailymail.co.uk", "reuters.com", "apnews.com", "news.google.com", "news.yahoo.com",
-    ],
-  },
-];
+// The site presets live in params.js, which the Apple app reads too.
+export const PRESETS = globalThis.PRESETS;
 
 export const DEFAULT_SITES = PRESETS.filter((p) => p.default).flatMap((p) => p.sites);
 
@@ -93,6 +77,34 @@ export async function getLists() {
 // Saves whichever of DEFAULT_LISTS's keys are given. List entries are
 // normalised; invalid ones and duplicates are dropped. Resolves to what was saved.
 export async function saveLists(lists) {
+  const clean = cleanLists(lists);
+  await ext.storage.sync.set(clean);
+  return clean;
+}
+
+// In Safari the Instead app owns the settings. The app can't send
+// the extension anything, so the extension asks its native handler
+// (apple/Instead Extension), telling it what access it has and sending its
+// own settings for the app to adopt if it has none yet. Only builds with the
+// nativeMessaging permission (Safari) ask. Resolves to whether the app
+// answered with settings, which are saved here when they differ.
+export async function syncFromApp() {
+  if (!ext.runtime.getManifest().permissions?.includes("nativeMessaging")) return false;
+  const [lists, allSites] = await Promise.all([
+    getLists(),
+    ext.permissions.contains({ origins: [EVERY_SITE] }),
+  ]);
+  const reply = await ext.runtime.sendNativeMessage("application.id", { type: "sync", lists, allSites });
+  if (!reply?.lists) return false;
+  const clean = cleanLists(reply.lists);
+  const current = await ext.storage.sync.get(Object.keys(clean));
+  if (Object.keys(clean).some((k) => JSON.stringify(clean[k]) !== JSON.stringify(current[k]))) {
+    await ext.storage.sync.set(clean);
+  }
+  return true;
+}
+
+function cleanLists(lists) {
   const clean = {};
   if (lists.sites) clean.sites = unique(lists.sites.map(normaliseSite));
   if (lists.exceptions) clean.exceptions = unique(lists.exceptions.map(normaliseException));
@@ -101,7 +113,6 @@ export async function saveLists(lists) {
   }
   if (lists.packsOff) clean.packsOff = unique(lists.packsOff);
   if (lists.custom) clean.custom = unique(lists.custom.map((a) => a.trim()));
-  await ext.storage.sync.set(clean);
   return clean;
 }
 
@@ -144,6 +155,9 @@ export function normaliseException(input) {
 
 // The match pattern covering a site and its subdomains.
 export const originFor = (site) => `*://*.${site}/*`;
+// Every website: the manifest's optional host permission, and Safari's
+// required one (build.sh).
+export const EVERY_SITE = "*://*/*";
 
 // The site in `sites` that a URL is on (subdomains included), or null.
 export function siteFor(url, sites) {

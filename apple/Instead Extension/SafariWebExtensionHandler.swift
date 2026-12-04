@@ -1,42 +1,43 @@
-//
-//  SafariWebExtensionHandler.swift
-//  Instead Extension
-//
-//  Created by Jack Bush on 29/11/2026.
-//
-
 import SafariServices
-import os.log
 
+// The extension's worker sends { type: "sync", lists, allSites } each time it
+// wakes and each time its access changes (src/extension/worker.js). The
+// handler records the access the extension has, picks up settings saved on
+// other devices, and answers with the settings the app keeps. Until there are
+// any here or in iCloud, it adopts the extension's own, so settings made in
+// Safari before the app owned them aren't lost.
 class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
 
     func beginRequest(with context: NSExtensionContext) {
-        let request = context.inputItems.first as? NSExtensionItem
+        let item = context.inputItems.first as? NSExtensionItem
+        let message = item?.userInfo?[SFExtensionMessageKey] as? [String: Any]
 
-        let profile: UUID?
-        if #available(iOS 17.0, macOS 14.0, *) {
-            profile = request?.userInfo?[SFExtensionProfileKey] as? UUID
-        } else {
-            profile = request?.userInfo?["profile"] as? UUID
+        var reply: [String: Any] = [:]
+        if message?["type"] as? String == "sync" {
+            if let allSites = message?["allSites"] as? Bool {
+                Shared.report = Report(allSites: allSites, at: .now)
+            }
+            Shared.sync()
+            if Shared.lists == nil, let theirs = message?["lists"].flatMap(Self.decode) {
+                Shared.save(theirs)
+            }
+            if let lists = Shared.lists, let object = Self.encode(lists) {
+                reply["lists"] = object
+            }
         }
-
-        let message: Any?
-        if #available(iOS 15.0, macOS 11.0, *) {
-            message = request?.userInfo?[SFExtensionMessageKey]
-        } else {
-            message = request?.userInfo?["message"]
-        }
-
-        os_log(.default, "Received message from browser.runtime.sendNativeMessage: %@ (profile: %@)", String(describing: message), profile?.uuidString ?? "none")
 
         let response = NSExtensionItem()
-        if #available(iOS 15.0, macOS 11.0, *) {
-            response.userInfo = [ SFExtensionMessageKey: [ "echo": message ] ]
-        } else {
-            response.userInfo = [ "message": [ "echo": message ] ]
-        }
-
-        context.completeRequest(returningItems: [ response ], completionHandler: nil)
+        response.userInfo = [SFExtensionMessageKey: reply]
+        context.completeRequest(returningItems: [response], completionHandler: nil)
     }
 
+    private static func decode(_ object: Any) -> Lists? {
+        guard let data = try? JSONSerialization.data(withJSONObject: object) else { return nil }
+        return try? JSONDecoder().decode(Lists.self, from: data)
+    }
+
+    private static func encode(_ lists: Lists) -> Any? {
+        guard let data = try? JSONEncoder().encode(lists) else { return nil }
+        return try? JSONSerialization.jsonObject(with: data)
+    }
 }

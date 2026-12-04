@@ -11,19 +11,26 @@
   <link rel="stylesheet" href="brand.css">
   <link rel="stylesheet" href="options.css">
   <script src="okhsl.js"></script>
+  <script src="params.js"></script>
   <script src="background.js"></script>
   <script src="cutout.js"></script>
   <script type="module" src="options.js"></script>
 </head>
 <body>
   <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="edge ink" data-edge="top"></div>
+  <div class="edge ink" data-edge="bottom"></div>
+  <ul id="access" class="banner" aria-live="polite"></ul>
   <main>
     <header class="intro">
       <h1 id="title">Settings</h1>
       <p id="welcome" class="lede" hidden>Choose the sites to send here and the kinds of things you’d like to do instead. They’re saved as you go, and you can change them any time from Instead’s button in your&nbsp;browser.</p>
-      <p class="lede"><b>Instead</b> has no server and collects nothing: your settings stay in your browser, which syncs them to your other devices if you’ve turned on&nbsp;syncing.</p>
+      <p id="in-app" class="lede" hidden>Your settings are in the Instead app.</p>
+      <p id="privacy" class="lede"><b>Instead</b> has no server and collects nothing: your settings stay in your browser, which syncs them to your other devices if you’ve turned on&nbsp;syncing.</p>
       <div class="intro-actions">
-        <a id="preview" class="btn cut-out" href="demo.html" target="_blank" rel="noopener"><span>Preview</span><svg class="icon" aria-hidden="true" viewBox="0 0 256 256"><path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z"/></svg><span class="visually-hidden"> (opens in a new tab)</span></a>
+        <a id="open-app" class="btn cut-out" href="instead://settings" hidden><span>Open settings</span><svg class="icon" aria-hidden="true" viewBox="0 0 256 256"><path d="M128,76a52,52,0,1,0,52,52A52.06,52.06,0,0,0,128,76Zm0,80a28,28,0,1,1,28-28A28,28,0,0,1,128,156Zm92-27.21v-1.58l14-17.51a12,12,0,0,0,2.23-10.59A111.75,111.75,0,0,0,225,71.89,12,12,0,0,0,215.89,66L193.61,63.5l-1.11-1.11L190,40.1A12,12,0,0,0,184.11,31a111.67,111.67,0,0,0-27.23-11.27A12,12,0,0,0,146.3,22L128.79,36h-1.58L109.7,22a12,12,0,0,0-10.59-2.23A111.75,111.75,0,0,0,71.89,31.05,12,12,0,0,0,66,40.11L63.5,62.39,62.39,63.5,40.1,66A12,12,0,0,0,31,71.89,111.67,111.67,0,0,0,19.77,99.12,12,12,0,0,0,22,109.7l14,17.51v1.58L22,146.3a12,12,0,0,0-2.23,10.59,111.75,111.75,0,0,0,11.29,27.22A12,12,0,0,0,40.11,190l22.28,2.48,1.11,1.11L66,215.9A12,12,0,0,0,71.89,225a111.67,111.67,0,0,0,27.23,11.27A12,12,0,0,0,109.7,234l17.51-14h1.58l17.51,14a12,12,0,0,0,10.59,2.23A111.75,111.75,0,0,0,184.11,225a12,12,0,0,0,5.91-9.06l2.48-22.28,1.11-1.11L215.9,190a12,12,0,0,0,9.06-5.91,111.67,111.67,0,0,0,11.27-27.23A12,12,0,0,0,234,146.3Zm-24.12-4.89a70.1,70.1,0,0,1,0,8.2,12,12,0,0,0,2.61,8.22l12.84,16.05A86.47,86.47,0,0,1,207,166.86l-20.43,2.27a12,12,0,0,0-7.65,4,69,69,0,0,1-5.8,5.8,12,12,0,0,0-4,7.65L166.86,207a86.47,86.47,0,0,1-10.49,4.35l-16.05-12.85a12,12,0,0,0-7.5-2.62c-.24,0-.48,0-.72,0a70.1,70.1,0,0,1-8.2,0,12.06,12.06,0,0,0-8.22,2.6L99.63,211.33A86.47,86.47,0,0,1,89.14,207l-2.27-20.43a12,12,0,0,0-4-7.65,69,69,0,0,1-5.8-5.8,12,12,0,0,0-7.65-4L49,166.86a86.47,86.47,0,0,1-4.35-10.49l12.84-16.05a12,12,0,0,0,2.61-8.22,70.1,70.1,0,0,1,0-8.2,12,12,0,0,0-2.61-8.22L44.67,99.63A86.47,86.47,0,0,1,49,89.14l20.43-2.27a12,12,0,0,0,7.65-4,69,69,0,0,1,5.8-5.8,12,12,0,0,0,4-7.65L89.14,49a86.47,86.47,0,0,1,10.49-4.35l16.05,12.85a12.06,12.06,0,0,0,8.22,2.6,70.1,70.1,0,0,1,8.2,0,12,12,0,0,0,8.22-2.6l16.05-12.85A86.47,86.47,0,0,1,166.86,49l2.27,20.43a12,12,0,0,0,4,7.65,69,69,0,0,1,5.8,5.8,12,12,0,0,0,7.65,4L207,89.14a86.47,86.47,0,0,1,4.35,10.49l-12.84,16.05A12,12,0,0,0,195.88,123.9Z"/></svg></a>
+        <button id="done" class="btn cut-out" type="button"><span>Done</span><svg class="icon" aria-hidden="true" viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg></button>
+        <button id="close" class="btn outline" type="button" hidden><span>Close this tab</span><svg class="icon" aria-hidden="true" viewBox="0 0 256 256"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></svg></button>
         <button id="reset" class="btn outline" type="button" disabled><span>Reset to defaults</span><svg class="icon" aria-hidden="true" viewBox="0 0 256 256"><path d="M228,128a100,100,0,0,1-98.66,100H128a99.39,99.39,0,0,1-68.62-27.29,12,12,0,0,1,16.48-17.45,76,76,0,1,0-1.57-109c-.13.13-.25.25-.39.37L54.89,92H72a12,12,0,0,1,0,24H24a12,12,0,0,1-12-12V56a12,12,0,0,1,24,0V76.72L57.48,57.06A100,100,0,0,1,228,128Z"/></svg></button>
       </div>
     </header>
@@ -38,7 +45,6 @@
           <textarea id="sites" name="sites" rows="1" placeholder="example.com" aria-labelledby="sites-help" aria-describedby="sites-note access" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" disabled></textarea>
           <ul id="sites-note" class="note" aria-live="polite"></ul>
         </div>
-        <ul id="access" class="note" aria-live="polite"></ul>
       </section>
 
       <section>
@@ -73,7 +79,7 @@
 
     </div>
 
-    <p class="help support">Instead will always be free, but you can <a href="https://ko-fi.com/jjjack" target="_blank" rel="noopener">buy me a coffee<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+    <p class="help support">Instead is free but you can <a href="https://ko-fi.com/jjjack" target="_blank" rel="noopener">buy me a coffee<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
   </main>
   <p id="status" class="status" role="status" aria-live="polite" hidden></p>
 </body>

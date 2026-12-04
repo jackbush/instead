@@ -1,5 +1,5 @@
 // Checks the built Chrome extension end to end in Chrome for Testing:
-//   0. installing opens the settings with a welcome
+//   0. installing opens the settings with a welcome, whose Done button closes the tab
 //   1. a listed site lands on demo.html?from=<url>, and the site gets no request
 //   2. an always-allowed page (a direct-message page, once that setting is on) loads
 //   3. a pushState move from that page to a redirected one is caught
@@ -103,9 +103,14 @@ async function openChrome(profile) {
   return { send, close };
 }
 
-// A tab, attached for evaluating and clicking in it.
+// A new tab, attached for evaluating and clicking in it.
 async function openTab(send, url = "about:blank") {
   const { targetId } = await send("Target.createTarget", { url });
+  return attach(send, targetId);
+}
+
+// An open tab, attached for evaluating and clicking in it.
+async function attach(send, targetId) {
   const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
   const evaluate = async (expression) => {
     const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }, sessionId);
@@ -174,9 +179,13 @@ try {
   const pageFor = (url) => `${page}?from=${url}`;
 
   const welcome = `chrome-extension://${id}/options.html?welcome`;
-  await waitFor("the install to open the settings", async () =>
-    (await send("Target.getTargets")).targetInfos.some((t) => t.url === welcome));
+  const isOpen = async () => (await send("Target.getTargets")).targetInfos.find((t) => t.url === welcome);
+  const welcomeTab = await attach(send, (await waitFor("the install to open the settings", isOpen)).targetId);
   pass("installing opens the settings with a welcome");
+  await waitFor("the welcome page to load", () => welcomeTab.evaluate(`document.readyState === "complete"`));
+  await welcomeTab.click("#done");
+  await waitFor("Done to close the welcome tab", async () => !(await isOpen()));
+  pass("the welcome's Done closes its tab");
 
   // An extension page for reading and changing the extension's state.
   const control = await openTab(send, page);

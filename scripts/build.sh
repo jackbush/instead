@@ -5,13 +5,14 @@
 #                              src/extension, each manifest keeping only its
 #                              browser's keys, zipped as dist/instead-<browser>.zip
 #   dist/safari                the same for Safari, unzipped: the Xcode project
-#                              in apple/ builds the iOS app from it
+#                              in apple/ builds the iOS and Mac app from it
 #   dist/site                  the website: src/shared, src/page and website
+#   dist/app.json              what the app shares with the pages
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
-rm -rf dist/chrome dist/firefox dist/safari dist/site dist/instead-chrome.zip dist/instead-firefox.zip
+rm -rf dist/chrome dist/firefox dist/safari dist/site dist/app.json dist/instead-chrome.zip dist/instead-firefox.zip
 
 # assemble <out> <dir>...: copies each dir's contents into <out>.
 assemble() {
@@ -37,7 +38,15 @@ for browser in chrome firefox safari; do
       delete m.background.service_worker;
       delete m.minimum_chrome_version;
     }
-    if (browser === "safari") delete m.minimum_chrome_version;
+    // Safari asks the Instead app for the settings (syncFromApp in settings.js).
+    // It asks for every website up front, because Safari only grants what the
+    // manifest requires: an optional request resolves true without granting.
+    if (browser === "safari") {
+      delete m.minimum_chrome_version;
+      m.permissions.push("nativeMessaging");
+      m.host_permissions = m.optional_host_permissions;
+      delete m.optional_host_permissions;
+    }
     fs.writeFileSync(file, JSON.stringify(m, null, 2) + "\n");
   ' "$out/manifest.json" "$browser"
 
@@ -45,5 +54,6 @@ for browser in chrome firefox safari; do
 done
 
 assemble dist/site src/shared src/page website
+node scripts/app-data.mjs dist/app.json
 
-echo "Built dist/chrome and dist/firefox (zipped beside them), dist/safari and dist/site"
+echo "Built dist/chrome and dist/firefox (zipped beside them), dist/safari, dist/site and dist/app.json"
