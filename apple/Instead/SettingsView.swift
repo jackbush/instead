@@ -28,10 +28,6 @@ struct SettingsView: View {
                             }
                         }
 
-                        #if os(iOS)
-                        AppsSection()
-                        #endif
-
                         section("Exceptions") {
                             Toggle("Direct messages", isOn: model.binding(\.allowMessages))
                             Toggle("Custom", isOn: model.binding(\.exceptionsOn))
@@ -40,6 +36,10 @@ struct SettingsView: View {
                                 LinesField(placeholder: "reddit.com/r/name", lines: model.binding(\.exceptions))
                             }
                         }
+
+                        #if os(iOS)
+                        AppsSection()
+                        #endif
 
                         section("Suggestions") {
                             ForEach(model.data.packs, id: \.name) { pack in
@@ -84,13 +84,12 @@ struct ConnectedBanner: View {
     }
 }
 
-/// A settings section: a heading, an optional line of help, then its controls.
-func section<Content: View>(_ title: String, help text: String? = nil, @ViewBuilder content: () -> Content) -> some View {
+/// A settings section: a heading, then its controls.
+func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
     VStack(alignment: .leading, spacing: 14) {
         Text(title)
             .font(Brand.text(26, .bold, relativeTo: .title2))
             .accessibilityAddTraits(.isHeader)
-        if let text { HelpText(text) }
         content()
     }
 }

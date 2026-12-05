@@ -5,6 +5,9 @@
 #   extension         copies dist/safari into the Safari extension
 #   files <file>...   copies repo files (paths from the repo root) into the
 #                     target's bundle
+#   uninstall         deletes Instead from the iPhone or simulator it's about
+#                     to run on (the Instead scheme's Run pre-action), so every
+#                     run asks for Safari and Screen Time access from scratch
 set -eu
 root="$SRCROOT/.."
 bundle() { echo "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"; }
@@ -25,5 +28,11 @@ case "$1" in
   files)
     shift
     for file in "$@"; do cp "$root/$file" "$(bundle)/"; done
+    ;;
+  uninstall)
+    case "$PLATFORM_NAME" in
+      iphonesimulator) xcrun simctl uninstall "$TARGET_DEVICE_IDENTIFIER" "$PRODUCT_BUNDLE_IDENTIFIER" ;;
+      iphoneos) xcrun devicectl device uninstall app --device "$TARGET_DEVICE_IDENTIFIER" "$PRODUCT_BUNDLE_IDENTIFIER" ;;
+    esac
     ;;
 esac

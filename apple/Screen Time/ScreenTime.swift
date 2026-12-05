@@ -14,6 +14,7 @@ enum ScreenTime {
     static let letThroughMinutes = 15
 
     private static let selectionKey = "apps"
+    private static let offKey = "appsOff"
     private static let letThroughKey = "letThrough"
 
     /// The apps and categories chosen in the picker.
@@ -22,20 +23,27 @@ enum ScreenTime {
         set { save(newValue, selectionKey); apply() }
     }
 
+    /// The chosen apps and categories switched off in settings, which stay in
+    /// the list but aren't shielded.
+    static var off: FamilyActivitySelection {
+        get { load(offKey) ?? FamilyActivitySelection() }
+        set { save(newValue, offKey); apply() }
+    }
+
     /// Apps let through for now, by the Device Activity that ends it.
     private static var letThrough: [String: ApplicationToken] {
         get { load(letThroughKey) ?? [:] }
         set { save(newValue, letThroughKey) }
     }
 
-    /// Shields the chosen apps and categories, except the apps let through.
+    /// Shields the chosen apps and categories, except those switched off and
+    /// the apps let through.
     static func apply() {
         let open = Set(letThrough.values)
-        let selection = self.selection
-        store.shield.applications = selection.applicationTokens.subtracting(open)
-        store.shield.applicationCategories = selection.categoryTokens.isEmpty
-            ? nil
-            : .specific(selection.categoryTokens, except: open)
+        let selection = self.selection, off = self.off
+        let categories = selection.categoryTokens.subtracting(off.categoryTokens)
+        store.shield.applications = selection.applicationTokens.subtracting(off.applicationTokens).subtracting(open)
+        store.shield.applicationCategories = categories.isEmpty ? nil : .specific(categories, except: open)
     }
 
     /// Lets an app through, and starts a Device Activity whose end shields it
