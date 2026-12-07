@@ -30,6 +30,9 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+  /* Quick repeat taps (on "Suggest something else", say) would otherwise
+     trigger iOS double-tap-to-zoom and shift the page. Pinch zoom still works. */
+  touch-action: manipulation;
 }
 .btn .icon { flex: none; width: 1.1em; height: 1.1em; fill: currentColor; }
 .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
