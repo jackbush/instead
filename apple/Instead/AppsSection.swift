@@ -1,6 +1,7 @@
 #if os(iOS)
 import FamilyControls
 import SwiftUI
+import UserNotifications
 
 /// Apps to block, chosen in Apple's picker. iPhone and iPad only.
 struct AppsSection: View {
@@ -60,6 +61,8 @@ struct AppsSection: View {
         do {
             try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
             failed = false
+            // The block screen's "Open Instead" leaves a notification to tap.
+            _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert])
             picking = true
         } catch {
             failed = true

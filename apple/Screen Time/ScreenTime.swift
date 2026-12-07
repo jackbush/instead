@@ -15,6 +15,7 @@ enum ScreenTime {
 
     private static let selectionKey = "apps"
     private static let offKey = "appsOff"
+    private static let requestKey = "request"
     private static let letThroughKey = "letThrough"
 
     /// The apps and categories chosen in the picker.
@@ -28,6 +29,18 @@ enum ScreenTime {
     static var off: FamilyActivitySelection {
         get { load(offKey) ?? FamilyActivitySelection() }
         set { save(newValue, offKey); apply() }
+    }
+
+    /// A blocked app whose block screen's "Open Instead" was tapped, for the
+    /// app to show a suggestion for when it next opens.
+    struct Request: Codable {
+        var app: ApplicationToken
+        var at: Date
+    }
+
+    static var request: Request? {
+        get { load(requestKey) }
+        set { save(newValue, requestKey) }
     }
 
     /// Apps let through for now, by the Device Activity that ends it.
@@ -47,8 +60,8 @@ enum ScreenTime {
     }
 
     /// Lets an app through, and starts a Device Activity whose end shields it
-    /// again (ActivityMonitorExtension).
-    static func letThrough(_ token: ApplicationToken) {
+    /// again (ActivityMonitorExtension). Returns whether it did.
+    static func letThrough(_ token: ApplicationToken) -> Bool {
         let name = DeviceActivityName("let-through-\(UUID().uuidString)")
         let now = Date.now
         let end = now.addingTimeInterval(TimeInterval(letThroughMinutes * 60))
@@ -62,10 +75,12 @@ enum ScreenTime {
         apply()
         do {
             try DeviceActivityCenter().startMonitoring(name, during: schedule)
+            return true
         } catch {
             // Without the schedule nothing would shield it again, so don't let it through.
             letThrough[name.rawValue] = nil
             apply()
+            return false
         }
     }
 

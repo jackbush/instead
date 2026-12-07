@@ -1,5 +1,8 @@
 import SafariServices
 import SwiftUI
+#if os(iOS)
+import ManagedSettings
+#endif
 
 /// The settings and what the app knows about the extension in Safari.
 @Observable
@@ -25,6 +28,22 @@ final class AppModel {
             Task { @MainActor in self.syncLists() }
         }
     }
+
+    #if os(iOS)
+    /// The blocked app whose block screen's "Open Instead" brought the user
+    /// here, while its suggestion is showing.
+    var blocked: ScreenTime.Request?
+
+    /// Shows the suggestion for an app whose block screen sent the user here
+    /// in the last five minutes, whether they came by its notification or
+    /// opened Instead themselves.
+    func checkBlocked() {
+        Countdown.endFinished()
+        guard let request = ScreenTime.request else { return }
+        ScreenTime.request = nil
+        if request.at > .now.addingTimeInterval(-5 * 60) { blocked = request }
+    }
+    #endif
 
     /// Instead is on and can redirect on every website.
     var ready: Bool { enabled == true && report?.allSites == true }

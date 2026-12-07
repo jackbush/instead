@@ -1,33 +1,32 @@
 import ManagedSettings
 import ManagedSettingsUI
+import SwiftUI
 import UIKit
 
 /// The screen a blocked app shows: like the redirect page, a suggestion on a
-/// random hue. iOS asks again each time the shield is drawn, so "Suggest
-/// something else" (ShieldActionExtension) gets a new one by asking iOS to
-/// redraw it.
+/// random hue. Its buttons are in ShieldActionExtension.
 class ShieldConfigurationExtension: ShieldConfigurationDataSource {
 
     override func configuration(shielding application: Application) -> ShieldConfiguration {
-        shield(for: application.localizedDisplayName, canLetThrough: true)
+        shield(for: application.localizedDisplayName, canOpenInstead: true)
     }
 
     override func configuration(shielding application: Application, in category: ActivityCategory) -> ShieldConfiguration {
-        shield(for: application.localizedDisplayName, canLetThrough: true)
+        shield(for: application.localizedDisplayName, canOpenInstead: true)
     }
 
     override func configuration(shielding webDomain: WebDomain) -> ShieldConfiguration {
-        shield(for: webDomain.domain, canLetThrough: false)
+        shield(for: webDomain.domain, canOpenInstead: false)
     }
 
     override func configuration(shielding webDomain: WebDomain, in category: ActivityCategory) -> ShieldConfiguration {
-        shield(for: webDomain.domain, canLetThrough: false)
+        shield(for: webDomain.domain, canOpenInstead: false)
     }
 
-    private func shield(for name: String?, canLetThrough: Bool) -> ShieldConfiguration {
+    private func shield(for name: String?, canOpenInstead: Bool) -> ShieldConfiguration {
         let data = AppData.bundled
         let hue = data.hues.randomElement()!
-        let primary = UIColor(rgb: hue.primaryRGB), ink = UIColor(rgb: hue.inkRGB)
+        let primary = UIColor(Color(rgb: hue.primaryRGB)), ink = UIColor(Color(rgb: hue.inkRGB))
         let suggestion = data.suggestions(for: Shared.lists ?? data.defaultLists).randomElement() ?? ""
         return ShieldConfiguration(
             backgroundBlurStyle: nil,
@@ -35,14 +34,9 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             icon: Bundle.main.path(forResource: "icon-128", ofType: "png").flatMap(UIImage.init(contentsOfFile:)),
             title: .init(text: suggestion, color: ink),
             subtitle: name.map { .init(text: "Instead of \($0)", color: ink) },
-            primaryButtonLabel: .init(text: "Suggest something else", color: primary),
+            primaryButtonLabel: .init(text: "Close the app", color: primary),
             primaryButtonBackgroundColor: ink,
-            secondaryButtonLabel: canLetThrough ? .init(text: "Take me to \(name ?? "it") for \(ScreenTime.letThroughMinutes) minutes", color: ink) : nil
+            secondaryButtonLabel: canOpenInstead ? .init(text: "Open Instead", color: ink) : nil
         )
     }
-}
-
-extension UIColor {
-    /// An sRGB colour from app.json's [r, g, b], each 0 to 1.
-    convenience init(rgb: [Double]) { self.init(red: rgb[0], green: rgb[1], blue: rgb[2], alpha: 1) }
 }

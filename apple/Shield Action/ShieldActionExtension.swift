@@ -1,27 +1,32 @@
 import ManagedSettings
+import UserNotifications
 
-/// The block screen's buttons. "Suggest something else" asks iOS to redraw
-/// the shield, which asks ShieldConfigurationExtension for a new one. The
-/// other lets the app through for 15 minutes.
+/// The block screen's buttons. "Close the app" closes it. "Open Instead"
+/// closes it too, and leaves a notification that opens Instead on a
+/// suggestion for that app: a shield can't open another app itself.
 class ShieldActionExtension: ShieldActionDelegate {
 
     override func handle(action: ShieldAction, for application: ApplicationToken, completionHandler: @escaping (ShieldActionResponse) -> Void) {
-        switch action {
-        case .primaryButtonPressed:
-            completionHandler(.defer)
-        case .secondaryButtonPressed:
-            ScreenTime.letThrough(application)
-            completionHandler(.none)
-        default:
-            completionHandler(.close)
+        if action == .secondaryButtonPressed {
+            ScreenTime.request = .init(app: application, at: .now)
+            Self.notify()
         }
+        completionHandler(.close)
     }
 
     override func handle(action: ShieldAction, for webDomain: WebDomainToken, completionHandler: @escaping (ShieldActionResponse) -> Void) {
-        completionHandler(action == .primaryButtonPressed ? .defer : .close)
+        completionHandler(.close)
     }
 
     override func handle(action: ShieldAction, for category: ActivityCategoryToken, completionHandler: @escaping (ShieldActionResponse) -> Void) {
-        completionHandler(action == .primaryButtonPressed ? .defer : .close)
+        completionHandler(.close)
+    }
+
+    private static func notify() {
+        let content = UNMutableNotificationContent()
+        content.body = "Tap to open Instead."
+        // A new request replaces the last one rather than stacking up.
+        let request = UNNotificationRequest(identifier: "open-instead", content: content, trigger: nil)
+        UNUserNotificationCenter.current().add(request)
     }
 }

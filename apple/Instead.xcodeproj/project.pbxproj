@@ -25,6 +25,7 @@
 		0A1B2C3D000000000000004E /* Shield Configuration.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0A1B2C3D000000000000001B /* Shield Configuration.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		0A1B2C3D000000000000004F /* Shield Action.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0A1B2C3D0000000000000023 /* Shield Action.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		0A1B2C3D0000000000000050 /* Activity Monitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0A1B2C3D000000000000002B /* Activity Monitor.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		0A1B2C3D000000000000006E /* Countdown.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0A1B2C3D0000000000000062 /* Countdown.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -77,6 +78,13 @@
 			remoteGlobalIDString = 0A1B2C3D000000000000002A;
 			remoteInfo = "Activity Monitor";
 		};
+		0A1B2C3D000000000000006F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0A1B2C3D0000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0A1B2C3D0000000000000061;
+			remoteInfo = Countdown;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -90,6 +98,7 @@
 				0A1B2C3D000000000000004E /* Shield Configuration.appex in Embed Foundation Extensions */,
 				0A1B2C3D000000000000004F /* Shield Action.appex in Embed Foundation Extensions */,
 				0A1B2C3D0000000000000050 /* Activity Monitor.appex in Embed Foundation Extensions */,
+				0A1B2C3D000000000000006E /* Countdown.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -103,6 +112,7 @@
 		0A1B2C3D0000000000000023 /* Shield Action.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Shield Action.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A1B2C3D000000000000002B /* Activity Monitor.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Activity Monitor.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A1B2C3D0000000000000060 /* version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = version.xcconfig; path = ../version.xcconfig; sourceTree = SOURCE_ROOT; };
+		0A1B2C3D0000000000000062 /* Countdown.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = Countdown.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -137,6 +147,29 @@
 		0A1B2C3D000000000000003A /* Exceptions for "Activity Monitor" folder in "Activity Monitor" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				Info.plist,
+			);
+			target = 0A1B2C3D000000000000002A /* Activity Monitor */;
+		};
+		0A1B2C3D000000000000006B /* Exceptions for "Countdown" folder in "Countdown" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 0A1B2C3D0000000000000061 /* Countdown */;
+		};
+		0A1B2C3D000000000000006C /* Exceptions for "Countdown" folder in "Instead" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				CountdownWidget.swift,
+				Info.plist,
+			);
+			target = 0A1B2C3D000000000000000A /* Instead */;
+		};
+		0A1B2C3D000000000000006D /* Exceptions for "Countdown" folder in "Activity Monitor" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				CountdownWidget.swift,
 				Info.plist,
 			);
 			target = 0A1B2C3D000000000000002A /* Activity Monitor */;
@@ -199,6 +232,16 @@
 			path = Entitlements;
 			sourceTree = "<group>";
 		};
+		0A1B2C3D000000000000006A /* Countdown */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				0A1B2C3D000000000000006B /* Exceptions for "Countdown" folder in "Countdown" target */,
+				0A1B2C3D000000000000006C /* Exceptions for "Countdown" folder in "Instead" target */,
+				0A1B2C3D000000000000006D /* Exceptions for "Countdown" folder in "Activity Monitor" target */,
+			);
+			path = Countdown;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -237,6 +280,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		0A1B2C3D0000000000000067 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -248,6 +298,7 @@
 				0A1B2C3D0000000000000004 /* Shield Configuration */,
 				0A1B2C3D0000000000000005 /* Shield Action */,
 				0A1B2C3D0000000000000006 /* Activity Monitor */,
+				0A1B2C3D000000000000006A /* Countdown */,
 				0A1B2C3D0000000000000007 /* Shared */,
 				0A1B2C3D0000000000000008 /* Screen Time */,
 				0A1B2C3D0000000000000009 /* Entitlements */,
@@ -264,6 +315,7 @@
 				0A1B2C3D000000000000001B /* Shield Configuration.appex */,
 				0A1B2C3D0000000000000023 /* Shield Action.appex */,
 				0A1B2C3D000000000000002B /* Activity Monitor.appex */,
+				0A1B2C3D0000000000000062 /* Countdown.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -289,11 +341,13 @@
 				0A1B2C3D0000000000000048 /* PBXTargetDependency */,
 				0A1B2C3D000000000000004A /* PBXTargetDependency */,
 				0A1B2C3D000000000000004C /* PBXTargetDependency */,
+				0A1B2C3D0000000000000070 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				0A1B2C3D0000000000000002 /* Instead */,
 				0A1B2C3D0000000000000007 /* Shared */,
 				0A1B2C3D0000000000000008 /* Screen Time */,
+				0A1B2C3D000000000000006A /* Countdown */,
 			);
 			name = Instead;
 			packageProductDependencies = (
@@ -393,12 +447,37 @@
 				0A1B2C3D0000000000000006 /* Activity Monitor */,
 				0A1B2C3D0000000000000007 /* Shared */,
 				0A1B2C3D0000000000000008 /* Screen Time */,
+				0A1B2C3D000000000000006A /* Countdown */,
 			);
 			name = "Activity Monitor";
 			packageProductDependencies = (
 			);
 			productName = "Activity Monitor";
 			productReference = 0A1B2C3D000000000000002B /* Activity Monitor.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		0A1B2C3D0000000000000061 /* Countdown */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0A1B2C3D0000000000000063 /* Build configuration list for PBXNativeTarget "Countdown" */;
+			buildPhases = (
+				0A1B2C3D0000000000000066 /* Sources */,
+				0A1B2C3D0000000000000067 /* Frameworks */,
+				0A1B2C3D0000000000000068 /* Resources */,
+				0A1B2C3D0000000000000069 /* Copy shared files */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				0A1B2C3D000000000000006A /* Countdown */,
+				0A1B2C3D0000000000000007 /* Shared */,
+			);
+			name = Countdown;
+			packageProductDependencies = (
+			);
+			productName = Countdown;
+			productReference = 0A1B2C3D0000000000000062 /* Countdown.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -430,6 +509,7 @@
 				0A1B2C3D000000000000001A /* Shield Configuration */,
 				0A1B2C3D0000000000000022 /* Shield Action */,
 				0A1B2C3D000000000000002A /* Activity Monitor */,
+				0A1B2C3D0000000000000061 /* Countdown */,
 				0A1B2C3D0000000000000032 /* Build dist */,
 			);
 		};
@@ -465,6 +545,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		0A1B2C3D0000000000000031 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0A1B2C3D0000000000000068 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -556,6 +643,26 @@
 			shellPath = /bin/sh;
 			shellScript = "sh \"$SRCROOT/build-phases.sh\" files dist/app.json src/shared/fonts/gloock-latin.woff2 src/shared/fonts/hanken-grotesk-latin.woff2\n";
 		};
+		0A1B2C3D0000000000000069 /* Copy shared files */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy shared files";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/icon-128.png",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "sh \"$SRCROOT/build-phases.sh\" files src/shared/icons/icon-128.png\n";
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -588,6 +695,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		0A1B2C3D000000000000002F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0A1B2C3D0000000000000066 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -635,6 +749,12 @@
 			target = 0A1B2C3D000000000000002A /* Activity Monitor */;
 			targetProxy = 0A1B2C3D000000000000004B /* PBXContainerItemProxy */;
 		};
+		0A1B2C3D0000000000000070 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilter = ios;
+			target = 0A1B2C3D0000000000000061 /* Countdown */;
+			targetProxy = 0A1B2C3D000000000000006F /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -651,6 +771,7 @@
 				INFOPLIST_FILE = Instead/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Instead;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -688,6 +809,7 @@
 				INFOPLIST_FILE = Instead/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Instead;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -1043,6 +1165,42 @@
 			};
 			name = Release;
 		};
+		0A1B2C3D0000000000000064 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Countdown/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Countdown;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.jackbush.instead.countdown;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		0A1B2C3D0000000000000065 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Countdown/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Countdown;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.jackbush.instead.countdown;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1105,6 +1263,15 @@
 			buildConfigurations = (
 				0A1B2C3D0000000000000055 /* Debug */,
 				0A1B2C3D0000000000000056 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0A1B2C3D0000000000000063 /* Build configuration list for PBXNativeTarget "Countdown" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0A1B2C3D0000000000000064 /* Debug */,
+				0A1B2C3D0000000000000065 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

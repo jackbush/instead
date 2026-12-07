@@ -34,13 +34,24 @@ struct InsteadApp: App {
             } else if model.checked {
                 InstallView()
             }
+            #if os(iOS)
+            if let blocked = model.blocked {
+                SuggestionView(app: blocked.app)
+                    .id(blocked.at)
+                    .transition(.opacity)
+            }
+            #endif
         }
         .environment(model)
         .environment(\.palette, palette)
         .tint(palette.ink)
         // Settings change in Safari's Settings while the app is away.
         .onChange(of: scenePhase, initial: true) { _, phase in
-            if phase == .active { Task { await model.refresh() } }
+            guard phase == .active else { return }
+            Task { await model.refresh() }
+            #if os(iOS)
+            withAnimation { model.checkBlocked() }
+            #endif
         }
         #if os(macOS)
         // On the Mac the scene stays active while another app is in front,

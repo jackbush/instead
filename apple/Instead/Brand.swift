@@ -5,18 +5,24 @@ import SwiftUI
 /// (DESIGN.md: The One Hue Rule). The values come from app.json, so they're
 /// the ones okhsl.js computes for the pages.
 struct Palette {
-    let hue: AppData.Hue
+    /// app.json lists a hue for each degree of the hue param's range.
+    let degree: Int
+    var hue: AppData.Hue { AppData.bundled.hues[degree] }
 
     static func random(from data: AppData) -> Palette {
-        Palette(hue: data.hues.randomElement()!)
+        Palette(degree: data.hues.indices.randomElement()!)
+    }
+
+    /// Another hue at least 30° round the wheel, either way, as the redirect
+    /// page's "Suggest something else" moves.
+    func next() -> Palette {
+        let count = AppData.bundled.hues.count
+        let far = (0..<count).filter { abs($0 - degree) >= 30 && count - abs($0 - degree) >= 30 }
+        return Palette(degree: far.randomElement() ?? degree)
     }
 
     var primary: Color { Color(rgb: hue.primaryRGB) }
     var ink: Color { Color(rgb: hue.inkRGB) }
-}
-
-extension Color {
-    init(rgb: [Double]) { self.init(.sRGB, red: rgb[0], green: rgb[1], blue: rgb[2]) }
 }
 
 private struct PaletteKey: EnvironmentKey {
