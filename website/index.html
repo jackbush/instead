@@ -79,9 +79,7 @@
     .brand { display: inline-flex; align-items: center; gap: 0.15em; font: 400 1.75rem/1 Gloock, Georgia, serif; text-decoration: none; }
     .brand { --hand-fill: var(--ink); }
     .brand svg { height: 0.95em; width: 0.95em; }
-    .top nav { display: flex; gap: 1.5rem; font-weight: 600; }
-    .top nav a { text-decoration: none; }
-    .top nav a:hover { text-decoration: underline; }
+    .top nav { font-weight: 600; }
 
     /* Hero: the product's own sentence, at the product's scale. */
     .hero {
@@ -230,7 +228,6 @@
     footer ::selection { background: var(--paper); color: var(--ink); }
 
     @media (max-width: 720px) {
-      .top nav { display: none; }
       /* Room for "You were about to open" and the longest suggestion, set to
          the bottom, so the lines below stay put as the sentence changes
          length and the line above moves with it. 4lh is four of the
@@ -258,9 +255,7 @@
   <header class="top">
     <a class="brand" href="#top" aria-label="Instead, top of the page"><svg viewBox="0 0 256 256" aria-hidden="true"><use href="icons/favicon.svg#hand"/></svg>Instead</a>
     <nav aria-label="Page">
-      <a href="#how">How it works</a>
-      <a href="#questions">Questions</a>
-      <a href="#install">Install</a>
+      <a href="https://ko-fi.com/jjjack">Donate</a>
     </nav>
   </header>
 

@@ -186,7 +186,7 @@ Links inherit ink, underline at 0.08em thickness with 0.2em offset (0.06em / 0.1
 One column, left-aligned, held off the edges by a single fluid page padding (clamp(1.5rem, 6vw, 6rem)). Text measures are capped in `ch` for display (14–18ch) and `rem` for body (34–44rem). Pages never centre their content.
 
 - **Suggestion page:** a two-row grid; the suggestion sits at the bottom of the first row and grows upward, the button row stays fixed 20dvh from the bottom whatever the text length. "I'm on it" (cut-out) and "Suggest something else" (outline) sit side by side, stacked full-width under 600px. The "Take me to …" link appears out of flow at the right edge of the row (below them under 600px) so the buttons never move.
-- **Marketing:** a full-viewport hero aligned to the bottom (18svh bottom padding), then sections separated by clamp(5rem, 12vw, 10rem). Two-column text/image splits collapse to one column at 720px, where the install pills go full width and the nav hides. Screenshots run in a horizontal scroll-snap strip that bleeds to the viewport edges.
+- **Marketing:** a full-viewport hero aligned to the bottom (18svh bottom padding), then sections separated by clamp(5rem, 12vw, 10rem). Two-column text/image splits collapse to one column at 720px, where the install pills go full width. Screenshots run in a horizontal scroll-snap strip that bleeds to the viewport edges.
 - **Settings and privacy:** a single text column (44rem / 38rem), sections spaced clamp(2.25rem, 5vw, 3.25rem).
 
 ## Elevation & Depth
@@ -229,7 +229,7 @@ Two pills of the same size, one cut out and one drawn, and a link. All are defin
 A drawn 1.5rem box matching the fields: Field White with a 1.5px ink border, 0.45rem radius. Checked, it fills with ink and shows a Phosphor bold check in the ground colour. The real input sits invisibly over the box.
 
 ### Navigation
-Marketing only: brand (hand mark plus "Instead" in Gloock 1.75rem) on the left, three Hanken 600 text links on the right with underline on hover. The nav hides below 720px; the brand stays.
+Marketing only: brand (hand mark plus "Instead" in Gloock 1.75rem) on the left, a Hanken 600 "Donate" link on the right, underlined, at every width.
 
 ### Save Status
 A fixed ink pill in the bottom-right corner, ground-coloured 600 text, with Status lift. While saving it inverts to Field White with an ink ring.

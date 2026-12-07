@@ -28,15 +28,15 @@ They're in `src/shared/suggestions.txt`, one per line, grouped into packs by a `
 
 You need Node 22 or later and `zip`. There are no dependencies to install.
 
-| Command | What it does |
+| `npm run` | What it does |
 | --- | --- |
-| `npm run build` | Builds everything into `dist/` |
-| `npm run serve` | Builds and serves the website at [localhost:8000](http://localhost:8000) |
-| `npm run preview` | Serves the settings and suggestion pages straight from `src/` with a fake extension API, at [localhost:8001/options.html](http://localhost:8001/options.html?welcome). Reload to see an edit. Nothing is redirected |
-| `npm test` | Runs the unit tests |
-| `npm run lint` | Builds and checks the Firefox build with Mozilla's `web-ext` (crashes on Node 24) |
-| `npm run e2e` | Tests the real extension in Chrome for Testing, offline |
-| `npm run images` | Re-renders the website, store and README images |
+| `build` | Builds everything into `dist/` |
+| `serve` | Builds and serves the website at [localhost:8000](http://localhost:8000) |
+| `preview` | Serves the settings and suggestion pages straight from `src/` with a fake extension API, at [localhost:8001/options.html](http://localhost:8001/options.html?welcome). Reload to see an edit. Nothing is redirected |
+| `test` | Runs the unit tests |
+| `lint` | Builds and checks the Firefox build with Mozilla's `web-ext` (crashes on Node 24) |
+| `e2e` | Tests the real extension in Chrome for Testing, offline |
+| `images` | Re-renders the website, store and README images |
 
 The end-to-end test needs openssl and [Chrome for Testing](https://developer.chrome.com/blog/chrome-for-testing/), since branded Chrome won't load an unpacked extension from a script:
 
