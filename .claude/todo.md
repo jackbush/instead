@@ -32,7 +32,7 @@ The record is made in App Store Connect as "Instead: Do Something Real" (bundle 
 - [ ] **11. App Privacy.** Answer "Data Not Collected". Privacy policy URL: the site's `privacy.html`.
 - [ ] **12. Listing.** Category, age rating, free pricing and availability, subtitle (30 characters), keywords (100, comma-separated with no spaces, none of "instead", "do", "something", "real", no other apps' names), description (`store/description.txt` is a start), and the support URL. Jack's copy, in his voice: run it past `jack-voice` and the messaging framework's don't-say list.
 - [ ] **13. Decide on iPad.** `TARGETED_DEVICE_FAMILY` is `1,2`, so the App Store wants iPad screenshots too. Either test on an iPad simulator and keep it, or make it iPhone only.
-- [ ] **14. Encryption and icon.** Add `ITSAppUsesNonExemptEncryption = NO` to the app's Info.plist so uploads stop asking. Flatten `AppIcon.appiconset/universal-icon-1024@1x.png` onto a solid background: it's RGBA, and the App Store rejects icons with alpha.
+- [x] **14. Encryption and icon.** Add `ITSAppUsesNonExemptEncryption = NO` to the app's Info.plist so uploads stop asking. Flatten `AppIcon.appiconset/universal-icon-1024@1x.png` onto a solid background: it's RGBA, and the App Store rejects icons with alpha.
 - [ ] **15. Upload.** Product → Archive in Xcode, then Distribute App → App Store Connect.
 - [ ] **16. Test.** Install it from TestFlight on a real iPhone first.
 - [ ] **17. Submit for review.** The review notes should say how to turn the extension on, since reviewers sometimes miss that step.

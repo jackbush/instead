@@ -36,6 +36,10 @@ function arcGeometry(arc, w, h) {
   }
 }
 
+// The gradient is mixed in OKLCH on the CPU (gradientSrgb) and the shader
+// blends between these many sRGB stops.
+const STOPS = 32;
+
 const VERTEX = `
 attribute vec2 pos;
 void main() { gl_Position = vec4(pos, 0.0, 1.0); }`;
@@ -48,7 +52,8 @@ uniform float radius;
 uniform float branch;
 uniform float width;     // gradient width, device pixels
 uniform float dpr;
-uniform vec3 top, bottom, guideColor; // OKLab
+uniform vec3 stops[${STOPS}]; // sRGB, top to bottom
+uniform vec3 guideColor; // OKLab
 uniform bool guide;
 
 vec3 oklabToLinear(vec3 c) {
@@ -67,6 +72,15 @@ vec3 toSrgb(vec3 lab) {
   return mix(12.92 * x, 1.055 * pow(x, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, x));
 }
 
+vec3 gradient(float t) {
+  float x = t * ${STOPS - 1}.0;
+  vec3 rgb = stops[0];
+  for (int i = 0; i < ${STOPS - 1}; i++) {
+    if (x > float(i)) rgb = mix(stops[i], stops[i + 1], min(x - float(i), 1.0));
+  }
+  return rgb;
+}
+
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
 void main() {
@@ -75,7 +89,7 @@ void main() {
   float arcY = center.y + branch * sqrt(max(radius * radius - dx * dx, 0.0));
   // 0 at the top edge of the gradient band, 1 at the bottom; the arc is the middle.
   float t = clamp(0.5 + (p.y - arcY) / width, 0.0, 1.0);
-  vec3 rgb = toSrgb(mix(top, bottom, t)); // mixed in OKLab
+  vec3 rgb = gradient(t);
 
   if (guide) {
     float dist = abs(length(p - center) - radius);
@@ -145,15 +159,14 @@ function buildBackground(canvas) {
     gl.uniform1f(u("branch"), g.branch);
     gl.uniform1f(u("width"), (params.width / 100) * h * dpr);
     gl.uniform1f(u("dpr"), dpr);
-    gl.uniform3fv(u("top"), c.secondary);
-    gl.uniform3fv(u("bottom"), c.primary);
+    gl.uniform3fv(u("stops"), gradientSrgb(c.secondary, c.primary, STOPS).flat());
     gl.uniform3fv(u("guideColor"), c.guide);
     gl.uniform1i(u("guide"), params.guide);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
   // The shader's colour along the window's top and bottom edges, each averaged
-  // across the width (the mix is linear, so averaging t averages the colour).
+  // across the width in OKLab.
   function edges() {
     const w = innerWidth, h = innerHeight;
     const g = arcGeometry(arc, w, h);
@@ -161,14 +174,13 @@ function buildBackground(canvas) {
     const { primary, secondary } = colours();
     const SAMPLES = 32;
     const along = (y) => {
-      let t = 0;
+      const sum = [0, 0, 0];
       for (let i = 0; i <= SAMPLES; i++) {
         const dx = (w * i) / SAMPLES - g.cx;
         const arcY = g.cy + g.branch * Math.sqrt(Math.max(g.r * g.r - dx * dx, 0));
-        t += clamp01(0.5 + (y - arcY) / width);
+        mixOklch(secondary, primary, clamp01(0.5 + (y - arcY) / width)).forEach((x, j) => { sum[j] += x; });
       }
-      t /= SAMPLES + 1;
-      return secondary.map((s, i) => s + (primary[i] - s) * t);
+      return sum.map((x) => x / (SAMPLES + 1));
     };
     return { top: along(0), bottom: along(h) };
   }

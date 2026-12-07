@@ -123,7 +123,7 @@ The same system runs on the marketing site, the suggestion page the extension op
 
 **Key Characteristics:**
 - One random hue per load drives every colour; chroma capped at 0.13 so all hues feel equally soft.
-- Full-viewport WebGL arc gradient in OKLab, dithered, behind everything.
+- Full-viewport WebGL arc gradient mixed in OKLCH, dithered, behind everything.
 - Near-black ink tinted from the hue, used for all text, outlines and filled controls.
 - Gloock display at jumbo scale, line-height 1.04, -0.02em tracking.
 - Cut-out ink pills for the primary action; outlined pills for the rest; a bare text link for a tertiary way out.

@@ -134,6 +134,35 @@ function oklabHex(lab) {
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const wrapHue = (h) => ((h % 360) + 360) % 360;
 
+// A colour between a and b (OKLab), mixed in OKLCH: lightness and chroma in a
+// straight line, hue the short way round, so the middle of a gradient keeps
+// its colour instead of greying. Where the mix falls outside sRGB, its chroma
+// comes down until it fits, keeping its lightness and hue.
+function mixOklch(a, b, t) {
+  const turn = 2 * Math.PI;
+  const ha = Math.atan2(a[2], a[1]);
+  const dh = ((((Math.atan2(b[2], b[1]) - ha) % turn) + 1.5 * turn) % turn) - Math.PI;
+  const L = a[0] + (b[0] - a[0]) * t, h = ha + dh * t;
+  const at = (C) => [L, C * Math.cos(h), C * Math.sin(h)];
+  const fits = (C) => oklabToLinearSrgb(...at(C)).every((x) => x >= -1e-6 && x <= 1 + 1e-6);
+  const C = Math.hypot(a[1], a[2]) + (Math.hypot(b[1], b[2]) - Math.hypot(a[1], a[2])) * t;
+  if (fits(C)) return at(C);
+  let lo = 0, hi = C;
+  for (let i = 0; i < 20; i++) {
+    const mid = (lo + hi) / 2;
+    if (fits(mid)) lo = mid;
+    else hi = mid;
+  }
+  return at(lo);
+}
+
+// The gradient from a to b as evenly spaced sRGB colours, for drawing it where
+// OKLCH can't be mixed (WebGL, SwiftUI, Icon Composer): close enough together
+// that mixing neighbours in sRGB doesn't show.
+function gradientSrgb(a, b, stops = 32) {
+  return Array.from({ length: stops }, (_, i) => oklabSrgb(mixOklch(a, b, i / (stops - 1))));
+}
+
 // OKHSL saturation is relative to each hue's gamut limit, so at the same
 // saturation yellow-greens get far more colour than blues or pinks. Capping
 // chroma (OKLab distance from grey) evens that out.

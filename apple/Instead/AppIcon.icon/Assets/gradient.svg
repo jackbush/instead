@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0.0000" stop-color="#ffac64"/>
+    <stop offset="0.0323" stop-color="#ffab6e"/>
+    <stop offset="0.0645" stop-color="#ffaa76"/>
+    <stop offset="0.0968" stop-color="#ffaa7d"/>
+    <stop offset="0.1290" stop-color="#ffa983"/>
+    <stop offset="0.1613" stop-color="#ffa889"/>
+    <stop offset="0.1935" stop-color="#ffa88f"/>
+    <stop offset="0.2258" stop-color="#ffa794"/>
+    <stop offset="0.2581" stop-color="#ffa799"/>
+    <stop offset="0.2903" stop-color="#ffa69e"/>
+    <stop offset="0.3226" stop-color="#ffa5a3"/>
+    <stop offset="0.3548" stop-color="#ffa5a8"/>
+    <stop offset="0.3871" stop-color="#ffa4ac"/>
+    <stop offset="0.4194" stop-color="#ffa3b1"/>
+    <stop offset="0.4516" stop-color="#ffa2b6"/>
+    <stop offset="0.4839" stop-color="#ffa1bb"/>
+    <stop offset="0.5161" stop-color="#ffa0c1"/>
+    <stop offset="0.5484" stop-color="#fea0c6"/>
+    <stop offset="0.5806" stop-color="#fca0cc"/>
+    <stop offset="0.6129" stop-color="#f9a1d1"/>
+    <stop offset="0.6452" stop-color="#f7a2d6"/>
+    <stop offset="0.6774" stop-color="#f4a3db"/>
+    <stop offset="0.7097" stop-color="#f0a4e0"/>
+    <stop offset="0.7419" stop-color="#eda5e4"/>
+    <stop offset="0.7742" stop-color="#e9a6e8"/>
+    <stop offset="0.8065" stop-color="#e6a8ec"/>
+    <stop offset="0.8387" stop-color="#e2a9f0"/>
+    <stop offset="0.8710" stop-color="#deaaf4"/>
+    <stop offset="0.9032" stop-color="#d9acf7"/>
+    <stop offset="0.9355" stop-color="#d5adfa"/>
+    <stop offset="0.9677" stop-color="#d1affd"/>
+    <stop offset="1.0000" stop-color="#ccb1ff"/>
+  </linearGradient>
+  <rect width="1024" height="1024" fill="url(#g)"/>
+</svg>

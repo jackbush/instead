@@ -121,7 +121,7 @@ nonisolated struct Report: Codable, Equatable {
 /// the site presets and the suggestion packs.
 nonisolated struct AppData: Decodable {
     struct Param: Decodable { let min: Double; let max: Double; let value: Double }
-    struct Hue: Decodable { let primary: [Float]; let secondary: [Float]; let primaryRGB: [Double]; let inkRGB: [Double] }
+    struct Hue: Decodable { let gradient: [[Double]]; let primaryRGB: [Double]; let inkRGB: [Double] }
     struct Preset: Decodable { let name: String; let sites: [String]; let `default`: Bool? }
     struct Pack: Decodable { let name: String; let items: [String] }
 

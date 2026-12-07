@@ -78,22 +78,22 @@ extension View {
 
 /// The arc gradient from src/shared/background.js: a circular arc from a
 /// random height on the left edge to a random height on the right guides a
-/// vertical gradient, secondary above and primary below, mixed in OKLab.
+/// vertical gradient, secondary above and primary below, through the stops
+/// app.json mixes in OKLCH.
 /// Drawn as thin columns, each a linear gradient centred on the arc.
 struct GradientBackground: View {
     @Environment(\.palette) private var palette
     @State private var arc = Arc.random()
     private let width = AppData.bundled.params["width"]!.value / 100
     private static let column: CGFloat = 2
-    private static let stops = 24
 
     var body: some View {
         Canvas { context, size in
             let g = arc.geometry(width: size.width, height: size.height)
             let band = width * size.height
-            let gradient = Gradient(stops: (0...Self.stops).map { i in
-                let t = Double(i) / Double(Self.stops)
-                return .init(color: Color(rgb: oklabToSrgb(mix(palette.hue.secondary, palette.hue.primary, t))), location: t)
+            let stops = palette.hue.gradient
+            let gradient = Gradient(stops: stops.indices.map { i in
+                .init(color: Color(rgb: stops[i]), location: Double(i) / Double(stops.count - 1))
             })
             var x: CGFloat = 0
             while x < size.width {
@@ -109,26 +109,6 @@ struct GradientBackground: View {
         .background(palette.primary)
         .ignoresSafeArea()
         .accessibilityHidden(true)
-    }
-}
-
-private func mix(_ a: [Float], _ b: [Float], _ t: Double) -> [Double] {
-    zip(a, b).map { Double($0) + (Double($1) - Double($0)) * t }
-}
-
-/// oklabToLinearSrgb() from okhsl.js, then the sRGB curve, clipped.
-private func oklabToSrgb(_ c: [Double]) -> [Double] {
-    let l = pow(c[0] + 0.3963377774 * c[1] + 0.2158037573 * c[2], 3)
-    let m = pow(c[0] - 0.1055613458 * c[1] - 0.0638541728 * c[2], 3)
-    let s = pow(c[0] - 0.0894841775 * c[1] - 1.291485548 * c[2], 3)
-    let linear = [
-        4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-        -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-        -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-    ]
-    return linear.map { x in
-        let v = x <= 0.0031308 ? 12.92 * x : 1.055 * pow(x, 1 / 2.4) - 0.055
-        return min(1, max(0, v))
     }
 }
 
