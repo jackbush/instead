@@ -7,14 +7,21 @@ const CYCLE_MS = 4200;
 const PAPER = getComputedStyle(document.documentElement).getPropertyValue("--paper").trim();
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// The visitor's browser goes first as the cut-out button; the other is outlined.
-const firefox = /firefox/i.test(navigator.userAgent);
+// The visitor's browser goes first as the cut-out button; the others are
+// outlined. Every browser on an iPhone or iPad gets Safari, since that's the
+// only one Instead works in there. iPadOS says it's a Mac, but a Mac has no
+// touch screen.
+const ua = navigator.userAgent;
+const iOS = /iPhone|iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+const visitor = iOS || /^((?!Chrome|Chromium|Edg|Firefox).)*Safari/.test(ua) ? "safari"
+  : /Firefox/.test(ua) ? "firefox" : "chrome";
 for (const group of document.querySelectorAll("[data-install]")) {
-  const [chrome, fox] = ["chrome", "firefox"].map((s) => group.querySelector(`[data-store="${s}"]`));
-  const [first, second] = firefox ? [fox, chrome] : [chrome, fox];
-  group.prepend(first, second);
+  const buttons = ["chrome", "firefox", "safari"].map((s) => group.querySelector(`[data-store="${s}"]`));
+  const first = buttons.find((b) => b.dataset.store === visitor);
+  const rest = buttons.filter((b) => b !== first);
+  group.prepend(first, ...rest);
   first.classList.add("cut-out");
-  second.classList.add("outline");
+  for (const b of rest) b.classList.add("outline");
   cutOut(first);
 }
 
