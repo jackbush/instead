@@ -28,10 +28,10 @@ The record is made in App Store Connect as "Instead: Do Something Real" (bundle 
 - [x] **8. Register the App ID** (`io.github.jackbush.instead`) in the developer account.
 - [x] **9. Create the app record** in App Store Connect with the name, bundle ID and an SKU. "Instead" was taken, so it's "Instead: Do Something Real".
 
-- [ ] **10. Agreements.** The free-apps agreement is enough. Banking and tax are only needed for paid apps.
-- [ ] **11. App Privacy.** Answer "Data Not Collected". Privacy policy URL: the site's `privacy.html`.
+- [x] **10. Agreements.** The paid-apps agreement, with banking and tax.
+- [x] **11. App Privacy.** Answer "Data Not Collected". Privacy policy URL: the site's `privacy.html`.
 - [ ] **12. Listing.** Category, age rating, free pricing and availability, subtitle (30 characters), keywords (100, comma-separated with no spaces, none of "instead", "do", "something", "real", no other apps' names), description (`store/description.txt` is a start), and the support URL. Jack's copy, in his voice: run it past `jack-voice` and the messaging framework's don't-say list.
-- [ ] **13. Decide on iPad.** `TARGETED_DEVICE_FAMILY` is `1,2`, so the App Store wants iPad screenshots too. Either test on an iPad simulator and keep it, or make it iPhone only.
+- [ ] **13. Decide on iPad.** `TARGETED_DEVICE_FAMILY` is `1,2`, so the App Store wants iPad screenshots too. Tested on the iPad Pro 13-inch simulator on 2026-12-17: install, settings and the redirect work. The app's screens sit in the phone-width column on the left. Jack decides whether to keep it.
 - [x] **14. Encryption and icon.** Add `ITSAppUsesNonExemptEncryption = NO` to the app's Info.plist so uploads stop asking. Flatten `AppIcon.appiconset/universal-icon-1024@1x.png` onto a solid background: it's RGBA, and the App Store rejects icons with alpha.
 - [ ] **15. Upload.** Product → Archive in Xcode, then Distribute App → App Store Connect.
 - [ ] **16. Test.** Install it from TestFlight on a real iPhone first.
@@ -39,7 +39,7 @@ The record is made in App Store Connect as "Instead: Do Something Real" (bundle 
 
 ### Marketing assets for iOS and Mac
 
-- [ ] **App Store screenshots:** iPhone 6.9" (1320 × 2868) and, if iPad stays, iPad 13" (2064 × 2752). Show the redirect page, a suggestion, and settings in Safari. Could extend `npm run images` with simulator captures (`xcrun simctl io booted screenshot`).
+- [ ] **App Store screenshots:** iPhone 6.9" (1320 × 2868) and, if iPad stays, iPad 13" (2064 × 2752). The suggestion page first, then the price (once, no subscription) in Jack's words. Simulator captures of the suggestion page and settings for both sizes are in `store/apple/`; the price one is still to make.
 - [ ] **Mac App Store screenshots** (2880 × 1800 or 1440 × 900), once there's a macOS target. Needs the target first: add macOS to the Xcode project and test in Safari on the Mac.
 - [ ] **Website:** an "Add to Safari" button beside Chrome and Firefox, Apple's App Store badge, and the Safari mention in the page metadata and privacy page.
 - [ ] **Store icon and any App Store preview video** (optional), in the brand's colours.

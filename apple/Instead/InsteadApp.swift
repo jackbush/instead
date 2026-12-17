@@ -50,9 +50,14 @@ struct InsteadApp: App {
             guard phase == .active else { return }
             Task { await model.refresh() }
             #if os(iOS)
-            withAnimation { model.checkBlocked() }
+            // Not in withAnimation: on the first run of this onChange that
+            // keeps Install and Settings from ever appearing.
+            model.checkBlocked()
             #endif
         }
+        #if os(iOS)
+        .animation(.default, value: model.blocked?.at)
+        #endif
         #if os(macOS)
         // On the Mac the scene stays active while another app is in front,
         // so coming back from Safari only shows as the app becoming active.
