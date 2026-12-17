@@ -1,11 +1,10 @@
 # Todo
 
-The store listings are in review: do not change manifest permissions or the version until that ends.
+1.2.0 is live on Chrome and Firefox. The next release is 1.3.0 for every store, Apple included, with the new gradients.
 
-- [ ] **Turn on the Pages workflow.** Settings → Pages → Source: "GitHub Actions", after `.github/workflows/pages.yml` is on main.
-- [ ] **Block framing in the manifest once the store review ends.** `frame-ancestors 'none'` in `content_security_policy.extension_pages` was tested in Chrome 157 and Firefox 160: it blocks framed copies and the redirect still works. `use_dynamic_url` breaks the redirect as the rules are built today, so leave it off.
+- [ ] **Block framing in the manifest** in 1.3.0. `frame-ancestors 'none'` in `content_security_policy.extension_pages` was tested in Chrome 157 and Firefox 160: it blocks framed copies and the redirect still works. `use_dynamic_url` breaks the redirect as the rules are built today, so leave it off.
 - [ ] **Regenerate `.impeccable/design.json`**, which is older than DESIGN.md.
-- [ ] **Regenerate the settings screenshots** (`store/settings.png`, `website/shots/settings.jpg`) with `npm run images` once the store review ends: they still show the Preview button. Needs Chrome for Testing.
+- [ ] **Regenerate the settings screenshots** (`store/settings.png`, `website/shots/settings.jpg`) with `npm run images`: they still show the Preview button. Needs Chrome for Testing.
 
 ## iOS Safari version
 
@@ -31,7 +30,7 @@ The record is made in App Store Connect as "Instead: Do Something Real" (bundle 
 - [x] **10. Agreements.** The paid-apps agreement, with banking and tax.
 - [x] **11. App Privacy.** Answer "Data Not Collected". Privacy policy URL: the site's `privacy.html`.
 - [ ] **12. Listing.** Category, age rating, free pricing and availability, subtitle (30 characters), keywords (100, comma-separated with no spaces, none of "instead", "do", "something", "real", no other apps' names), description (`store/description.txt` is a start), and the support URL. Jack's copy, in his voice: run it past `jack-voice` and the messaging framework's don't-say list.
-- [ ] **13. Decide on iPad.** `TARGETED_DEVICE_FAMILY` is `1,2`, so the App Store wants iPad screenshots too. Tested on the iPad Pro 13-inch simulator on 2026-12-17: install, settings and the redirect work. The app's screens sit in the phone-width column on the left. Jack decides whether to keep it.
+- [x] **13. Decide on iPad.** Jack kept it on 2026-12-17: iPhone and iPad (`TARGETED_DEVICE_FAMILY` `1,2`), so the listing needs iPad 13" screenshots too. Tested on the iPad Pro 13-inch simulator: install, settings and the redirect work.
 - [x] **14. Encryption and icon.** Add `ITSAppUsesNonExemptEncryption = NO` to the app's Info.plist so uploads stop asking. Flatten `AppIcon.appiconset/universal-icon-1024@1x.png` onto a solid background: it's RGBA, and the App Store rejects icons with alpha.
 - [ ] **15. Upload.** Product → Archive in Xcode, then Distribute App → App Store Connect.
 - [ ] **16. Test.** Install it from TestFlight on a real iPhone first.
@@ -39,9 +38,9 @@ The record is made in App Store Connect as "Instead: Do Something Real" (bundle 
 
 ### Marketing assets for iOS and Mac
 
-- [ ] **App Store screenshots:** iPhone 6.9" (1320 × 2868) and, if iPad stays, iPad 13" (2064 × 2752). The suggestion page first, then the price (once, no subscription) in Jack's words. Simulator captures of the suggestion page and settings for both sizes are in `store/apple/`; the price one is still to make.
+- [ ] **App Store screenshots:** iPhone 6.9" (1320 × 2868) and iPad 13" (2064 × 2752). The suggestion page first, then the price (once, no subscription) in Jack's words. Simulator captures of the suggestion page and settings for both sizes are in `store/apple/`; the price one is still to make.
 - [ ] **Mac App Store screenshots** (2880 × 1800 or 1440 × 900), once there's a macOS target. Needs the target first: add macOS to the Xcode project and test in Safari on the Mac.
-- [ ] **Website:** an "Add to Safari" button beside Chrome and Firefox, Apple's App Store badge, and the Safari mention in the page metadata and privacy page.
+- [ ] **Website:** an "Add to Safari" button beside Chrome and Firefox, Apple's App Store badge, the Smart App Banner (`app-id=6842715569`), a new answer to "Does it work on my phone?", and the Safari mention in the page metadata and privacy page. On the `apple-launch` branch, merged into main the day the app is live, since main deploys the site. Test with `npm run serve`; the store link and banner only work once the app is live.
 - [ ] **Store icon and any App Store preview video** (optional), in the brand's colours.
 
 ### The iOS app
