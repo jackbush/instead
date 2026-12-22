@@ -114,9 +114,3 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Banner button | Allow |
 | Primary button | Open settings |
 | Secondary button | Close this tab |
-
-## Privacy policy (website/privacy.html, not published)
-
-Settings now sync through the user's own iCloud. App Privacy stays "Data Not Collected", but the policy needs a line. Draft:
-
-> Your settings are kept in your own iCloud account, so your iPhone, iPad and Mac have the same ones. I can't see them.
