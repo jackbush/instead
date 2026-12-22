@@ -27,10 +27,8 @@ struct InsteadApp: App {
     private var content: some View {
         ZStack {
             GradientBackground()
-            if model.showsHome {
+            if model.setUp || model.checked {
                 HomeView(lists: model.lists, palette: $palette)
-            } else if model.checked {
-                InstallView()
             }
         }
         .environment(model)

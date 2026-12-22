@@ -18,6 +18,7 @@ nonisolated enum Shared {
     private static let savedAtKey = "savedAt"
     private static let joinedKey = "joined"
     private static let reportKey = "report"
+    private static let connectedKey = "safariConnected"
     private static let cloudKey = "settings"
 
     /// The saved settings, or nil until the app or the extension saves some.
@@ -54,6 +55,13 @@ nonisolated enum Shared {
     static var report: Report? {
         get { defaults.data(forKey: reportKey).flatMap { try? JSONDecoder().decode(Report.self, from: $0) } }
         set { defaults.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: reportKey) }
+    }
+
+    /// Whether Safari has ever had Instead on with every website allowed, which
+    /// tells access that has been lost from access never given.
+    static var safariConnected: Bool {
+        get { defaults.bool(forKey: connectedKey) }
+        set { defaults.set(newValue, forKey: connectedKey) }
     }
 
     private struct Saved: Codable {

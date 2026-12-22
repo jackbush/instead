@@ -56,9 +56,10 @@ The first App Store release has no "What's New" field, so this is for TestFlight
 
 ```
 • Home Screen widgets, in colour and in black and white. Try the shuffle button, and light and dark mode.
-• The app opens on a suggestion, with settings behind the cog.
+• The app opens on settings the first time, and on a suggestion after that, with settings behind the cog.
+• If Safari or Screen Time access gets turned off, the cog has a black dot and settings show how to fix it.
 • "I'm on it" takes you to the Home Screen.
-• The block screen says which app is blocked. On iOS 26.5 and later, its "Open Instead" button opens the app straight away.
+• The block screen says which app is blocked. Its "Open Instead" button opens the app straight away.
 • Connecting Safari brings you back to the app when you're done.
 ```
 
@@ -67,7 +68,7 @@ The first App Store release has no "What's New" field, so this is for TestFlight
 ```
 Instead is a Safari extension with an app for its settings. To turn it on:
 
-1. Open the app and tap Open Settings.
+1. Open the app, tap Connect Safari, then Open Settings.
 2. Turn on the switch at the top of Instead's page.
 3. Under Permissions, set All Websites to Allow.
 4. Go back to the app and tap "I've done this". Safari opens a page that brings you back to the app.

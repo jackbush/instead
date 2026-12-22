@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Apps to block, chosen in Apple's picker. iPhone and iPad only.
 struct AppsSection: View {
-    @State private var selection = ScreenTime.selection
+    @Environment(AppModel.self) private var model
     @State private var picking = false
     /// Watched so its status has loaded by the time "Choose apps" is tapped:
     /// the first read says Screen Time was never asked for, even when it's
@@ -15,24 +15,23 @@ struct AppsSection: View {
     @State private var pickNext = false
 
     var body: some View {
+        @Bindable var model = model
         section("Apps to block") {
-            if !selection.applicationTokens.isEmpty || !selection.categoryTokens.isEmpty {
-                VStack(alignment: .leading, spacing: 14) {
-                    ForEach(Array(selection.applicationTokens), id: \.self) { token in
-                        row(Label(token)) { selection.applicationTokens.remove(token) }
-                    }
-                    ForEach(Array(selection.categoryTokens), id: \.self) { token in
-                        row(Label(token)) { selection.categoryTokens.remove(token) }
+            if model.appsUnblocked {
+                BrokenButton("Screen Time access is off") { askingAccess = true }
+            } else {
+                if model.hasApps {
+                    VStack(alignment: .leading, spacing: 14) {
+                        ForEach(Array(model.apps.applicationTokens), id: \.self) { token in
+                            row(Label(token)) { model.apps.applicationTokens.remove(token) }
+                        }
+                        ForEach(Array(model.apps.categoryTokens), id: \.self) { token in
+                            row(Label(token)) { model.apps.categoryTokens.remove(token) }
+                        }
                     }
                 }
+                AddButton("Choose apps") { choose() }
             }
-            Button { Task { await choose() } } label: {
-                Label("Choose apps", systemImage: "plus")
-                    .font(Brand.text(17, .semibold, relativeTo: .headline))
-                    .frame(maxWidth: .infinity)
-            }
-            .controlSize(.large)
-            .lightGlassButton()
         }
         .sheet(isPresented: $askingAccess, onDismiss: {
             if pickNext { picking = true }
@@ -41,12 +40,12 @@ struct AppsSection: View {
             AppsAccessView {
                 // The sheet can be closed while iOS is still asking.
                 guard askingAccess else { return }
-                pickNext = true
+                // With apps already chosen, access is all that was missing.
+                pickNext = !model.hasApps
                 askingAccess = false
             }
         }
-        .familyActivityPicker(isPresented: $picking, selection: $selection)
-        .onChange(of: selection) { _, new in ScreenTime.selection = new }
+        .familyActivityPicker(isPresented: $picking, selection: $model.apps)
     }
 
     /// A chosen app or category, all of which are blocked.
@@ -66,8 +65,8 @@ struct AppsSection: View {
         }
     }
 
-    private func choose() async {
-        if await AppsAccessView.isNeeded() { askingAccess = true } else { picking = true }
+    private func choose() {
+        if screenTime.authorizationStatus == .approved { picking = true } else { askingAccess = true }
     }
 }
 

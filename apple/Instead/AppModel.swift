@@ -1,6 +1,8 @@
 import SafariServices
 import SwiftUI
 #if os(iOS)
+import Combine
+import FamilyControls
 import ManagedSettings
 #endif
 
@@ -19,8 +21,9 @@ final class AppModel {
     private(set) var enabled: Bool?
     /// What the extension last reported about its access.
     private(set) var report: Report?
-    /// Whether Safari has been asked yet, so the app doesn't show Install for
-    /// a moment before settings.
+    private var safariConnected = Shared.safariConnected
+    /// Whether Safari has been asked yet. Until then the app can't tell if it
+    /// should open on home or on settings, unless something is set up.
     private(set) var checked = false
 
     init() {
@@ -29,6 +32,11 @@ final class AppModel {
         NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: Shared.cloud, queue: .main) { _ in
             Task { @MainActor in self.syncLists() }
         }
+        #if os(iOS)
+        Task {
+            for await _ in AuthorizationCenter.shared.$authorizationStatus.values { await checkScreenTime() }
+        }
+        #endif
     }
 
     enum Screen { case settings }
@@ -41,9 +49,24 @@ final class AppModel {
     /// here, while home can let it through.
     var blocked: ScreenTime.Request?
 
+    /// The apps and groups to block.
+    var apps = ScreenTime.selection {
+        didSet { ScreenTime.selection = apps }
+    }
+    private var screenTimeOff = false
+
+    /// The first read of the status can say Screen Time was never asked for,
+    /// even when it's allowed, so anything but allowed is read again.
+    private func checkScreenTime() async {
+        let center = AuthorizationCenter.shared
+        if center.authorizationStatus != .approved { try? await Task.sleep(for: .seconds(1)) }
+        screenTimeOff = center.authorizationStatus != .approved
+        // Blocks the apps again if access has just come back.
+        if !screenTimeOff { ScreenTime.apply() }
+    }
+
     /// Shows home for an app or group whose block screen sent the user here in
-    /// the last five minutes, whether the block screen or its notification
-    /// opened Instead, or they did.
+    /// the last five minutes.
     func checkBlocked() {
         Countdown.endFinished()
         guard let request = ScreenTime.request else { return }
@@ -61,21 +84,45 @@ final class AppModel {
     }
     #endif
 
-    /// Instead is on and can redirect on every website.
-    var ready: Bool { enabled == true && report?.allSites == true }
+    enum Safari { case notSetUp, connected, turnedOff, noAccess }
 
-    /// Home shows once Instead is ready, and Connect Safari until then. A
-    /// blocked app opens home either way, since Screen Time doesn't need Safari.
-    var showsHome: Bool {
+    /// Whether Instead can redirect in Safari, and if not, why. When Safari
+    /// doesn't answer this goes by what the extension last reported.
+    var safari: Safari {
+        guard safariConnected else { return .notSetUp }
+        if enabled == false { return .turnedOff }
+        return report?.allSites == true ? .connected : .noAccess
+    }
+
+    /// Apps are chosen but iOS isn't blocking them.
+    var appsUnblocked: Bool {
         #if os(iOS)
-        ready || blocked != nil
+        hasApps && screenTimeOff
         #else
-        ready
+        false
         #endif
     }
 
+    var hasApps: Bool {
+        #if os(iOS)
+        !apps.applicationTokens.isEmpty || !apps.categoryTokens.isEmpty
+        #else
+        false
+        #endif
+    }
+
+    /// Safari or an app has been set up, whether or not it still works. Until
+    /// then the app opens on settings, with no way back to home.
+    var setUp: Bool { safariConnected || hasApps }
+
+    /// Something that was set up has stopped working.
+    var broken: Bool { safari == .turnedOff || safari == .noAccess || appsUnblocked }
+
     func refresh() async {
         syncLists()
+        #if os(iOS)
+        Task { await checkScreenTime() }
+        #endif
         await checkSafari()
     }
 
@@ -84,7 +131,6 @@ final class AppModel {
     /// isn't running, so after three seconds this gives up and keeps the last
     /// one, and the next check asks again.
     func checkSafari() async {
-        report = Shared.report
         let answers = AsyncStream<Bool?> { answer in
             Task {
                 answer.yield(await Self.askSafari())
@@ -96,7 +142,16 @@ final class AppModel {
             }
         }
         for await answer in answers { enabled = answer }
-        checked = true
+        // Read once Safari has answered, so the two change together.
+        report = Shared.report
+        if enabled == true, report?.allSites == true, !safariConnected {
+            safariConnected = true
+            Shared.safariConnected = true
+        }
+        if !checked {
+            if !setUp { path = [.settings] }
+            checked = true
+        }
     }
 
     private static func askSafari() async -> Bool? {

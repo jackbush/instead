@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// The first screen: the two things to do in Safari's settings before Instead
-/// can work, each ticked as Safari reports it done.
+/// The two things to do in Safari's settings before Instead can redirect
+/// sites, each ticked as Safari reports it done. Closes once both are.
 struct InstallView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         Interstitial(
@@ -22,6 +23,9 @@ struct InstallView: View {
                 }
             }
             .buttonStyle(OutlineButtonStyle())
+        }
+        .onChange(of: model.safari) { _, safari in
+            if safari == .connected { dismiss() }
         }
         // The extension reports its access a moment after it's turned on, and
         // on the Mac Safari's settings can sit beside this window, so the

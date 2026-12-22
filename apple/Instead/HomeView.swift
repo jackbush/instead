@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// The redirect page as the app's first screen: a suggestion, "I'm on it",
-/// "Suggest something else", and the way to settings. The block screen's "Open
-/// Instead" leads here too, with a link that lets the app through.
+/// The redirect page as the app's first screen, once Safari or an app is set
+/// up: a suggestion, "I'm on it", "Suggest something else", and the way to
+/// settings. The block screen's "Open Instead" leads here too, with a link that
+/// lets the app through.
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Binding var palette: Palette
@@ -24,12 +25,18 @@ struct HomeView: View {
             content
                 .background { GradientBackground() }
                 .toolbar {
-                    // A blocked app opens home even while Safari isn't
-                    // connected, when there are no settings to show.
-                    if model.ready {
-                        ToolbarItem(placement: .primaryAction) {
-                            Button("Settings", systemImage: "gearshape") { model.path = [.settings] }
+                    ToolbarItem(placement: .primaryAction) {
+                        Button { model.path = [.settings] } label: {
+                            // A Label would lose the dot: a toolbar only
+                            // takes its icon. The frame keeps the button round.
+                            ZStack(alignment: .topTrailing) {
+                                Image(systemName: "gearshape")
+                                    .frame(width: 20, height: 20)
+                                if model.broken { BrokenDot() }
+                            }
                         }
+                        .accessibilityLabel("Settings")
+                        .accessibilityValue(model.broken ? "Something isn’t working" : "")
                     }
                 }
                 .lightToolbar()
@@ -39,6 +46,7 @@ struct HomeView: View {
                         SettingsView()
                             .background { GradientBackground() }
                             .lightToolbar()
+                            .navigationBarBackButtonHidden(!model.setUp)
                     }
                 }
         }
@@ -121,6 +129,19 @@ struct HomeView: View {
         #else
         NSApplication.shared.hide(nil)
         #endif
+    }
+}
+
+/// On the settings button while something in settings needs fixing.
+private struct BrokenDot: View {
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        Circle()
+            .fill(palette.ink)
+            .frame(width: 12, height: 12)
+            // The corner of the round button, outside its icon.
+            .offset(x: 12, y: -12)
     }
 }
 

@@ -31,19 +31,22 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Where | Draft |
 | --- | --- |
 | Settings button, for VoiceOver | Settings |
+| Added to it when the button has its black dot, for VoiceOver | Something isn’t working |
 | Primary button | I’m on it |
-
-## Banner at the top of settings
-
-| Where | Text |
-| --- | --- |
-| Banner | Safari extension is connected |
 
 ## Settings
 
 | Where | Draft |
 | --- | --- |
 | Title | Settings |
+
+## Sites to use less, when Safari isn’t connected
+
+| Where | Draft |
+| --- | --- |
+| Button, before Safari is first connected | Connect Safari |
+| Black button, Instead turned off in Safari | Instead is off in Safari |
+| Black button, website access taken away | Instead can’t see every website |
 
 ## Apps to block (iPhone and iPad)
 
@@ -52,17 +55,16 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Section title | Apps to block |
 | Button | Choose apps |
 | Remove button, for VoiceOver | Remove |
+| Black button, Screen Time access turned off | Screen Time access is off |
 | Screen Time refused, on Connect Screen Time | Screen Time didn’t let Instead in. Check Screen Time is on in Settings, then try again. |
 
-## Connect Screen Time (iPhone and iPad, before choosing apps for the first time)
+## Connect Screen Time (iPhone and iPad, before choosing apps for the first time or once access is turned off)
 
 | Where | Draft |
 | --- | --- |
 | Title | Connect Screen Time |
 | Intro | To block apps, Instead needs access to Screen Time. |
-| Intro, before iOS 26.5 | To block apps, Instead needs access to Screen Time and notifications. |
 | Step 1 | Allow Screen Time, so Instead can block apps. |
-| Step 2, before iOS 26.5 | Allow notifications, so you can unblock an app for 15 minutes. |
 | Primary button | Allow access |
 | Link at the bottom (the same as on Connect Safari) | Read the privacy policy |
 
@@ -76,7 +78,6 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Primary button | Close <app name> |
 | Primary button, if iOS doesn’t give a name | Close the app |
 | Secondary button | Open Instead |
-| Notification left by "Open Instead", before iOS 26.5 | Tap to open Instead. |
 
 ## Home, for a blocked app (opened by "Open Instead")
 

@@ -33,7 +33,6 @@ To stop blocking an app or group, tap the cross next to it in settings.
 
 What it can't do:
 
-- Before iOS 26.5, the block screen can't open Instead by itself. It leaves a notification to tap, so iOS asks about notifications too. With them off, open Instead yourself within five minutes.
 - 15 minutes is the shortest time Apple allows.
 - Apps are blocked all day, every day.
 - Blocking an app doesn't block its website, which has its own tick in settings.
