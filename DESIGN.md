@@ -150,7 +150,7 @@ White fills on settings turn black, and the drawn glass drops from 40% white to 
 - **Upper Ground** (`secondary`; hue h + 120°, same saturation and lightness, same cap): the upper stop of the arc gradient. It never appears as a flat fill on its own.
 
 ### Neutral
-- **Ink** (`ink`; hue h − 120°, saturation 100, lightness 5, capped): all text, link underlines, outlines, filled pills, focus rings, field borders. In light it is also the page's own background colour behind the canvas, and is written to `theme-color`, so browser bars match the text.
+- **Ink** (`ink`; hue h − 120°, saturation 100, lightness 5, capped): all text, link underlines, outlines, filled pills, focus rings. In light it is also the page's own background colour behind the canvas, and is written to `theme-color`, so browser bars match the text.
 - **Plain White** (`plain`): on settings, the banner's button and the status while it saves, and in the app the ticks and the chosen segment's label; black in dark. Not derived from the hue.
 - **Paper** (`paper`): the marketing home page only. Below its opening the gradient fades to this cool off-white, so the screenshots and product colours above it stand out. On the home, connect and suggestion pages the browser's bars take the colour at each edge of the window instead (the gradient there, mixed on the home page with as much of the paper's fade as covers it), carried by thin fixed strips over the canvas, the root background and `theme-color`. It is not derived from the hue.
 
@@ -213,7 +213,7 @@ Flat. The only depth is the gradient itself; surfaces do not stack. Two places c
 
 ## Shapes
 
-Round where you touch, square nowhere. Buttons and the status are full pills (999px). Fields are generously rounded (1.1rem), checkboxes softly (0.45rem), screenshots a fluid 10–16px. Every outline is 1.5px of ink, except on glass buttons, the segmented bar and checkboxes, which only have the glass's own thin edge. On pills the outline is an inset box-shadow rather than a border, so an outlined pill is exactly the size of a cut-out one at any pixel ratio; fields use a real 1.5px border. Invalid fields switch the border to dashed.
+Round where you touch, square nowhere. Buttons and the status are full pills (999px). Fields are generously rounded (1.1rem), checkboxes softly (0.45rem), screenshots a fluid 10–16px. Every outline is 1.5px of ink, except on glass buttons, the segmented bar, checkboxes and fields, which only have the glass's own thin edge. On pills the outline is an inset box-shadow rather than a border, so an outlined pill is exactly the size of a cut-out one at any pixel ratio. The extension's invalid fields switch to a dashed 1.5px ink border.
 
 The logo mark is the Phosphor hand-palm (fill) in black with a white outline; it is the one fixed-colour element and does not take the hue, except on the Home Screen widgets.
 
@@ -231,10 +231,10 @@ Two pills of the same size, one cut out and one drawn, and a link. All are defin
 - **Motion:** the "Take me to …" link fades in over 400ms ease-out five seconds after load; no transition under reduced motion.
 
 ### Inputs / Fields
-- **Style:** the same glass as the segmented bar, 1.5px solid ink border, 1.1rem radius, 0.85rem × 1.1rem padding, body type at 1.6 leading, auto-growing with no resize handle.
+- **Style:** the same glass as the segmented bar, with the same thin edge, 1.1rem radius, 0.85rem × 1.1rem padding, body type at 1.6 leading, auto-growing with no resize handle.
 - **Placeholder:** ink at 70%, which keeps 4.5:1 on the drawn glass at every hue, in light and dark.
 - **Focus:** 2px ink outline, 4px offset.
-- **Error / Disabled:** dashed border when invalid, with a note list beneath, each note led by a Phosphor warning-circle (fill) icon in ink; 60% opacity when disabled.
+- **Error / Disabled:** dashed 1.5px ink border when invalid, with a note list beneath, each note led by a Phosphor warning-circle (fill) icon in ink; 60% opacity when disabled.
 
 ### Checkbox
 A drawn 1.5rem box in the same glass as the segmented bar, with the same thin edge and a 0.45rem radius. Checked, it fills with ink and shows a Phosphor bold check in the ground colour. The real input sits invisibly over the box.
@@ -270,7 +270,6 @@ On both widgets the hand's outline is the colour of the word "Instead" beside it
 - **Do** make exactly one action per group the cut-out pill; the others are 1.5px outlined pills of the same size, or a tertiary text link.
 - **Do** draw pill outlines as an inset box-shadow so outlined and cut-out pills match exactly.
 - **Do** use Phosphor bold icons, inlined as SVG, coloured with `currentColor`.
-- **Do** keep the ink outline on glass fields, so they stand out from the gradient.
 - **Do** limit motion to the 280ms blur-and-fade swap and the 400ms fade, and drop both under reduced motion.
 
 ### Don't:

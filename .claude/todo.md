@@ -31,7 +31,7 @@ The record is made in App Store Connect as "Instead: Do Something Real" (bundle 
 - [ ] **12. Listing.** Category, age rating, free pricing and availability, subtitle (30 characters), keywords (100, comma-separated with no spaces, none of "instead", "do", "something", "real", no other apps' names), description, and the support URL. Claude's drafts of the text are in `store/app-store.md`. Jack's copy, in his voice: run it past `jack-voice` and the messaging framework's don't-say list.
 - [x] **13. Decide on iPad.** Jack kept it on 2026-12-17: iPhone and iPad (`TARGETED_DEVICE_FAMILY` `1,2`), so the listing needs iPad 13" screenshots too. Tested on the iPad Pro 13-inch simulator: install, settings and the redirect work.
 - [x] **14. Encryption and icon.** Add `ITSAppUsesNonExemptEncryption = NO` to the app's Info.plist so uploads stop asking. Flatten `AppIcon.appiconset/universal-icon-1024@1x.png` onto a solid background: it's RGBA, and the App Store rejects icons with alpha.
-- [ ] **15. Upload.** Product → Archive in Xcode, then Distribute App → App Store Connect.
+- [x] **15. Upload.** Product → Archive in Xcode, then Distribute App → App Store Connect.
 - [ ] **16. Test.** Install it from TestFlight on a real iPhone first.
 - [ ] **17. Submit for review.** The review notes should say how to turn the extension on, since reviewers sometimes miss that step (drafted in `store/app-store.md`).
 

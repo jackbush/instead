@@ -172,8 +172,8 @@ struct Arc: Codable {
 
 // MARK: Controls
 
-/// The checkbox's square, which app icons and text fields share, and the ink
-/// border those two have.
+/// The checkbox's square, which app icons and text fields share, and the app
+/// icons' ink border.
 enum Box {
     static let size: CGFloat = 24
     static let shape = RoundedRectangle(cornerRadius: 7)
@@ -296,7 +296,7 @@ struct LinesField: View {
 
     var body: some View {
         TextField(placeholder, text: $text, prompt: Text(placeholder).foregroundStyle(palette.ink.opacity(0.7)), axis: .vertical)
-            .textFieldStyle(.plain) // the ink border below is the only one
+            .textFieldStyle(.plain) // the glass below is its only edge
             .lineLimit(2...)
             .font(Brand.text(17))
             .foregroundStyle(palette.ink)
@@ -305,7 +305,6 @@ struct LinesField: View {
             #endif
             .autocorrectionDisabled(!autocapitalise)
             .padding(12)
-            .overlay(Box.shape.strokeBorder(palette.ink, lineWidth: Box.border))
             .glassEffect(.regular, in: Box.shape)
             .onAppear { text = lines.joined(separator: "\n") }
             // The text stays as typed; only the list it gives is saved, so a

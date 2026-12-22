@@ -167,7 +167,7 @@ textarea {
   display: block;
   width: 100%;
   padding: 0.85rem 1.1rem;
-  border: var(--line) solid var(--ink);
+  border: 1px solid var(--glass-edge);
   border-radius: 1.1rem;
   background: var(--glass);
   color: var(--ink);
@@ -179,7 +179,8 @@ textarea {
 #custom { max-height: 70dvh; overflow-y: auto; }
 textarea:disabled { opacity: 0.6; }
 textarea::placeholder { color: color-mix(in oklab, var(--ink) 70%, transparent); opacity: 1; }
-textarea[aria-invalid="true"] { border-style: dashed; }
+/* In ink, because dashes in the glass edge's colour hardly show. */
+textarea[aria-invalid="true"] { border: var(--line) dashed var(--ink); }
 
 /* All bold text, in body copy and notes, uses one weight. */
 b, .note code { font-weight: 800; }
