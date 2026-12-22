@@ -105,17 +105,17 @@ section + section { margin-top: clamp(2.25rem, 5vw, 3.25rem); }
 .check + .check { margin-top: var(--check-gap); }
 
 /* The preset sites, ticked to redirect them, and the suggestion packs. */
+/* Two columns at most, as in the app. One when the page is too narrow to fit
+   the labels on one line in two. */
 .presets {
+  --column: 8.5rem;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(var(--column), 50% - 1rem), 1fr));
   gap: var(--check-gap) 1.5rem;
   margin: 1rem 0 1.75rem;
 }
-/* Two columns at most, as in the app, so Custom is last and on the left. One
-   when the page is too narrow for two. */
-#presets { grid-template-columns: repeat(auto-fill, minmax(max(8.5rem, 50% - 1rem), 1fr)); }
-/* Room for the packs' longer labels on one line. */
-#packs { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
+/* The packs have longer labels than the sites. */
+#packs { --column: 12rem; }
 .presets .check { margin: 0; }
 
 textarea {
