@@ -24,7 +24,7 @@ On the suggestion page, "I'm on it" closes the tab and "Suggest something else" 
 
 The iPhone and iPad app can block other apps too, with Screen Time.
 
-1. Tap Choose apps and tick the ones to block, or a whole group like Social. The first time, iOS asks if Instead can use Screen Time.
+1. Tap Connect apps (it says Choose apps once you have some) and tick the ones to block, or a whole group like Social. The first time, iOS asks if Instead can use Screen Time.
 2. Open a blocked app and a screen says it's blocked. The first button closes it.
 3. If you still want the app, tap "Open Instead". Instead gives you a suggestion, and after five seconds an "Allow …" link appears, which unblocks the app for 15 minutes. If it was blocked as part of a group, the whole group is unblocked.
 4. Go back to the app from the Home Screen. A countdown shows when it'll be blocked again.

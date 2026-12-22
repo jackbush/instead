@@ -6,7 +6,7 @@ import SwiftUI
 struct AppsSection: View {
     @Environment(AppModel.self) private var model
     @State private var picking = false
-    /// Watched so its status has loaded by the time "Choose apps" is tapped:
+    /// Watched so its status has loaded by the time the button is tapped:
     /// the first read says Screen Time was never asked for, even when it's
     /// allowed.
     @ObservedObject private var screenTime = AuthorizationCenter.shared
@@ -23,14 +23,14 @@ struct AppsSection: View {
                 if model.hasApps {
                     VStack(alignment: .leading, spacing: 14) {
                         ForEach(Array(model.apps.applicationTokens), id: \.self) { token in
-                            row(Label(token)) { model.apps.applicationTokens.remove(token) }
+                            row(Label(token), iconScale: 1.65) { model.apps.applicationTokens.remove(token) }
                         }
                         ForEach(Array(model.apps.categoryTokens), id: \.self) { token in
-                            row(Label(token)) { model.apps.categoryTokens.remove(token) }
+                            row(Label(token), iconScale: 1.25) { model.apps.categoryTokens.remove(token) }
                         }
                     }
                 }
-                AddButton("Choose apps") { choose() }
+                AddButton(model.hasApps ? "Choose apps" : "Connect apps") { choose() }
             }
         }
         .sheet(isPresented: $askingAccess, onDismiss: {
@@ -48,11 +48,13 @@ struct AppsSection: View {
         .familyActivityPicker(isPresented: $picking, selection: $model.apps)
     }
 
-    /// A chosen app or category, all of which are blocked.
-    private func row<L: View>(_ label: L, remove: @escaping () -> Void) -> some View {
+    /// A chosen app or category, all of which are blocked. The clear margin
+    /// Screen Time leaves round an app's icon is wider than round a group's, so
+    /// it takes a bigger scale to fill the box.
+    private func row<L: View>(_ label: L, iconScale: CGFloat, remove: @escaping () -> Void) -> some View {
         HStack {
             label
-                .labelStyle(AppLabelStyle())
+                .labelStyle(AppLabelStyle(iconScale: iconScale))
             Spacer(minLength: 0)
             Button { withAnimation { remove() } } label: {
                 Image(systemName: "xmark")
@@ -73,8 +75,11 @@ struct AppsSection: View {
 /// The icon and name laid out like CheckStyle's box and label.
 private struct AppLabelStyle: LabelStyle {
     @Environment(\.palette) private var palette
-    /// The line height of the system font at the size of CheckStyle's label.
-    @ScaledMetric(relativeTo: .body) private var line: CGFloat = 20.3
+    /// How much taller than the box the icon is drawn, margin included.
+    let iconScale: CGFloat
+    /// The height the name's box is scaled to. Screen Time's box is 25pt high
+    /// round 20pt text, so this draws the name at about 17pt.
+    @ScaledMetric(relativeTo: .body) private var line: CGFloat = 21.5
 
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: 12) {
@@ -82,13 +87,16 @@ private struct AppLabelStyle: LabelStyle {
             // drawn bigger than the box, which crops them.
             configuration.icon
                 .fixedSize()
-                .modifier(ScaledToHeight(height: Box.size * 1.25, anchor: .center))
+                .modifier(ScaledToHeight(height: Box.size * iconScale, anchor: .center))
                 .frame(width: Box.size, height: Box.size)
                 .clipShape(Box.shape)
                 .overlay(Box.shape.strokeBorder(palette.ink, lineWidth: Box.border))
             configuration.title
                 .lineLimit(1)
                 .fixedSize(horizontal: false, vertical: true)
+                // The box stays 25pt high at every text size but the name in it
+                // grows, so only the height above follows the text size.
+                .dynamicTypeSize(.large)
                 .modifier(ScaledToHeight(height: line, anchor: .leading))
                 // Screen Time ignores a colour or weight too. Its text is white
                 // in dark mode, which multiplies to ink, and a hard shadow

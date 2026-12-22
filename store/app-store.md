@@ -75,7 +75,7 @@ Instead is a Safari extension with an app for its settings. To turn it on:
 
 To see it work, open reddit.com in Safari. Instead's suggestion page shows in its place.
 
-To block apps on iPhone or iPad, open the app's settings, tap Choose apps, allow Screen Time and pick an app. Then open that app from the Home Screen.
+To block apps on iPhone or iPad, open the app's settings, tap Connect apps, allow Screen Time and pick an app. Then open that app from the Home Screen.
 
 There's no account or sign-in.
 ```

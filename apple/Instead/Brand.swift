@@ -4,7 +4,7 @@ import SwiftUI
 /// The colours for one launch, from one random hue, as the pages pick theirs
 /// (DESIGN.md: The One Hue Rule). The values come from app.json, so they're
 /// the ones okhsl.js computes for the pages.
-struct Palette: Codable {
+struct Palette: Codable, Equatable {
     /// app.json lists a hue for each degree of the hue param's range.
     let degree: Int
     var hue: AppData.Hue { AppData.bundled.hues[degree] }

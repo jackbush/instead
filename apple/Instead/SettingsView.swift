@@ -9,9 +9,12 @@ struct SettingsView: View {
     @State private var showingPacks = false
     @State private var connectingSafari = false
     @Environment(\.dynamicTypeSize) private var textSize
-    /// Two columns of sites, or one when the text is too big for two.
-    private var siteColumns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: 20), count: textSize.isAccessibilitySize ? 1 : 2)
+    /// The presets, then nil for Custom, in rows of two, or of one when the text
+    /// is too big for two.
+    private var siteRows: [[AppData.Preset?]] {
+        let boxes = model.data.presets + [nil]
+        let columns = textSize.isAccessibilitySize ? 1 : 2
+        return stride(from: 0, to: boxes.count, by: columns).map { Array(boxes[$0..<min($0 + columns, boxes.count)]) }
     }
 
     var body: some View {
@@ -35,7 +38,7 @@ struct SettingsView: View {
                     AppsSection()
                     #endif
 
-                    section("Instead, I’d like to", accessory: InfoButton(label: "See what’s in each one") { showingPacks = true }) {
+                    section("Instead, I’d rather", accessory: InfoButton(label: "See what’s in each one") { showingPacks = true }) {
                         ForEach(model.data.packs, id: \.name) { pack in
                             Toggle(pack.label, isOn: model.packBinding(pack))
                         }
@@ -51,7 +54,6 @@ struct SettingsView: View {
             .foregroundStyle(palette.ink)
             .column(top: 16)
         }
-        .statusBarFade()
         .scrollDismissesKeyboard(.interactively)
         .sheet(isPresented: $connectingSafari) { InstallView() }
         .sheet(isPresented: $showingPacks) {
@@ -65,11 +67,19 @@ struct SettingsView: View {
     }
 
     @ViewBuilder private var sites: some View {
-        LazyVGrid(columns: siteColumns, alignment: .leading, spacing: 14) {
-            ForEach(model.data.presets, id: \.name) { preset in
-                Toggle(preset.name, isOn: model.presetBinding(preset))
+        // A lazy grid would stop drawing its rows beside the back button.
+        Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 14) {
+            ForEach(siteRows, id: \.first??.name) { row in
+                GridRow {
+                    ForEach(row, id: \.?.name) { preset in
+                        if let preset {
+                            Toggle(preset.name, isOn: model.presetBinding(preset))
+                        } else {
+                            Toggle("Custom", isOn: model.binding(\.otherSitesOn))
+                        }
+                    }
+                }
             }
-            Toggle("Custom", isOn: model.binding(\.otherSitesOn))
         }
         if model.lists.otherSitesOn {
             HelpText("Other sites, one per line.")

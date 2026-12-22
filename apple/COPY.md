@@ -53,7 +53,8 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Where | Draft |
 | --- | --- |
 | Section title | Apps to block |
-| Button | Choose apps |
+| Button, before any apps are chosen | Connect apps |
+| Button, after that | Choose apps |
 | Remove button, for VoiceOver | Remove |
 | Black button, Screen Time access turned off | Screen Time access is off |
 | Screen Time refused, on Connect Screen Time | Screen Time didn’t let Instead in. Check Screen Time is on in Settings, then try again. |

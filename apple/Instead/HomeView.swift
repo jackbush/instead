@@ -1,13 +1,14 @@
 import SwiftUI
 
-/// The redirect page as the app's first screen, once Safari or an app is set
-/// up: a suggestion, "I'm on it", "Suggest something else", and the way to
-/// settings. The block screen's "Open Instead" leads here too, with a link that
-/// lets the app through.
+/// The redirect page as the app's home, and its first screen once Safari or an
+/// app is set up: a suggestion, "I'm on it", "Suggest something else", and the
+/// way to settings. The block screen's "Open Instead" leads here too, with a
+/// link that lets the app through.
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Binding var palette: Palette
     @State private var deck: SuggestionDeck
+    @State private var statusBar: CGFloat = 0
     #if os(iOS)
     @Environment(\.scenePhase) private var scenePhase
     @State private var letThrough: ClosedRange<Date>?
@@ -44,12 +45,13 @@ struct HomeView: View {
                     switch screen {
                     case .settings:
                         SettingsView()
+                            .statusBarFade(height: $statusBar)
                             .background { GradientBackground() }
                             .lightToolbar()
-                            .navigationBarBackButtonHidden(!model.setUp)
                     }
                 }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { statusBar = $0 }
         // The packs may have changed in settings, or on another device.
         .onChange(of: model.data.suggestions(for: model.lists)) { _, suggestions in
             deck = SuggestionDeck(suggestions)
@@ -90,11 +92,20 @@ struct HomeView: View {
 
     private var suggestion: some View {
         LowerColumn {
-            Text(deck.current)
-                .font(Brand.display(44))
-                // Otherwise the letters both suggestions share slide to their new places.
-                .contentTransition(.opacity)
-                .accessibilityAddTraits(.isHeader)
+            // Each suggestion is a text of its own, which fades where it stands.
+            // As one text whose words change, a longer suggestion is cropped to
+            // the height of the shorter one after it.
+            ZStack(alignment: .bottomLeading) {
+                Text(deck.current)
+                    .font(Brand.display(44))
+                    .accessibilityAddTraits(.isHeader)
+                    .id(deck.current)
+                    .transition(.opacity)
+            }
+            .animation(.easeOut(duration: 0.12), value: deck.current)
+            // At the gradient's pace, the change of ink fades the text out and
+            // back in.
+            .animation(nil, value: palette)
             VStack(spacing: 12) {
                 Button(action: leave) {
                     HStack(spacing: 8) {

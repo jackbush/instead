@@ -112,11 +112,11 @@ final class AppModel {
     }
 
     /// Safari or an app has been set up, whether or not it still works. Until
-    /// then the app opens on settings, with no way back to home.
+    /// then the app opens on settings.
     var setUp: Bool { safariConnected || hasApps }
 
-    /// Something that was set up has stopped working.
-    var broken: Bool { safari == .turnedOff || safari == .noAccess || appsUnblocked }
+    /// Nothing is set up, or something that was has stopped working.
+    var broken: Bool { !setUp || safari == .turnedOff || safari == .noAccess || appsUnblocked }
 
     func refresh() async {
         syncLists()
