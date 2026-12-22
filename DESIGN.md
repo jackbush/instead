@@ -147,7 +147,7 @@ A soft, low-chroma two-stop gradient and a near-black ink, all spun from one hue
 Translucent ink tints (via `color-mix` in OKLab) do the remaining work: 10–12% for outline-button hover, 25% for the footer rule, 60% for placeholders, 40% for screenshot shadows, 60% for the status shadow.
 
 ### Named Rules
-**The One Hue Rule.** Every colour except Field White and Paper is computed from the primary hue by fixed offsets (secondary +120°, ink −120° at lightness 5). Never hard-code a brand hex; a surface that wants colour reads `--primary` and `--ink`.
+**The One Hue Rule.** Every colour except Field White, Paper and the black and white widget is computed from the primary hue by fixed offsets (secondary +120°, ink −120° at lightness 5). Never hard-code a brand hex; a surface that wants colour reads `--primary` and `--ink`.
 
 **The Chroma Cap Rule.** OKLab chroma is capped at 0.13 for every derived colour, so a yellow-green and a blue land at the same softness. Raising it makes some hues loud and others not.
 
@@ -205,7 +205,7 @@ Flat. The only depth is the gradient itself; surfaces do not stack. Two places c
 
 Round where you touch, square nowhere. Buttons and the status are full pills (999px). Fields are generously rounded (1.1rem), checkboxes softly (0.45rem), screenshots a fluid 10–16px. Every outline is 1.5px of ink. On pills the outline is an inset box-shadow rather than a border, so an outlined pill is exactly the size of a cut-out one at any pixel ratio; fields and checkboxes use a real 1.5px border. Invalid fields switch the border to dashed.
 
-The logo mark is the Phosphor hand-palm (fill) in black with a white outline; it is the one fixed-colour element and does not take the hue.
+The logo mark is the Phosphor hand-palm (fill) in black with a white outline; it is the one fixed-colour element and does not take the hue, except on the Home Screen widgets.
 
 ## Components
 
@@ -237,6 +237,13 @@ A fixed ink pill in the bottom-right corner, ground-coloured 600 text, with Stat
 
 ### Cycling Text
 The marketing hero swaps its "You were about to open …" line and its suggestion every 4.2s with one transition: blur to 6px and fade out over 280ms ease-out, replace, then reverse. On phones the sentence keeps room for four lines and sits at the bottom of it, so the description and buttons below never move as it changes length. The hero section has a fixed accessible name, so the cycling text never renames it. Under reduced motion the hero shows one sentence that never cycles, and smooth scrolling is off.
+
+### Home Screen Widget
+iPhone and iPad, small, medium and large. The hand, "Instead" in Gloock and a round shuffle button across the top, and the suggestion in Gloock at the bottom left, over the gradient. Shuffling changes the suggestion and the hue, and so does a new day. The button is drawn to look like glass (white at 40% with a thin white edge), because the system's glass doesn't draw in widgets. On clear and tinted Home Screens and in StandBy, iOS takes the gradient away and the text is white.
+
+A second widget shows the same suggestion in black and white: black on white in light mode and white on black in dark, with no gradient and no hue. Shuffling either one changes both.
+
+On both widgets the hand's outline is the colour of the word "Instead" beside it and its fill is the opposite: white inside dark text's ink, black inside white.
 
 ## Do's and Don'ts
 

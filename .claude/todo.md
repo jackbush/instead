@@ -1,6 +1,6 @@
 # Todo
 
-1.2.0 is live on Chrome and Firefox. The next release is 1.2.1 for every store, Apple included, with the new gradients.
+1.2.0 is live on Chrome and Firefox. The next release is 1.2.2 for every store, Apple included, with the new gradients and the Home Screen widgets.
 
 - [ ] **Block framing in the manifest** in 1.3.0. `frame-ancestors 'none'` in `content_security_policy.extension_pages` was tested in Chrome 157 and Firefox 160: it blocks framed copies and the redirect still works. `use_dynamic_url` breaks the redirect as the rules are built today, so leave it off.
 - [ ] **Regenerate `.impeccable/design.json`**, which is older than DESIGN.md.
@@ -28,12 +28,12 @@ The record is made in App Store Connect as "Instead: Do Something Real" (bundle 
 
 - [x] **10. Agreements.** The paid-apps agreement, with banking and tax.
 - [x] **11. App Privacy.** Answer "Data Not Collected". Privacy policy URL: the site's `privacy.html`.
-- [ ] **12. Listing.** Category, age rating, free pricing and availability, subtitle (30 characters), keywords (100, comma-separated with no spaces, none of "instead", "do", "something", "real", no other apps' names), description (`store/description.txt` is a start), and the support URL. Jack's copy, in his voice: run it past `jack-voice` and the messaging framework's don't-say list.
+- [ ] **12. Listing.** Category, age rating, free pricing and availability, subtitle (30 characters), keywords (100, comma-separated with no spaces, none of "instead", "do", "something", "real", no other apps' names), description, and the support URL. Claude's drafts of the text are in `store/app-store.md`. Jack's copy, in his voice: run it past `jack-voice` and the messaging framework's don't-say list.
 - [x] **13. Decide on iPad.** Jack kept it on 2026-12-17: iPhone and iPad (`TARGETED_DEVICE_FAMILY` `1,2`), so the listing needs iPad 13" screenshots too. Tested on the iPad Pro 13-inch simulator: install, settings and the redirect work.
 - [x] **14. Encryption and icon.** Add `ITSAppUsesNonExemptEncryption = NO` to the app's Info.plist so uploads stop asking. Flatten `AppIcon.appiconset/universal-icon-1024@1x.png` onto a solid background: it's RGBA, and the App Store rejects icons with alpha.
 - [ ] **15. Upload.** Product → Archive in Xcode, then Distribute App → App Store Connect.
 - [ ] **16. Test.** Install it from TestFlight on a real iPhone first.
-- [ ] **17. Submit for review.** The review notes should say how to turn the extension on, since reviewers sometimes miss that step.
+- [ ] **17. Submit for review.** The review notes should say how to turn the extension on, since reviewers sometimes miss that step (drafted in `store/app-store.md`).
 
 ### Marketing assets for iOS and Mac
 
@@ -54,6 +54,7 @@ Decided with Jack on 2026-12-04: a native SwiftUI app; iOS 26.2 minimum; iPhone 
 - [ ] **Safari's settings page on iOS** shows the access banner and Allow button and links to the app for everything else. Built, not yet seen in Safari.
 - [ ] **Screen Time:** Connect Screen Time, which explains the Screen Time prompt (and the notification one before iOS 26.5) before the first apps are chosen (check it on the iPhone: the simulator run stopped at the passcode prompt), the Family Controls picker for apps, a dark iOS-style block screen with the hand, and 15 minutes let through by "Open Instead". The block screen saves the name that "Allow …" and the timer show: check on the iPhone that it can, since without it they say "Allow it" and "Unblocked for the next". Built, and in Release builds on iPhone and iPad (the Mac never embeds it). Jack is testing it on his iPhone for at least a week before release. Check there: an app or a group is blocked again when its 15 minutes end. Up to there, a group works in the simulator.
 - [ ] **Check on the iPhone:** "Open Instead" opens the app straight from the block screen (iOS 26.5 and later), the block screen's button names the app, and a single app's icon fills its box in settings. The simulator lists no single apps.
+- [ ] **Check the widgets on the iPhone:** the first build has to add the App Group and iCloud to the Countdown App ID (automatic signing should). Then StandBy, a new suggestion each morning, and a pack turned off in settings. Built, and works in the simulator (iOS 26.3 and 27.2).
 - [ ] **"I'm on it" uses `suspend`**, which isn't public API, to go to the Home Screen. If App Review rejects it, take the button off home (`leave()` in `HomeView.swift`).
 - [ ] **Look at the new settings screen** with very large text, in dark mode, and on the Mac: the fade under the status bar on scroll (iPhone and iPad), the apps list and "Every suggestion".
 - [x] **Family Controls (Distribution):** granted on 2026-12-04 and ticked on all four App IDs. The `SCREEN_TIME` flag is gone; Screen Time is built for iOS only, by platform.

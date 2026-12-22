@@ -1,4 +1,5 @@
 import Foundation
+import WidgetKit
 
 /// What the app and its extensions share through the App Group. The app owns
 /// the Safari settings; the Safari extension fetches them through its native
@@ -71,6 +72,8 @@ nonisolated enum Shared {
         set {
             defaults.set(newValue.flatMap { try? JSONEncoder().encode($0.lists) }, forKey: listsKey)
             defaults.set(newValue?.savedAt, forKey: savedAtKey)
+            // The packs may have changed.
+            WidgetCenter.shared.reloadAllTimelines()
         }
     }
 

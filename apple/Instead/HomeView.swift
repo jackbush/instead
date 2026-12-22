@@ -84,6 +84,8 @@ struct HomeView: View {
         LowerColumn {
             Text(deck.current)
                 .font(Brand.display(44))
+                // Otherwise the letters both suggestions share slide to their new places.
+                .contentTransition(.opacity)
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 12) {
                 Button(action: leave) {

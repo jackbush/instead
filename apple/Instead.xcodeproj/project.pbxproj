@@ -163,6 +163,7 @@
 			membershipExceptions = (
 				CountdownWidget.swift,
 				Info.plist,
+				SuggestionWidget.swift,
 			);
 			target = 0A1B2C3D000000000000000A /* Instead */;
 		};
@@ -171,8 +172,17 @@
 			membershipExceptions = (
 				CountdownWidget.swift,
 				Info.plist,
+				SuggestionWidget.swift,
 			);
 			target = 0A1B2C3D000000000000002A /* Activity Monitor */;
+		};
+		0A1B2C3D0000000000000090 /* Exceptions for "Instead" folder in "Countdown" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Brand.swift,
+				Suggestion.swift,
+			);
+			target = 0A1B2C3D0000000000000061 /* Countdown */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -181,6 +191,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				0A1B2C3D0000000000000036 /* Exceptions for "Instead" folder in "Instead" target */,
+				0A1B2C3D0000000000000090 /* Exceptions for "Instead" folder in "Countdown" target */,
 			);
 			path = Instead;
 			sourceTree = "<group>";
@@ -657,10 +668,13 @@
 			);
 			outputPaths = (
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/icon-128.png",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/app.json",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/gloock-latin.woff2",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/hanken-grotesk-latin.woff2",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "sh \"$SRCROOT/build-phases.sh\" files src/shared/icons/icon-128.png\n";
+			shellScript = "sh \"$SRCROOT/build-phases.sh\" files src/shared/icons/icon-128.png dist/app.json src/shared/fonts/gloock-latin.woff2 src/shared/fonts/hanken-grotesk-latin.woff2\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -1167,6 +1181,7 @@
 		0A1B2C3D0000000000000064 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Entitlements/Shared.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Countdown/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Countdown;
@@ -1185,6 +1200,7 @@
 		0A1B2C3D0000000000000065 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Entitlements/Shared.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Countdown/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Countdown;

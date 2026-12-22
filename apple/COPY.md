@@ -94,6 +94,14 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Label | Blocked again in |
 | Label once time's up | Blocked again |
 
+## Widget (Home Screen)
+
+| Where | Draft |
+| --- | --- |
+| Name in the widget gallery | Suggestion |
+| Name of the black and white one | Suggestion, black and white |
+| Description in the widget gallery, both | Something to do instead. |
+
 ## Safari's settings page, when the app owns the settings
 
 | Where | Draft |

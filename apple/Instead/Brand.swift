@@ -4,7 +4,7 @@ import SwiftUI
 /// The colours for one launch, from one random hue, as the pages pick theirs
 /// (DESIGN.md: The One Hue Rule). The values come from app.json, so they're
 /// the ones okhsl.js computes for the pages.
-struct Palette {
+struct Palette: Codable {
     /// app.json lists a hue for each degree of the hue param's range.
     let degree: Int
     var hue: AppData.Hue { AppData.bundled.hues[degree] }
@@ -83,9 +83,11 @@ extension View {
 /// Drawn as thin columns, each a linear gradient centred on the arc.
 struct GradientBackground: View {
     @Environment(\.palette) private var palette
-    @State private var arc = Arc.random()
+    @State private var arc: Arc
     private let width = AppData.bundled.params["width"]!.value / 100
     private static let column: CGFloat = 2
+
+    init(arc: Arc = .random()) { _arc = State(initialValue: arc) }
 
     var body: some View {
         Canvas { context, size in
@@ -113,7 +115,7 @@ struct GradientBackground: View {
 }
 
 /// randomArc() and arcGeometry() from background.js.
-struct Arc {
+struct Arc: Codable {
     var left: Double, right: Double, bend: Double, side: Double
 
     static func random() -> Arc {

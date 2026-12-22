@@ -3,8 +3,8 @@ import SwiftUI
 /// Suggestions dealt in a shuffled order, as the redirect page deals them: each
 /// one shows before any repeats, and a new round doesn't start with the last
 /// one shown.
-struct SuggestionDeck {
-    private let suggestions: [String]
+struct SuggestionDeck: Codable {
+    let suggestions: [String]
     private var left: [String] = []
     private(set) var current = ""
 

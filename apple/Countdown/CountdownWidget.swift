@@ -4,8 +4,12 @@ import UIKit
 import WidgetKit
 
 @main
-struct CountdownBundle: WidgetBundle {
-    var body: some Widget { CountdownWidget() }
+struct InsteadWidgets: WidgetBundle {
+    var body: some Widget {
+        SuggestionWidget()
+        MonochromeSuggestionWidget()
+        CountdownWidget()
+    }
 }
 
 /// How long a blocked app has left before it's blocked again.
@@ -13,7 +17,7 @@ struct CountdownWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: LetThroughAttributes.self) { context in
             HStack(spacing: 14) {
-                Icon(size: 36)
+                HandIcon(size: 36)
                 Text(context.isStale ? "Blocked again" : "Blocked again in")
                     .font(.headline)
                 Spacer(minLength: 0)
@@ -27,7 +31,7 @@ struct CountdownWidget: Widget {
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Icon(size: 36).padding(.leading, 4)
+                    HandIcon(size: 36).padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     Clock(context: context, width: 100)
@@ -40,11 +44,11 @@ struct CountdownWidget: Widget {
                         .minimumScaleFactor(0.8)
                 }
             } compactLeading: {
-                Icon(size: 22)
+                HandIcon(size: 22)
             } compactTrailing: {
                 Clock(context: context, width: 56)
             } minimal: {
-                Icon(size: 22)
+                HandIcon(size: 22)
             }
             .keylineTint(Color(rgb: context.attributes.primaryRGB))
         }
@@ -67,15 +71,31 @@ private struct Clock: View {
     }
 }
 
-/// Instead's hand, from src/shared/icons.
-private struct Icon: View {
+/// Instead's hand, from src/shared/icons: black with a white outline, or white
+/// with an outline in `ink` to go with dark text.
+struct HandIcon: View {
     let size: CGFloat
+    var ink: Color?
 
     var body: some View {
         if let image = Bundle.main.path(forResource: "icon-128", ofType: "png").flatMap(UIImage.init(contentsOfFile:)) {
-            Image(uiImage: image)
+            let hand = Image(uiImage: image)
                 .resizable()
-                .frame(width: size, height: size)
+                // Tinted Home Screens would fill the hand in with one colour.
+                .widgetAccentedRenderingMode(.fullColor)
+            Group {
+                if let ink {
+                    // Screening turns the inverted outline from black to ink
+                    // and leaves the white alone.
+                    hand
+                        .colorInvert()
+                        .overlay { ink.blendMode(.screen) }
+                        .mask { hand }
+                } else {
+                    hand
+                }
+            }
+            .frame(width: size, height: size)
         }
     }
 }
