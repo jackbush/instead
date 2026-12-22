@@ -32,8 +32,8 @@ struct InsteadApp: App {
             }
         }
         .environment(model)
-        .environment(\.palette, palette)
-        .tint(palette.ink)
+        .modifier(PaletteInScheme(palette: palette, appearance: model.lists.appearance))
+        .preferredColorScheme(model.lists.appearance.colorScheme)
         // instead://settings, from the extension's settings page and the
         // website's connect page.
         .onOpenURL { url in
@@ -54,10 +54,22 @@ struct InsteadApp: App {
             Task { await model.refresh() }
         }
         .frame(minWidth: 440, minHeight: 600)
-        // The screens are light whatever the Mac's appearance, so the title
-        // bar over them is too.
-        .preferredColorScheme(.light)
         #endif
+    }
+}
+
+/// Gives the screens the light or dark palette. It goes by the setting before
+/// the colour scheme, which can still be the device's on the first frame.
+private struct PaletteInScheme: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+    let palette: Palette
+    let appearance: Appearance
+
+    func body(content: Content) -> some View {
+        let shown = palette.dark((appearance.colorScheme ?? colorScheme) == .dark)
+        content
+            .environment(\.palette, shown)
+            .tint(shown.ink)
     }
 }
 

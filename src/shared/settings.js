@@ -9,6 +9,7 @@
 //   packsOff       names of the suggestion packs turned off
 //   customOn       whether the user's own suggestions are shown
 //   custom         the user's own suggestions, Markdown links allowed
+//   appearance     "auto" (the device's), "light" or "dark"
 //
 // Turning a list off keeps its lines. A switch that was never saved is on
 // when its list has lines in it.
@@ -91,7 +92,7 @@ export async function loadPacks() {
 
 export const DEFAULT_LISTS = {
   sites: DEFAULT_SITES, otherSitesOn: false, exceptions: [], exceptionsOn: false, allowMessages: false,
-  packsOff: [], customOn: false, custom: [],
+  packsOff: [], customOn: false, custom: [], appearance: "light",
 };
 
 // The saved settings, with the defaults for any that were never saved.
@@ -144,6 +145,9 @@ function cleanLists(lists) {
   }
   if (lists.packsOff) clean.packsOff = unique(lists.packsOff);
   if (lists.custom) clean.custom = unique(lists.custom.map((a) => a.trim()));
+  if (lists.appearance) {
+    clean.appearance = ["auto", "light", "dark"].includes(lists.appearance) ? lists.appearance : DEFAULT_LISTS.appearance;
+  }
   return clean;
 }
 

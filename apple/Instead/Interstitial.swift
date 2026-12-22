@@ -26,8 +26,6 @@ struct Interstitial<Actions: View>: View {
                     }
                 }
         }
-        // As InfoSheet: the background is light whatever the device's appearance.
-        .preferredColorScheme(.light)
         #if os(macOS)
         .frame(width: 440, height: 600)
         #endif

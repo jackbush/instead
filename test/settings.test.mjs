@@ -425,8 +425,15 @@ describe("saveLists / getLists with a stub storage", () => {
     assert.deepEqual(await getLists(), DEFAULT_LISTS);
     assert.deepEqual(DEFAULT_LISTS, {
       sites: DEFAULT_SITES, otherSitesOn: false, exceptions: [], exceptionsOn: false, allowMessages: false,
-      packsOff: [], customOn: false, custom: [],
+      packsOff: [], customOn: false, custom: [], appearance: "light",
     });
+  });
+  test("an appearance it doesn't know is light", async () => {
+    const { getLists, saveLists } = await load();
+    for (const [given, kept] of [["auto", "auto"], ["dark", "dark"], ["light", "light"], ["sepia", "light"]]) {
+      await saveLists({ appearance: given });
+      assert.equal((await getLists()).appearance, kept);
+    }
   });
   test("a switch never saved is on when its list has lines", async () => {
     const { getLists, saveLists } = await load();

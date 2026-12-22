@@ -7,7 +7,21 @@ import SwiftUI
 struct Palette: Codable, Equatable {
     /// app.json lists a hue for each degree of the hue param's range.
     let degree: Int
-    var hue: AppData.Hue { AppData.bundled.hues[degree] }
+    /// Set for the screen it's drawn on, so not saved with the hue.
+    private(set) var dark = false
+    private enum CodingKeys: CodingKey { case degree }
+
+    var colours: AppData.Colours {
+        let hue = AppData.bundled.hues[degree]
+        return dark ? hue.dark : hue.light
+    }
+
+    /// The same hue in light or dark.
+    func dark(_ dark: Bool) -> Palette {
+        var palette = self
+        palette.dark = dark
+        return palette
+    }
 
     static func random(from data: AppData) -> Palette {
         Palette(degree: data.hues.indices.randomElement()!)
@@ -21,8 +35,21 @@ struct Palette: Codable, Equatable {
         return Palette(degree: far.randomElement() ?? degree)
     }
 
-    var primary: Color { Color(rgb: hue.primaryRGB) }
-    var ink: Color { Color(rgb: hue.inkRGB) }
+    var primary: Color { Color(rgb: colours.primaryRGB) }
+    var ink: Color { Color(rgb: colours.inkRGB) }
+    /// The fill of text fields and unticked checkboxes.
+    var field: Color { dark ? .black : .white }
+}
+
+extension Appearance {
+    /// The colour scheme to ask for; nil follows the device.
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .auto: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
 }
 
 private struct PaletteKey: EnvironmentKey {
@@ -93,7 +120,7 @@ struct GradientBackground: View {
         Canvas { context, size in
             let g = arc.geometry(width: size.width, height: size.height)
             let band = width * size.height
-            let stops = palette.hue.gradient
+            let stops = palette.colours.gradient
             let gradient = Gradient(stops: stops.indices.map { i in
                 .init(color: Color(rgb: stops[i]), location: Double(i) / Double(stops.count - 1))
             })
@@ -192,16 +219,8 @@ struct OutlineButtonStyle: ButtonStyle {
     }
 }
 
-extension View {
-    /// The system's glass button. The gradient is light whatever the device's
-    /// appearance, so the glass over it is too.
-    func lightGlassButton() -> some View {
-        buttonStyle(.glass).environment(\.colorScheme, .light)
-    }
-}
-
-/// The drawn checkbox from options.css: Field White with an ink border, and
-/// filled with ink and a white tick when on.
+/// The drawn checkbox from options.css: the field colour with an ink border,
+/// and filled with ink and a tick in the field colour when on.
 struct CheckStyle: ToggleStyle {
     @Environment(\.palette) private var palette
 
@@ -209,10 +228,10 @@ struct CheckStyle: ToggleStyle {
         Button { configuration.isOn.toggle() } label: {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 ZStack {
-                    Box.shape.fill(configuration.isOn ? palette.ink : .white)
+                    Box.shape.fill(configuration.isOn ? palette.ink : palette.field)
                     Box.shape.strokeBorder(palette.ink, lineWidth: Box.border)
                     if configuration.isOn {
-                        Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
+                        Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(palette.field)
                     }
                 }
                 .frame(width: Box.size, height: Box.size)
@@ -227,6 +246,43 @@ struct CheckStyle: ToggleStyle {
         }
         .buttonStyle(.plain)
         .accessibilityRepresentation { Toggle(isOn: configuration.$isOn) { configuration.label } }
+    }
+}
+
+/// One choice of a few: a glass bar with a line between its segments, and the
+/// chosen one filled with ink.
+struct SegmentedBar<Value: Hashable>: View {
+    @Environment(\.palette) private var palette
+    let options: [(value: Value, title: String)]
+    @Binding var selection: Value
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(options, id: \.value) { option in
+                let chosen = option.value == selection
+                Button { selection = option.value } label: {
+                    Text(option.title)
+                        .font(Brand.text(17, .semibold, relativeTo: .headline))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .foregroundStyle(chosen ? palette.field : palette.ink)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 13)
+                        .frame(maxWidth: .infinity)
+                        .background(chosen ? palette.ink : .clear)
+                        .overlay(alignment: .leading) {
+                            if option.value != options.first?.value {
+                                palette.ink.opacity(0.25).frame(width: 1)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(chosen ? .isSelected : [])
+            }
+        }
+        .clipShape(Capsule())
+        .glassEffect(.regular, in: .capsule)
     }
 }
 
@@ -249,7 +305,7 @@ struct LinesField: View {
             #endif
             .autocorrectionDisabled(!autocapitalise)
             .padding(12)
-            .background(Box.shape.fill(.white))
+            .background(Box.shape.fill(palette.field))
             .overlay(Box.shape.strokeBorder(palette.ink, lineWidth: Box.border))
             .onAppear { text = lines.joined(separator: "\n") }
             // The text stays as typed; only the list it gives is saved, so a

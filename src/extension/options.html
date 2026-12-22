@@ -13,13 +13,14 @@
   <script src="okhsl.js"></script>
   <script src="params.js"></script>
   <script src="background.js"></script>
+  <script src="appearance.js"></script>
   <script src="cutout.js"></script>
   <script type="module" src="options.js"></script>
 </head>
 <body>
   <canvas id="bg" aria-hidden="true"></canvas>
-  <div class="edge ink" data-edge="top"></div>
-  <div class="edge ink" data-edge="bottom"></div>
+  <div class="edge behind" data-edge="top"></div>
+  <div class="edge behind" data-edge="bottom"></div>
   <ul id="access" class="banner" aria-live="polite"></ul>
   <main>
     <header class="intro">
@@ -46,7 +47,7 @@
         </div>
 
         <div class="subsection" role="group" aria-labelledby="exceptions-h">
-          <h3 id="exceptions-h">Allow exceptions</h3>
+          <h3 id="exceptions-h">Exceptions</h3>
           <label class="check">
             <input id="allow-messages" type="checkbox" disabled>
             <span class="box" aria-hidden="true"><svg viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg></span>
@@ -76,6 +77,14 @@
         <ul id="custom-note" class="note" aria-live="polite"></ul>
       </section>
 
+      <section>
+        <h2 id="appearance-h">Appearance</h2>
+        <div id="appearance" class="segments" role="radiogroup" aria-labelledby="appearance-h">
+          <label class="segment"><input type="radio" name="appearance" value="auto" disabled><span>Auto</span></label>
+          <label class="segment"><input type="radio" name="appearance" value="light" disabled><span>Light</span></label>
+          <label class="segment"><input type="radio" name="appearance" value="dark" disabled><span>Dark</span></label>
+        </div>
+      </section>
     </div>
 
     <p id="support" class="help support">Instead for <span id="browser">Chrome</span> is free, but you can <a href="https://ko-fi.com/jjjack" target="_blank" rel="noopener">buy me a coffee<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>

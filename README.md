@@ -17,6 +17,7 @@ The settings open when you install it, and from the toolbar button after that.
 - **Choose the sites to redirect.** Facebook, Instagram, Reddit, TikTok, YouTube, Twitter/X and LinkedIn are ticked to start with; Threads, Pinterest and Snapchat aren't. Add any others under Custom, one per line.
 - **Set up exceptions.** Let direct messages through, or add pages that are always allowed, such as `reddit.com/r/name`.
 - **Choose your suggestions.** Turn packs of suggestions on or off, or write your own under Custom.
+- **Choose light or dark.** Auto follows your device.
 
 On the suggestion page, "I'm on it" closes the tab and "Suggest something else" shows another. After five seconds a "Take me to …" link appears, which lets that tab onto the site for 15 minutes.
 

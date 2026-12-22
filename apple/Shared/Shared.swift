@@ -104,6 +104,7 @@ nonisolated struct Lists: Codable, Equatable {
     var packsOff: [String] = []
     var customOn = false
     var custom: [String] = []
+    var appearance = Appearance.light
 
     init(sites: [String]) { self.sites = sites }
 
@@ -118,7 +119,13 @@ nonisolated struct Lists: Codable, Equatable {
         packsOff = try c.decodeIfPresent([String].self, forKey: .packsOff) ?? []
         customOn = try c.decodeIfPresent(Bool.self, forKey: .customOn) ?? false
         custom = try c.decodeIfPresent([String].self, forKey: .custom) ?? []
+        appearance = (try? c.decodeIfPresent(Appearance.self, forKey: .appearance)) ?? .light
     }
+}
+
+/// Whether the brand's colours are light, dark or the device's choice.
+nonisolated enum Appearance: String, Codable, CaseIterable {
+    case auto, light, dark
 }
 
 /// Whether the extension could redirect on every website when it last ran.
@@ -128,11 +135,12 @@ nonisolated struct Report: Codable, Equatable {
 }
 
 /// dist/app.json, which scripts/app-data.mjs writes from the same files the
-/// pages read: the background's params, the brand's colours for each hue,
-/// the site presets and the suggestion packs.
+/// pages read: the background's params, the brand's light and dark colours for
+/// each hue, the site presets and the suggestion packs.
 nonisolated struct AppData: Decodable {
     struct Param: Decodable { let min: Double; let max: Double; let value: Double }
-    struct Hue: Decodable { let gradient: [[Double]]; let primaryRGB: [Double]; let inkRGB: [Double] }
+    struct Colours: Decodable { let gradient: [[Double]]; let primaryRGB: [Double]; let inkRGB: [Double] }
+    struct Hue: Decodable { let light: Colours; let dark: Colours }
     struct Preset: Decodable { let name: String; let sites: [String]; let `default`: Bool? }
     struct Pack: Decodable { let name: String; let label: String; let items: [String] }
 

@@ -5,9 +5,14 @@
   /* --primary, --secondary, --ink and --line are in brand.css. */
   --pad: clamp(1.5rem, 6vw, 6rem);
   --field: #fff;
+  --shadow: var(--ink);
+  --glass: rgb(255 255 255 / 0.4);
+  --glass-edge: rgb(255 255 255 / 0.7);
   --check-gap: 0.85rem; /* between checkboxes, in a grid or stacked */
   --font: "Hanken Grotesk", system-ui, sans-serif;
 }
+
+:root.dark { --field: #000; --shadow: #000; --glass: rgb(255 255 255 / 0.12); --glass-edge: rgb(255 255 255 / 0.25); }
 
 * { box-sizing: border-box; }
 
@@ -18,13 +23,12 @@ body {
   margin: 0;
   min-height: 100dvh;
   padding: var(--pad);
-  background: var(--ink);
+  background: var(--behind);
   color: var(--ink);
   font: 500 1rem/1.5 var(--font);
 }
 
-/* The page behind is ink, so browser bars match the text; the canvas falls
-   back to the primary if WebGL is unavailable. */
+/* The canvas falls back to the primary if WebGL is unavailable. */
 #bg {
   background: var(--primary);
   position: fixed;
@@ -118,6 +122,47 @@ section + section { margin-top: clamp(2.25rem, 5vw, 3.25rem); }
 #packs { --column: 12rem; }
 .presets .check { margin: 0; }
 
+/* One choice of a few: a glass bar with a line between its segments, each a
+   radio button. The edge is a shadow so the chosen segment reaches it. */
+.segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin-top: 1rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
+}
+.segment { position: relative; cursor: pointer; }
+.segment + .segment { border-left: 1px solid color-mix(in oklab, var(--ink) 25%, transparent); }
+.segment input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.segment span {
+  display: block;
+  padding: 0.75rem 0.5rem;
+  font-weight: 600;
+  text-align: center;
+}
+.segment:hover input:not(:checked, :disabled) + span { background: color-mix(in oklab, var(--ink) 12%, transparent); }
+.segment input:checked + span { background: var(--ink); color: var(--primary); }
+/* Inside the segment, since the bar crops anything outside it. */
+.segment input:focus-visible + span::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+}
+.segment input:disabled + span { opacity: 0.6; }
+
 textarea {
   display: block;
   width: 100%;
@@ -164,7 +209,7 @@ b, .note code { font-weight: 800; }
 }
 .note code { font-family: inherit; font-size: inherit; overflow-wrap: anywhere; }
 
-/* The access banner: an ink pill with a white button inset at its end,
+/* The access banner: an ink pill with a button inset at its end,
    centred in the page's top padding so the heading doesn't move. It sticks
    there, so it's seen wherever ticking a site brought it up. On a phone the
    pill is taller than the padding, and the padding grows to fit it. */
@@ -216,12 +261,12 @@ b, .note code { font-weight: 800; }
   background: var(--ink);
   color: var(--primary);
   font-weight: 600;
-  box-shadow: 0 6px 20px -8px color-mix(in oklab, var(--ink) 60%, transparent);
+  box-shadow: 0 6px 20px -8px color-mix(in oklab, var(--shadow) 60%, transparent);
 }
 .status[data-state="saving"] {
   background: var(--field);
   color: var(--ink);
-  box-shadow: inset 0 0 0 var(--line) var(--ink), 0 6px 20px -8px color-mix(in oklab, var(--ink) 40%, transparent);
+  box-shadow: inset 0 0 0 var(--line) var(--ink), 0 6px 20px -8px color-mix(in oklab, var(--shadow) 40%, transparent);
 }
 .status[data-state="error"]::before {
   content: "";

@@ -48,6 +48,10 @@ struct SettingsView: View {
                             LinesField(placeholder: "Water the plants", lines: model.binding(\.custom), autocapitalise: true)
                         }
                     }
+
+                    section("Appearance") {
+                        SegmentedBar(options: [(.auto, "Auto"), (.light, "Light"), (.dark, "Dark")], selection: model.binding(\.appearance))
+                    }
                 }
             }
             .toggleStyle(CheckStyle())
@@ -85,7 +89,7 @@ struct SettingsView: View {
             HelpText("Other sites, one per line.")
             LinesField(placeholder: "example.com", lines: model.otherSitesBinding)
         }
-        subsection("Allow exceptions") {
+        subsection("Exceptions") {
             Toggle("Direct messages", isOn: model.binding(\.allowMessages))
             Toggle("Custom", isOn: model.binding(\.exceptionsOn))
             if model.lists.exceptionsOn {
@@ -109,7 +113,7 @@ struct AddButton: View {
                 .frame(maxWidth: .infinity)
         }
         .controlSize(.large)
-        .lightGlassButton()
+        .buttonStyle(.glass)
     }
 }
 

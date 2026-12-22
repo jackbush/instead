@@ -36,7 +36,7 @@ struct AllowLink: View {
         let start = Date.now
         let end = start.addingTimeInterval(TimeInterval(ScreenTime.letThroughMinutes * 60))
         guard ScreenTime.letThrough(blocked) else { return }
-        Countdown.start(until: end, primaryRGB: palette.hue.primaryRGB, inkRGB: palette.hue.inkRGB)
+        Countdown.start(until: end, primaryRGB: palette.colours.primaryRGB, inkRGB: palette.colours.inkRGB)
         onAllowed(start...end)
     }
 }

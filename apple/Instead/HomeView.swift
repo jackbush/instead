@@ -40,14 +40,12 @@ struct HomeView: View {
                         .accessibilityValue(model.broken ? "Something isn’t working" : "")
                     }
                 }
-                .lightToolbar()
                 .navigationDestination(for: AppModel.Screen.self) { screen in
                     switch screen {
                     case .settings:
                         SettingsView()
                             .statusBarFade(height: $statusBar)
                             .background { GradientBackground() }
-                            .lightToolbar()
                     }
                 }
         }
@@ -153,18 +151,5 @@ private struct BrokenDot: View {
             .frame(width: 12, height: 12)
             // The corner of the round button, outside its icon.
             .offset(x: 12, y: -12)
-    }
-}
-
-private extension View {
-    /// The gradient is light whatever the device's appearance, so the glass
-    /// buttons and the status bar over it are too. On the Mac the whole window
-    /// is light, and setting it here would paint the title bar white.
-    func lightToolbar() -> some View {
-        #if os(iOS)
-        toolbarColorScheme(.light, for: .navigationBar)
-        #else
-        self
-        #endif
     }
 }

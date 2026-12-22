@@ -12,7 +12,7 @@ struct InfoButton: View {
             .fontWeight(.semibold)
             .buttonBorderShape(.circle)
             .controlSize(.large)
-            .lightGlassButton()
+            .buttonStyle(.glass)
     }
 }
 
@@ -62,9 +62,6 @@ struct InfoSheet<Content: View>: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
         }
-        // The background is light whatever the device's appearance, so the
-        // glass over it is too.
-        .preferredColorScheme(.light)
         #if os(macOS)
         .frame(width: 440, height: 600)
         #endif

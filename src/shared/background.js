@@ -194,8 +194,9 @@ function buildBackground(canvas) {
 
 // For pages that only show the background (home, settings, privacy): a random
 // primary hue from the hue slider's range (the first random number drawn),
-// the page colours from it, and the gradient, redrawn on resize. Returns the
-// background (null without WebGL).
+// the page colours from it, and the gradient, redrawn on resize and when
+// appearance.js changes between light and dark. Returns the background (null
+// without WebGL).
 function paintBackground(canvas) {
   const { min, max } = PARAMS.find((p) => p.key === "h");
   params.h = min + Math.floor(Math.random() * (max - min + 1));
@@ -203,20 +204,22 @@ function paintBackground(canvas) {
   applyColours();
   background?.draw();
   addEventListener("resize", () => background?.draw());
+  addEventListener("appearance", () => { applyColours(); background?.draw(); });
   return background;
 }
 
 function applyColours() {
   const c = colours();
-  const ink = oklabHex(c.text);
+  const behind = oklabHex(c.text[0] < c.primary[0] ? c.text : c.primary);
   const root = document.documentElement.style;
   root.setProperty("--primary", oklabCss(c.primary));
   root.setProperty("--secondary", oklabCss(c.secondary));
   root.setProperty("--ink", oklabCss(c.text));
-  // Browsers that tint their bars from these match the text: Safari reads the
-  // strips, Chrome on Android theme-color.
-  for (const strip of document.querySelectorAll(".edge.ink")) tintStrip(strip, ink);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", ink);
+  // Browsers that tint their bars from these match the page behind the canvas
+  // (--behind in brand.css): Safari reads the strips, Chrome on Android
+  // theme-color.
+  for (const strip of document.querySelectorAll(".edge.behind")) tintStrip(strip, behind);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", behind);
 }
 
 // Safari reads a strip's colour once, when the strip is added, so a new
@@ -238,7 +241,7 @@ function edgeColours(background) {
 }
 
 // Blends the browser's bars into the page, for pages whose strips aren't
-// marked .ink. Safari tints its bars from the strips and its overscroll from
+// marked .behind. Safari tints its bars from the strips and its overscroll from
 // the root background; other browsers read theme-color.
 function tintBars(top, bottom) {
   tintStrip(document.querySelector('[data-edge="top"]'), top);

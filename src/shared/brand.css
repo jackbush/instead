@@ -6,9 +6,20 @@
   --primary: oklab(0.87 -0.02 -0.06);
   --secondary: var(--primary);
   --ink: oklab(0.2 0 -0.04);
+  /* The page behind the canvas, and the browser's bars: the darker of the ink
+     and the ground. */
+  --behind: var(--ink);
   --line: 1.5px;
   /* Phosphor warning-circle (fill), for use as a mask. */
   --icon-warning: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-8,56a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm8,104a12,12,0,1,1,12-12A12,12,0,0,1,128,184Z"/></svg>');
+}
+
+/* Set by appearance.js. */
+:root.dark {
+  color-scheme: dark;
+  --primary: oklab(0.27 -0.01 -0.04);
+  --ink: oklab(0.92 0.01 0.03);
+  --behind: var(--primary);
 }
 
 /* Pill buttons: a label <span>, then an <svg class="icon">. An outlined
@@ -67,11 +78,11 @@
    bars from. It only reads a solid background on the topmost element at the
    edge, at least ~8px tall, so they sit over everything; content scrolls
    under them as if under the bar. Without them content shows through the
-   bars. applyColours() keeps strips marked .ink in the ink; the home,
+   bars. applyColours() keeps strips marked .behind in --behind; the home,
    connect and suggestion pages match the gradient instead (tintBars()).
-   Strips marked .ink or .ios are for iOS only, where Safari's bars cover
+   Strips marked .behind or .ios are for iOS only, where Safari's bars cover
    them; elsewhere they'd show as lines over the page. */
 .edge { position: fixed; inset-inline: 0; height: 8px; z-index: 1; pointer-events: none; }
 .edge[data-edge="top"] { top: 0; }
 .edge[data-edge="bottom"] { bottom: 0; }
-@supports not (-webkit-touch-callout: none) { .edge:is(.ink, .ios) { display: none; } }
+@supports not (-webkit-touch-callout: none) { .edge:is(.behind, .ios) { display: none; } }

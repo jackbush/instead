@@ -10,3 +10,4 @@ vm.runInContext(readFileSync(new URL("../src/shared/okhsl.js", import.meta.url),
 
 // Each param's starting value, by key.
 export const values = Object.fromEntries(globalThis.PARAMS.filter((p) => p.key).map((p) => [p.key, p.value]));
+export const darkValues = { ...values, ...globalThis.DARK };

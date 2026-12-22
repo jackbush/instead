@@ -163,6 +163,7 @@ if (background) {
 }
 recolour();
 addEventListener("resize", () => { tintBarsToEdges(background); redraw(); });
+addEventListener("appearance", recolour);
 
 // On the website, \ shows and hides the settings. A bare key would be a
 // single-character shortcut that can't be turned off, so the extension has none.

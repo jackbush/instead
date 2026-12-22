@@ -39,6 +39,8 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Where | Draft |
 | --- | --- |
 | Title | Settings |
+| Last section’s title | Appearance |
+| Its options | Auto, Light, Dark |
 
 ## Sites to use less, when Safari isn’t connected
 

@@ -2,7 +2,8 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-/// A suggestion on the Home Screen, with a button that shuffles to another.
+/// A suggestion on the Home Screen, with a button that shuffles to another. It
+/// follows the device's light and dark mode, whatever Appearance is set to.
 struct SuggestionWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "suggestion", provider: SuggestionProvider()) { entry in
@@ -14,7 +15,7 @@ struct SuggestionWidget: Widget {
     }
 }
 
-/// The same suggestion in black and white, following light and dark mode.
+/// The same suggestion in black and white.
 struct MonochromeSuggestionWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "suggestion-monochrome", provider: SuggestionProvider()) { entry in
@@ -105,16 +106,19 @@ private struct SuggestionWidgetView: View {
     /// gradient away and need light text, and in black and white.
     private var onGradient: Bool { !monochrome && showsBackground && renderingMode == .fullColor }
 
+    private var dark: Bool { colorScheme == .dark }
+    private var palette: Palette { shown.palette.dark(dark) }
+
     private var hasDarkText: Bool {
-        onGradient || (monochrome && renderingMode == .fullColor && colorScheme == .light)
+        !dark && (onGradient || (monochrome && renderingMode == .fullColor))
     }
 
     private var ink: Color {
-        if monochrome { .primary } else if onGradient { shown.palette.ink } else { .white }
+        if monochrome { .primary } else if onGradient { palette.ink } else { .white }
     }
 
     private var glass: GlassCircle {
-        if monochrome { GlassCircle(tint: .primary, fill: 0.08, edge: 0.3) } else { GlassCircle(tint: .white, fill: onGradient ? 0.4 : 0.15, edge: 1) }
+        if monochrome { GlassCircle(tint: .primary, fill: 0.08, edge: 0.3) } else { GlassCircle(tint: .white, fill: hasDarkText ? 0.4 : 0.15, edge: 1) }
     }
 
     private var size: CGFloat {
@@ -160,9 +164,9 @@ private struct SuggestionWidgetView: View {
             if monochrome {
                 // iOS 27 lightens a dark widget, most at the top, so black
                 // comes out dark grey.
-                colorScheme == .dark ? Color.black : .white
+                dark ? Color.black : .white
             } else {
-                GradientBackground(arc: shown.arc).environment(\.palette, shown.palette)
+                GradientBackground(arc: shown.arc).environment(\.palette, palette)
             }
         }
     }
