@@ -1,6 +1,4 @@
 #if os(iOS)
-import FamilyControls
-import ManagedSettings
 import SwiftUI
 
 /// Where the block screen's "Open Instead" leads: the redirect page for an
@@ -85,40 +83,26 @@ struct SuggestionView: View {
         current = deck.removeFirst()
     }
 
-    /// "Allow <app or group> for 15 minutes". Screen Time draws the name
-    /// itself, in the system's text colour, so it's kept in light mode. The app
-    /// can't tell how wide the name is, and its label fills the space it's
-    /// offered, so the name ends a line with nothing after it.
     private var allowLink: some View {
         Button(action: letThroughBlocked) {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 5) {
-                    Text("Allow")
-                    name
-                        .labelStyle(.titleOnly)
-                        .environment(\.colorScheme, .light)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 5) {
-                    Text("for \(ScreenTime.letThroughMinutes) minutes")
-                    Image(systemName: "arrow.right")
-                }
+            HStack(spacing: 8) {
+                Text("Allow \(name ?? "it") for \(ScreenTime.letThroughMinutes) minutes")
+                Image(systemName: "arrow.right")
             }
             .font(Brand.text(17, .semibold, relativeTo: .headline))
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
             .foregroundStyle(palette.ink)
-            .frame(maxWidth: Brand.columnWidth, alignment: .leading)
             .padding(.horizontal, Brand.columnSide)
             .padding(.vertical, 13)
         }
         .disabled(!offered)
     }
 
-    @ViewBuilder private var name: some View {
-        switch blocked {
-        case .app(let token): Label(token)
-        case .category(let token): Label(token)
-        }
+    /// The app's or group's name, from its block screen: Screen Time's own
+    /// label for a token can't be measured, so it can't sit in a line of text.
+    private var name: String? {
+        ScreenTime.lastShown.flatMap { $0.blocked == blocked ? $0.name : nil }
     }
 
     private func letThroughBlocked() {
@@ -131,13 +115,11 @@ struct SuggestionView: View {
 
     private func countdown(_ range: ClosedRange<Date>) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Blocked again in")
+            Text(name.map { "\($0) unblocked for the next" } ?? "Unblocked for the next")
                 .font(Brand.text(19))
             Text(timerInterval: range, countsDown: true)
                 .font(Brand.display(88))
                 .monospacedDigit()
-            Text("Go back to it from the Home Screen.")
-                .font(Brand.text(19))
         }
     }
 }

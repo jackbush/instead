@@ -7,6 +7,8 @@ import ManagedSettings
 /// The settings and what the app knows about the extension in Safari.
 @Observable
 final class AppModel {
+    static let website = URL(string: "https://jackbush.github.io/instead/")!
+
     let data = AppData.bundled
 
     /// The saved settings, or the defaults. The defaults aren't saved until
@@ -54,15 +56,31 @@ final class AppModel {
     }
 
     /// Asks Safari whether Instead is on, and reads what the extension last
-    /// reported about its access.
+    /// reported about its access. Safari's answer never comes if its service
+    /// isn't running, so after three seconds this gives up and keeps the last
+    /// one, and the next check asks again.
     func checkSafari() async {
         report = Shared.report
-        #if os(macOS)
-        enabled = try? await SFSafariExtensionManager.stateOfSafariExtension(withIdentifier: Shared.safariExtension).isEnabled
-        #else
-        enabled = try? await SFSafariExtensionManager.stateOfExtension(withIdentifier: Shared.safariExtension).isEnabled
-        #endif
+        let answers = AsyncStream<Bool?> { answer in
+            Task {
+                answer.yield(await Self.askSafari())
+                answer.finish()
+            }
+            Task {
+                try? await Task.sleep(for: .seconds(3))
+                answer.finish()
+            }
+        }
+        for await answer in answers { enabled = answer }
         checked = true
+    }
+
+    private static func askSafari() async -> Bool? {
+        #if os(macOS)
+        try? await SFSafariExtensionManager.stateOfSafariExtension(withIdentifier: Shared.safariExtension).isEnabled
+        #else
+        try? await SFSafariExtensionManager.stateOfExtension(withIdentifier: Shared.safariExtension).isEnabled
+        #endif
     }
 
     private func syncLists() {
@@ -86,6 +104,23 @@ final class AppModel {
             }
             #endif
         }
+    }
+
+    /// Opens the website's connect page in Safari, where the extension runs and
+    /// reports its access, since the app can't ask it to. The page then comes
+    /// back to the app (website/connect.js). It has to open in Safari even when
+    /// another browser is the default.
+    func askExtensionToReport() {
+        let page = Self.website.appending(path: "connect")
+        #if os(macOS)
+        guard let safari = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Safari") else { return }
+        NSWorkspace.shared.open([page], withApplicationAt: safari, configuration: NSWorkspace.OpenConfiguration())
+        #else
+        let inSafari = URL(string: "x-safari-\(page.absoluteString)")!
+        UIApplication.shared.open(inSafari) { opened in
+            if !opened { UIApplication.shared.open(page) }
+        }
+        #endif
     }
 
     /// A binding to one setting that saves as it changes.

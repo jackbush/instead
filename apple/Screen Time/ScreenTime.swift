@@ -16,6 +16,7 @@ enum ScreenTime {
     private static let selectionKey = "apps"
     private static let requestKey = "request"
     private static let letThroughKey = "letThrough"
+    private static let lastShownKey = "lastShown"
 
     /// The apps and categories chosen in the picker.
     static var selection: FamilyActivitySelection {
@@ -25,7 +26,7 @@ enum ScreenTime {
 
     /// What a block screen is for: an app chosen by itself, or the group that
     /// an app is blocked through, since Screen Time only says which group.
-    enum Blocked: Codable {
+    enum Blocked: Codable, Equatable {
         case app(ApplicationToken)
         case category(ActivityCategoryToken)
     }
@@ -40,6 +41,18 @@ enum ScreenTime {
     static var request: Request? {
         get { load(requestKey) }
         set { save(newValue, requestKey) }
+    }
+
+    /// What the last block screen was for, and its name. Only the last one is
+    /// kept, so the app never builds up a list of names.
+    struct Shown: Codable {
+        var blocked: Blocked
+        var name: String
+    }
+
+    static var lastShown: Shown? {
+        get { load(lastShownKey) }
+        set { save(newValue, lastShownKey) }
     }
 
     /// Apps and groups let through for now, by the Device Activity that ends it.

@@ -614,12 +614,11 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/app.json",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/icon-128.png",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "sh \"$SRCROOT/build-phases.sh\" files dist/app.json src/shared/icons/icon-128.png\n";
+			shellScript = "sh \"$SRCROOT/build-phases.sh\" files src/shared/icons/icon-128.png\n";
 		};
 		0A1B2C3D000000000000003E /* Copy shared files */ = {
 			isa = PBXShellScriptBuildPhase;

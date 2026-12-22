@@ -1,23 +1,28 @@
 #if os(iOS)
 import FamilyControls
 import SwiftUI
-import UserNotifications
 
 /// Apps to block, chosen in Apple's picker. iPhone and iPad only.
 struct AppsSection: View {
     @State private var selection = ScreenTime.selection
     @State private var picking = false
-    @State private var failed = false
+    /// Watched so its status has loaded by the time "Choose apps" is tapped:
+    /// the first read says Screen Time was never asked for, even when it's
+    /// allowed.
+    @ObservedObject private var screenTime = AuthorizationCenter.shared
+    @State private var askingAccess = false
+    /// Set when access is given, so the picker opens once its sheet has gone.
+    @State private var pickNext = false
 
     var body: some View {
         section("Apps to block") {
             if !selection.applicationTokens.isEmpty || !selection.categoryTokens.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(Array(selection.applicationTokens), id: \.self) { token in
-                        row(Label(token)) { selection.applicationTokens.remove(token) }
+                        row(Label(token), iconTile: 24) { selection.applicationTokens.remove(token) }
                     }
                     ForEach(Array(selection.categoryTokens), id: \.self) { token in
-                        row(Label(token)) { selection.categoryTokens.remove(token) }
+                        row(Label(token), iconTile: 28) { selection.categoryTokens.remove(token) }
                     }
                 }
             }
@@ -28,8 +33,16 @@ struct AppsSection: View {
             }
             .controlSize(.large)
             .lightGlassButton()
-            if failed {
-                HelpText("Screen Time didn’t let Instead in. Check Screen Time is on in Settings, then try again.")
+        }
+        .sheet(isPresented: $askingAccess, onDismiss: {
+            if pickNext { picking = true }
+            pickNext = false
+        }) {
+            AppsAccessView {
+                // The sheet can be closed while iOS is still asking.
+                guard askingAccess else { return }
+                pickNext = true
+                askingAccess = false
             }
         }
         .familyActivityPicker(isPresented: $picking, selection: $selection)
@@ -38,11 +51,12 @@ struct AppsSection: View {
 
     /// A chosen app or category, all of which are blocked. Screen Time draws
     /// its name in the system's text colour, so it's kept in light mode to
-    /// stay dark on the palette.
-    private func row<L: View>(_ label: L, remove: @escaping () -> Void) -> some View {
+    /// stay dark on the palette. A group's icon is a small picture on a pale
+    /// tile, so its tile is drawn bigger than the box, which crops it.
+    private func row<L: View>(_ label: L, iconTile: CGFloat, remove: @escaping () -> Void) -> some View {
         HStack {
             label
-                .labelStyle(AppLabelStyle())
+                .labelStyle(AppLabelStyle(iconTile: iconTile))
                 .environment(\.colorScheme, .light)
             Spacer(minLength: 0)
             Button { withAnimation { remove() } } label: {
@@ -57,27 +71,44 @@ struct AppsSection: View {
     }
 
     private func choose() async {
-        do {
-            try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
-            failed = false
-            // The block screen's "Open Instead" leaves a notification to tap.
-            _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert])
-            picking = true
-        } catch {
-            failed = true
+        if await AppsAccessView.isNeeded() { askingAccess = true } else { picking = true }
+    }
+}
+
+/// The icon and name laid out like CheckStyle's box and label.
+private struct AppLabelStyle: LabelStyle {
+    let iconTile: CGFloat
+    /// The line height of the system font at the size of CheckStyle's label.
+    @ScaledMetric(relativeTo: .body) private var line: CGFloat = 20.3
+
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 12) {
+            // The tile takes up seven eighths of the icon.
+            configuration.icon
+                .fixedSize()
+                .modifier(ScaledToHeight(height: iconTile * 8 / 7, anchor: .center))
+                .frame(width: 24, height: 24)
+                .clipShape(RoundedRectangle(cornerRadius: 7))
+            configuration.title
+                .lineLimit(1)
+                .fixedSize(horizontal: false, vertical: true)
+                .modifier(ScaledToHeight(height: line, anchor: .leading))
         }
     }
 }
 
-/// A bigger icon than Label's own, beside its name.
-private struct AppLabelStyle: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 14) {
-            configuration.icon
-                .font(.system(size: 40))
-            configuration.title
-                .font(Brand.text(19))
-        }
+/// Screen Time draws an app's icon and name itself and ignores the font, so
+/// they're scaled from the size they come out at.
+private struct ScaledToHeight: ViewModifier {
+    let height: CGFloat
+    let anchor: UnitPoint
+    @State private var natural: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { natural = $0 }
+            .scaleEffect(natural > 0 ? height / natural : 1, anchor: anchor)
+            .frame(height: height)
     }
 }
 #endif

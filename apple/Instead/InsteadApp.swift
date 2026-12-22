@@ -28,7 +28,7 @@ struct InsteadApp: App {
         ZStack {
             GradientBackground()
             // Settings while Safari has Instead on with every website allowed,
-            // and Install whenever it hasn't.
+            // and Connect Safari whenever it hasn't.
             if model.ready {
                 SettingsView()
             } else if model.checked {
@@ -51,7 +51,7 @@ struct InsteadApp: App {
             Task { await model.refresh() }
             #if os(iOS)
             // Not in withAnimation: on the first run of this onChange that
-            // keeps Install and Settings from ever appearing.
+            // keeps InstallView and SettingsView from ever appearing.
             model.checkBlocked()
             #endif
         }

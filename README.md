@@ -25,8 +25,8 @@ On the suggestion page, "I'm on it" closes the tab and "Suggest something else" 
 The iPhone and iPad app can block other apps too, with Screen Time.
 
 1. Tap Choose apps and tick the ones to block, or a whole group like Social. The first time, iOS asks if Instead can use Screen Time and send notifications.
-2. Open a blocked app and you get a suggestion. "Close the app" closes it.
-3. If you still want the app, tap "Open Instead", then tap the notification. After five seconds an "Allow …" link appears, which unblocks the app for 15 minutes. If it was blocked as part of a group, the whole group is unblocked.
+2. Open a blocked app and a screen says it's blocked. "Close the app" closes it.
+3. If you still want the app, tap "Open Instead", then tap the notification. Instead gives you a suggestion, and after five seconds an "Allow …" link appears, which unblocks the app for 15 minutes. If it was blocked as part of a group, the whole group is unblocked.
 4. Go back to the app from the Home Screen. A countdown shows when it'll be blocked again.
 
 To stop blocking an app or group, tap the cross next to it in settings.
@@ -37,7 +37,7 @@ What it can't do:
 - 15 minutes is the shortest time Apple allows.
 - Apps are blocked all day, every day.
 - Blocking an app doesn't block its website, which has its own tick in settings.
-- The list of apps stays on that device, and Instead can't read which ones you chose.
+- The list of apps stays on that device, and Instead can't read which ones you chose. When a blocked app opens, its name or its group's is kept on the device until the next one, to show in "Allow …".
 
 ## Suggestions
 
@@ -94,9 +94,9 @@ git config core.hooksPath .githooks
 ## Where things live
 
 - `src/page/`: the suggestion page, which the extension opens and the website shows as its demo
-- `src/extension/`: the manifest, redirect rules, in-page watcher and settings page
+- `src/extension/`: the manifest, redirect rules, in-page watcher, settings page, and the script that reports Safari's access to the app
 - `src/shared/`: what both use, including the suggestions, colour maths, fonts and icons
-- `website/`: the website and its privacy page
+- `website/`: the website, its privacy page, and the page the app opens to check Safari is connected
 - `apple/`: the Xcode project for the iPhone and Mac app
 - `scripts/`: the build, image renders and end-to-end test
 - `test/`: unit tests

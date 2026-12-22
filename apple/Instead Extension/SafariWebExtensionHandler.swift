@@ -4,7 +4,8 @@ import AppKit
 #endif
 
 // The extension's worker sends { type: "sync", lists, allSites } each time it
-// wakes and each time its access changes (src/extension/worker.js). The
+// wakes, each time its access changes and each time the website's connect page
+// opens (src/extension/worker.js). The
 // handler records the access the extension has, picks up settings saved on
 // other devices, and answers with the settings the app keeps. Until there are
 // any here or in iCloud, it adopts the extension's own, so settings made in
