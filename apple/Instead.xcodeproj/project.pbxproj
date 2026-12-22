@@ -235,9 +235,9 @@
 		0A1B2C3D000000000000006A /* Countdown */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				0A1B2C3D000000000000006B /* Exceptions for "Countdown" folder in "Countdown" target */,
 				0A1B2C3D000000000000006C /* Exceptions for "Countdown" folder in "Instead" target */,
 				0A1B2C3D000000000000006D /* Exceptions for "Countdown" folder in "Activity Monitor" target */,
+				0A1B2C3D000000000000006B /* Exceptions for "Countdown" folder in "Countdown" target */,
 			);
 			path = Countdown;
 			sourceTree = "<group>";
@@ -470,8 +470,8 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				0A1B2C3D000000000000006A /* Countdown */,
 				0A1B2C3D0000000000000007 /* Shared */,
+				0A1B2C3D000000000000006A /* Countdown */,
 			);
 			name = Countdown;
 			packageProductDependencies = (
