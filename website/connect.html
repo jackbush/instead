@@ -23,18 +23,25 @@
 
     body {
       margin: 0;
-      min-height: 100dvh;
-      padding: var(--pad);
-      background: var(--ink);
+      padding: 0 var(--pad);
       color: var(--ink);
       font: 500 1.375rem/1.45 "Hanken Grotesk", system-ui, sans-serif;
     }
 
-    /* The page behind is ink, so Safari tints its bars to match the text;
-       the canvas falls back to the primary if WebGL is unavailable. */
+    /* The canvas falls back to the primary if WebGL is unavailable. */
     #bg { background: var(--primary); position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
 
-    main { max-width: 38rem; }
+    /* The text starts below the middle of the screen, clear of Safari's "Open
+       this page" question, and the button sits at the bottom. In a short window
+       the text moves up to keep the button on screen. */
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      min-height: 100dvh;
+      max-width: 46rem;
+      padding: min(58dvh, 100dvh - 12rem - 2 * var(--pad)) 0 var(--pad);
+    }
 
     h1 {
       margin: 0 0 1rem;
@@ -44,13 +51,14 @@
     }
     p { margin: 0 0 1.75rem; text-wrap: pretty; }
 
+    .btn { margin-top: auto; }
     @media (max-width: 600px) { .btn { width: 100%; } }
   </style>
 </head>
 <body>
   <canvas id="bg" aria-hidden="true"></canvas>
-  <div class="edge ink" data-edge="top"></div>
-  <div class="edge ink" data-edge="bottom"></div>
+  <div class="edge" data-edge="top"></div>
+  <div class="edge" data-edge="bottom"></div>
   <main>
     <h1>Connect Safari</h1>
     <p>Go back to the app to finish setting up.</p>

@@ -38,17 +38,20 @@ final class AppModel {
 
     #if os(iOS)
     /// The app or group whose block screen's "Open Instead" brought the user
-    /// here, while its suggestion is showing.
+    /// here, while home can let it through.
     var blocked: ScreenTime.Request?
 
-    /// Shows the suggestion for an app or group whose block screen sent the user here
-    /// in the last five minutes, whether the block screen or its
-    /// notification opened Instead, or they did.
+    /// Shows home for an app or group whose block screen sent the user here in
+    /// the last five minutes, whether the block screen or its notification
+    /// opened Instead, or they did.
     func checkBlocked() {
         Countdown.endFinished()
         guard let request = ScreenTime.request else { return }
         ScreenTime.request = nil
-        if request.at > .now.addingTimeInterval(-5 * 60) { blocked = request }
+        if request.at > .now.addingTimeInterval(-5 * 60) {
+            blocked = request
+            path = []
+        }
     }
 
     /// Leaves home showing, even if settings were open before.
@@ -60,6 +63,16 @@ final class AppModel {
 
     /// Instead is on and can redirect on every website.
     var ready: Bool { enabled == true && report?.allSites == true }
+
+    /// Home shows once Instead is ready, and Connect Safari until then. A
+    /// blocked app opens home either way, since Screen Time doesn't need Safari.
+    var showsHome: Bool {
+        #if os(iOS)
+        ready || blocked != nil
+        #else
+        ready
+        #endif
+    }
 
     func refresh() async {
         syncLists()

@@ -1,11 +1,17 @@
 import SwiftUI
 
-/// The app's first screen once Safari is connected: a suggestion, and the way
-/// to settings.
+/// The redirect page as the app's first screen: a suggestion, "I'm on it",
+/// "Suggest something else", and the way to settings. The block screen's "Open
+/// Instead" leads here too, with a link that lets the app through.
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Binding var palette: Palette
     @State private var deck: SuggestionDeck
+    #if os(iOS)
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var letThrough: ClosedRange<Date>?
+    @State private var leaving = false
+    #endif
 
     init(lists: Lists, palette: Binding<Palette>) {
         _palette = palette
@@ -15,11 +21,15 @@ struct HomeView: View {
     var body: some View {
         @Bindable var model = model
         NavigationStack(path: $model.path) {
-            Suggestion(deck: $deck, palette: $palette) {}
+            content
                 .background { GradientBackground() }
                 .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button("Settings", systemImage: "gearshape") { model.path = [.settings] }
+                    // A blocked app opens home even while Safari isn't
+                    // connected, when there are no settings to show.
+                    if model.ready {
+                        ToolbarItem(placement: .primaryAction) {
+                            Button("Settings", systemImage: "gearshape") { model.path = [.settings] }
+                        }
                     }
                 }
                 .lightToolbar()
@@ -36,6 +46,79 @@ struct HomeView: View {
         .onChange(of: model.data.suggestions(for: model.lists)) { _, suggestions in
             deck = SuggestionDeck(suggestions)
         }
+        #if os(iOS)
+        .onChange(of: model.blocked?.at) { letThrough = nil }
+        // Once the app is let through, or the user is on it, this suggestion
+        // has done its job. It changes out of sight, for next time.
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .background, leaving || letThrough != nil else { return }
+            leaving = false
+            letThrough = nil
+            model.closeBlocked()
+            deck.deal()
+        }
+        #endif
+    }
+
+    @ViewBuilder private var content: some View {
+        #if os(iOS)
+        ZStack(alignment: .bottom) {
+            if let blocked = model.blocked, let letThrough {
+                UnblockedCountdown(blocked: blocked.blocked, range: letThrough)
+            } else {
+                suggestion
+                if let blocked = model.blocked {
+                    AllowLink(blocked: blocked.blocked) { range in
+                        withAnimation { letThrough = range }
+                    }
+                    .id(blocked.at)
+                }
+            }
+        }
+        #else
+        suggestion
+        #endif
+    }
+
+    private var suggestion: some View {
+        LowerColumn {
+            Text(deck.current)
+                .font(Brand.display(44))
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 12) {
+                Button(action: leave) {
+                    HStack(spacing: 8) {
+                        Text("I’m on it")
+                        Image(systemName: "checkmark")
+                    }
+                }
+                .buttonStyle(CutOutButtonStyle())
+                Button {
+                    deck.deal()
+                    withAnimation(.easeOut(duration: 0.4)) { palette = palette.next() }
+                } label: {
+                    HStack(spacing: 8) {
+                        Text("Suggest something else")
+                        Image(systemName: "shuffle")
+                    }
+                }
+                .buttonStyle(OutlineButtonStyle())
+            }
+        }
+    }
+
+    /// Goes to the Home Screen, or hides the app on the Mac. iOS has no public
+    /// call for it, so this asks for the one it suspends an app with. If that
+    /// ever goes, the button only takes the "Allow" link away.
+    private func leave() {
+        #if os(iOS)
+        let suspend = NSSelectorFromString("suspend")
+        guard UIApplication.shared.responds(to: suspend) else { return model.closeBlocked() }
+        leaving = true
+        UIApplication.shared.perform(suspend)
+        #else
+        NSApplication.shared.hide(nil)
+        #endif
     }
 }
 

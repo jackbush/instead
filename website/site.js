@@ -73,14 +73,10 @@ function mixHex(a, b, t) {
 // The hue starts somewhere random and turns a full circle between the top of
 // the page and the start of the paper. The browser's bars follow whatever is
 // on screen at each edge: the gradient there, with as much of the paper's
-// fade as covers it. Safari tints its bars from the edge strips over the
-// canvas and its overscroll from the root background; other browsers read
-// theme-color.
+// fade as covers it.
 const background = paintBackground(document.getElementById("bg"));
 const ground = document.getElementById("ground");
 const footer = document.querySelector("footer");
-const themeColor = document.querySelector('meta[name="theme-color"]');
-let [topEdge, bottomEdge] = ["top", "bottom"].map((e) => document.querySelector(`[data-edge="${e}"]`));
 const startHue = params.h;
 let frame = 0;
 
@@ -89,19 +85,13 @@ function turn() {
   params.h = Math.round(startHue + Math.min(1, scrollY / ground.offsetTop) * 360) % 360;
   applyColours();
   background?.draw();
-  // Without WebGL the page is flat primary.
-  const { primary, text } = colours();
-  const edges = background?.edges() ?? { top: primary, bottom: primary };
+  const edges = edgeColours(background);
   const fade = parseFloat(getComputedStyle(ground).getPropertyValue("--fade"));
   const groundTop = ground.getBoundingClientRect().top;
   const at = (lab, y) => mixHex(oklabHex(lab), PAPER, Math.min(1, Math.max(0, (y - groundTop) / fade)));
-  const top = at(edges.top, 0);
-  topEdge = tintStrip(topEdge, top);
   // The footer is ink, so the bottom bar turns ink once the footer reaches it.
   const footerOnEdge = footer.getBoundingClientRect().top < innerHeight;
-  bottomEdge = tintStrip(bottomEdge, footerOnEdge ? oklabHex(text) : at(edges.bottom, innerHeight));
-  document.documentElement.style.backgroundColor = top;
-  themeColor.content = top;
+  tintBars(at(edges.top, 0), footerOnEdge ? oklabHex(colours().text) : at(edges.bottom, innerHeight));
 }
 turn();
 addEventListener("scroll", () => { frame ||= requestAnimationFrame(turn); }, { passive: true });

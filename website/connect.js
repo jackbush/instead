@@ -3,7 +3,13 @@
 // goes back to the app. If the extension isn't on or can't see this page it
 // says nothing, so the page goes back anyway after two seconds, and the app
 // shows which step is left.
-paintBackground(document.getElementById("bg"));
+const background = paintBackground(document.getElementById("bg"));
+function tintEdges() {
+  const { top, bottom } = edgeColours(background);
+  tintBars(oklabHex(top), oklabHex(bottom));
+}
+tintEdges();
+addEventListener("resize", tintEdges);
 const openApp = document.getElementById("open-app");
 cutOut(openApp);
 

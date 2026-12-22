@@ -230,6 +230,23 @@ function tintStrip(strip, colour) {
   return fresh;
 }
 
+// The background's colours along the window's top and bottom edges, in OKLab.
+// Without WebGL the page is flat primary.
+function edgeColours(background) {
+  const { primary } = colours();
+  return background?.edges() ?? { top: primary, bottom: primary };
+}
+
+// Blends the browser's bars into the page, for pages whose strips aren't
+// marked .ink. Safari tints its bars from the strips and its overscroll from
+// the root background; other browsers read theme-color.
+function tintBars(top, bottom) {
+  tintStrip(document.querySelector('[data-edge="top"]'), top);
+  tintStrip(document.querySelector('[data-edge="bottom"]'), bottom);
+  document.documentElement.style.backgroundColor = top;
+  document.querySelector('meta[name="theme-color"]').content = top;
+}
+
 function buildSidebar(panel, onChange) {
   const form = panel.querySelector("form");
   for (const p of PARAMS) {

@@ -63,6 +63,12 @@ enum ScreenTime {
         set { save(newValue, lastShownKey) }
     }
 
+    /// The app's or group's name, from its block screen: Screen Time's own
+    /// label for a token can't be measured, so it can't sit in a line of text.
+    static func name(of blocked: Blocked) -> String? {
+        lastShown.flatMap { $0.blocked == blocked ? $0.name : nil }
+    }
+
     /// Apps and groups let through for now, by the Device Activity that ends it.
     private static var letThrough: [String: Blocked] {
         get { load(letThroughKey) ?? [:] }

@@ -24,30 +24,14 @@ struct InsteadApp: App {
         #endif
     }
 
-    /// Home while Safari has Instead on with every website allowed, and Connect
-    /// Safari whenever it hasn't.
-    @ViewBuilder private var main: some View {
-        if model.ready {
-            HomeView(lists: model.lists, palette: $palette)
-        } else if model.checked {
-            InstallView()
-        }
-    }
-
     private var content: some View {
         ZStack {
             GradientBackground()
-            #if os(iOS)
-            if let blocked = model.blocked {
-                SuggestionView(blocked: blocked.blocked)
-                    .id(blocked.at)
-                    .transition(.opacity)
-            } else {
-                main
+            if model.showsHome {
+                HomeView(lists: model.lists, palette: $palette)
+            } else if model.checked {
+                InstallView()
             }
-            #else
-            main
-            #endif
         }
         .environment(model)
         .environment(\.palette, palette)
@@ -62,14 +46,9 @@ struct InsteadApp: App {
             guard phase == .active else { return }
             Task { await model.refresh() }
             #if os(iOS)
-            // Not in withAnimation: on the first run of this onChange that
-            // keeps InstallView and HomeView from ever appearing.
             model.checkBlocked()
             #endif
         }
-        #if os(iOS)
-        .animation(.default, value: model.blocked?.at)
-        #endif
         #if os(macOS)
         // On the Mac the scene stays active while another app is in front,
         // so coming back from Safari only shows as the app becoming active.

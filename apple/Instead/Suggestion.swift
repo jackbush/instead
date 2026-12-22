@@ -22,35 +22,6 @@ struct SuggestionDeck {
     }
 }
 
-/// A suggestion with "Suggest something else" under it, which moves to another
-/// hue too, and any button that goes above that.
-struct Suggestion<Primary: View>: View {
-    @Binding var deck: SuggestionDeck
-    @Binding var palette: Palette
-    @ViewBuilder let primary: Primary
-
-    var body: some View {
-        LowerColumn {
-            Text(deck.current)
-                .font(Brand.display(44))
-                .accessibilityAddTraits(.isHeader)
-            VStack(spacing: 12) {
-                primary
-                Button {
-                    deck.deal()
-                    withAnimation(.easeOut(duration: 0.4)) { palette = palette.next() }
-                } label: {
-                    HStack(spacing: 8) {
-                        Text("Suggest something else")
-                        Image(systemName: "shuffle")
-                    }
-                }
-                .buttonStyle(OutlineButtonStyle())
-            }
-        }
-    }
-}
-
 /// Brand's column, ending a fifth of the way up the screen, as on the redirect
 /// page.
 struct LowerColumn<Content: View>: View {

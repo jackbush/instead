@@ -67,8 +67,8 @@
    bars from. It only reads a solid background on the topmost element at the
    edge, at least ~8px tall, so they sit over everything; content scrolls
    under them as if under the bar. Without them content shows through the
-   bars. applyColours() keeps strips marked .ink in the ink; the home page
-   colours its own (site.js). Ink strips are for iOS only, where Safari's
+   bars. applyColours() keeps strips marked .ink in the ink; the home and
+   connect pages match the gradient instead (tintBars()). Ink strips are for iOS only, where Safari's
    bars cover them; elsewhere they'd show as dark lines over the page. */
 .edge { position: fixed; inset-inline: 0; height: 8px; z-index: 1; pointer-events: none; }
 .edge[data-edge="top"] { top: 0; }

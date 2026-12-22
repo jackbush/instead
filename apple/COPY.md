@@ -31,6 +31,7 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Where | Draft |
 | --- | --- |
 | Settings button, for VoiceOver | Settings |
+| Primary button | I’m on it |
 
 ## Banner at the top of settings
 
@@ -77,11 +78,10 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Secondary button | Open Instead |
 | Notification left by "Open Instead", before iOS 26.5 | Tap to open Instead. |
 
-## Suggestion for a blocked app (opened by "Open Instead")
+## Home, for a blocked app (opened by "Open Instead")
 
 | Where | Draft |
 | --- | --- |
-| Primary button | I’m on it |
 | Link, after five seconds | Allow <app or group name> for 15 minutes |
 | The link without a name | Allow it for 15 minutes |
 | Above the countdown, once let through | <app or group name> unblocked for the next |
