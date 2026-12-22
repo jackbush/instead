@@ -1,9 +1,9 @@
 import SwiftUI
 
 extension View {
-    /// On a scroll view: once the page scrolls under the status bar, it fades
-    /// out there so the two don't overlap, and the gradient behind shows
-    /// through. Not on the Mac, whose windows have a title bar.
+    /// On a scroll view: once the page scrolls under the status bar and the
+    /// back button, it fades out there so they don't overlap, and the gradient
+    /// behind shows through. Not on the Mac, whose windows have a title bar.
     func statusBarFade() -> some View {
         modifier(StatusBarFade())
     }
@@ -20,7 +20,7 @@ private struct StatusBarFade: ViewModifier {
             }
             .mask {
                 ZStack {
-                    // Starts below the status bar, so nothing shows behind it.
+                    // Starts below the bars, so nothing shows behind them.
                     VStack(spacing: 0) {
                         LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
                             .frame(height: 32)
@@ -34,7 +34,7 @@ private struct StatusBarFade: ViewModifier {
             }
             .overlay(alignment: .top) {
                 // Without this, a tap would reach a control that has faded out
-                // behind the status bar.
+                // behind the bars.
                 Color.clear
                     .contentShape(Rectangle())
                     .onTapGesture {}

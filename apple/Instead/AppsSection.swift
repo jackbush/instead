@@ -17,12 +17,12 @@ struct AppsSection: View {
     var body: some View {
         section("Apps to block") {
             if !selection.applicationTokens.isEmpty || !selection.categoryTokens.isEmpty {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 14) {
                     ForEach(Array(selection.applicationTokens), id: \.self) { token in
-                        row(Label(token), iconTile: 24) { selection.applicationTokens.remove(token) }
+                        row(Label(token)) { selection.applicationTokens.remove(token) }
                     }
                     ForEach(Array(selection.categoryTokens), id: \.self) { token in
-                        row(Label(token), iconTile: 28) { selection.categoryTokens.remove(token) }
+                        row(Label(token)) { selection.categoryTokens.remove(token) }
                     }
                 }
             }
@@ -49,15 +49,11 @@ struct AppsSection: View {
         .onChange(of: selection) { _, new in ScreenTime.selection = new }
     }
 
-    /// A chosen app or category, all of which are blocked. Screen Time draws
-    /// its name in the system's text colour, so it's kept in light mode to
-    /// stay dark on the palette. A group's icon is a small picture on a pale
-    /// tile, so its tile is drawn bigger than the box, which crops it.
-    private func row<L: View>(_ label: L, iconTile: CGFloat, remove: @escaping () -> Void) -> some View {
+    /// A chosen app or category, all of which are blocked.
+    private func row<L: View>(_ label: L, remove: @escaping () -> Void) -> some View {
         HStack {
             label
-                .labelStyle(AppLabelStyle(iconTile: iconTile))
-                .environment(\.colorScheme, .light)
+                .labelStyle(AppLabelStyle())
             Spacer(minLength: 0)
             Button { withAnimation { remove() } } label: {
                 Image(systemName: "xmark")
@@ -77,22 +73,30 @@ struct AppsSection: View {
 
 /// The icon and name laid out like CheckStyle's box and label.
 private struct AppLabelStyle: LabelStyle {
-    let iconTile: CGFloat
+    @Environment(\.palette) private var palette
     /// The line height of the system font at the size of CheckStyle's label.
     @ScaledMetric(relativeTo: .body) private var line: CGFloat = 20.3
 
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: 12) {
-            // The tile takes up seven eighths of the icon.
+            // The icon has a clear margin and its own rounded corners, so it's
+            // drawn bigger than the box, which crops them.
             configuration.icon
                 .fixedSize()
-                .modifier(ScaledToHeight(height: iconTile * 8 / 7, anchor: .center))
-                .frame(width: 24, height: 24)
-                .clipShape(RoundedRectangle(cornerRadius: 7))
+                .modifier(ScaledToHeight(height: Box.size * 1.25, anchor: .center))
+                .frame(width: Box.size, height: Box.size)
+                .clipShape(Box.shape)
+                .overlay(Box.shape.strokeBorder(palette.ink, lineWidth: Box.border))
             configuration.title
                 .lineLimit(1)
                 .fixedSize(horizontal: false, vertical: true)
                 .modifier(ScaledToHeight(height: line, anchor: .leading))
+                // Screen Time ignores a colour or weight too. Its text is white
+                // in dark mode, which multiplies to ink, and a hard shadow
+                // thickens it to about the medium weight of the other labels.
+                .environment(\.colorScheme, .dark)
+                .colorMultiply(palette.ink)
+                .shadow(color: palette.ink, radius: 0, x: 0.35)
         }
     }
 }

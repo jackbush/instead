@@ -4,11 +4,11 @@ import SwiftUI
 import UserNotifications
 
 /// Shown before the first apps are chosen, to say why iOS is about to ask for
-/// Screen Time and notifications.
+/// Screen Time, and for notifications where "Open Instead" needs them.
 struct AppsAccessView: View {
     @Environment(\.dismiss) private var dismiss
-    /// Called once Screen Time is allowed and notifications have been asked
-    /// for. Blocking works without notifications, so refusing them is fine.
+    /// Called once Screen Time is allowed and any notifications have been
+    /// asked for. Blocking works without them, so refusing them is fine.
     let onAllowed: () -> Void
     @ObservedObject private var screenTime = AuthorizationCenter.shared
     @State private var notifications = false
@@ -19,6 +19,7 @@ struct AppsAccessView: View {
     /// notifications once, so a refusal counts as asked.
     static func isNeeded() async -> Bool {
         guard AuthorizationCenter.shared.authorizationStatus == .approved else { return true }
+        guard ScreenTime.needsNotifications else { return false }
         return await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .notDetermined
     }
 
@@ -26,11 +27,14 @@ struct AppsAccessView: View {
         NavigationStack {
             Interstitial(
                 title: "Connect Screen Time",
-                intro: "To block apps, Instead needs access to Screen Time and notifications.",
+                intro: ScreenTime.needsNotifications
+                    ? "To block apps, Instead needs access to Screen Time and notifications."
+                    : "To block apps, Instead needs access to Screen Time.",
                 steps: [
                     .init(done: screenTime.authorizationStatus == .approved, text: "Allow Screen Time, so Instead can block apps."),
+                ] + (ScreenTime.needsNotifications ? [
                     .init(done: notifications, text: "Allow notifications, so you can unblock an app for \(ScreenTime.letThroughMinutes) minutes."),
-                ],
+                ] : []),
                 top: 24
             ) {
                 Button { Task { await ask() } } label: {
@@ -70,8 +74,10 @@ struct AppsAccessView: View {
             return
         }
         failed = false
-        // The block screen's "Open Instead" leaves a notification to tap.
-        notifications = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert])) ?? false
+        if ScreenTime.needsNotifications {
+            // The block screen's "Open Instead" leaves a notification to tap.
+            notifications = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert])) ?? false
+        }
         onAllowed()
     }
 }

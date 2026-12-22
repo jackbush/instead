@@ -63,7 +63,7 @@ struct SettingsView: View {
             }
             .toggleStyle(CheckStyle())
             .foregroundStyle(palette.ink)
-            .column(top: 24)
+            .column(top: 16)
         }
         .statusBarFade()
         .scrollDismissesKeyboard(.interactively)

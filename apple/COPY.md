@@ -26,6 +26,12 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Text | Go back to the app to finish setting up. |
 | Button, if the app didn’t open by itself | Open Instead |
 
+## Home
+
+| Where | Draft |
+| --- | --- |
+| Settings button, for VoiceOver | Settings |
+
 ## Banner at the top of settings
 
 | Where | Text |
@@ -52,9 +58,10 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Where | Draft |
 | --- | --- |
 | Title | Connect Screen Time |
-| Intro | To block apps, Instead needs access to Screen Time and notifications. |
+| Intro | To block apps, Instead needs access to Screen Time. |
+| Intro, before iOS 26.5 | To block apps, Instead needs access to Screen Time and notifications. |
 | Step 1 | Allow Screen Time, so Instead can block apps. |
-| Step 2 | Allow notifications, so you can unblock an app for 15 minutes. |
+| Step 2, before iOS 26.5 | Allow notifications, so you can unblock an app for 15 minutes. |
 | Primary button | Allow access |
 | Link at the bottom (the same as on Connect Safari) | Read the privacy policy |
 
@@ -65,11 +72,12 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Title | <app name> is blocked |
 | Title, if iOS doesn’t give a name | This app is blocked |
 | Subtitle | Open Instead to turn the app on for 15 minutes. |
-| Primary button | Close the app |
+| Primary button | Close <app name> |
+| Primary button, if iOS doesn’t give a name | Close the app |
 | Secondary button | Open Instead |
-| Notification left by "Open Instead" | Tap to open Instead. |
+| Notification left by "Open Instead", before iOS 26.5 | Tap to open Instead. |
 
-## Suggestion for a blocked app (opened from the notification)
+## Suggestion for a blocked app (opened by "Open Instead")
 
 | Where | Draft |
 | --- | --- |

@@ -31,19 +31,30 @@ final class AppModel {
         }
     }
 
+    enum Screen { case settings }
+
+    /// The screens open on top of home.
+    var path: [Screen] = []
+
     #if os(iOS)
     /// The app or group whose block screen's "Open Instead" brought the user
     /// here, while its suggestion is showing.
     var blocked: ScreenTime.Request?
 
     /// Shows the suggestion for an app or group whose block screen sent the user here
-    /// in the last five minutes, whether they came by its notification or
-    /// opened Instead themselves.
+    /// in the last five minutes, whether the block screen or its
+    /// notification opened Instead, or they did.
     func checkBlocked() {
         Countdown.endFinished()
         guard let request = ScreenTime.request else { return }
         ScreenTime.request = nil
         if request.at > .now.addingTimeInterval(-5 * 60) { blocked = request }
+    }
+
+    /// Leaves home showing, even if settings were open before.
+    func closeBlocked() {
+        blocked = nil
+        path = []
     }
     #endif
 

@@ -38,6 +38,14 @@ enum ScreenTime {
         var at: Date
     }
 
+    /// The block screen's answer that opens Instead, or nil before iOS 26.5,
+    /// where a notification has to do it.
+    static var openInstead: ShieldActionResponse? {
+        if #available(iOS 26.5, *) { .openParentalControlsApp } else { nil }
+    }
+
+    static var needsNotifications: Bool { openInstead == nil }
+
     static var request: Request? {
         get { load(requestKey) }
         set { save(newValue, requestKey) }

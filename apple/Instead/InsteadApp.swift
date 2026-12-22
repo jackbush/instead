@@ -24,34 +24,46 @@ struct InsteadApp: App {
         #endif
     }
 
+    /// Home while Safari has Instead on with every website allowed, and Connect
+    /// Safari whenever it hasn't.
+    @ViewBuilder private var main: some View {
+        if model.ready {
+            HomeView(lists: model.lists, palette: $palette)
+        } else if model.checked {
+            InstallView()
+        }
+    }
+
     private var content: some View {
         ZStack {
             GradientBackground()
-            // Settings while Safari has Instead on with every website allowed,
-            // and Connect Safari whenever it hasn't.
-            if model.ready {
-                SettingsView()
-            } else if model.checked {
-                InstallView()
-            }
             #if os(iOS)
             if let blocked = model.blocked {
                 SuggestionView(blocked: blocked.blocked)
                     .id(blocked.at)
                     .transition(.opacity)
+            } else {
+                main
             }
+            #else
+            main
             #endif
         }
         .environment(model)
         .environment(\.palette, palette)
         .tint(palette.ink)
+        // instead://settings, from the extension's settings page and the
+        // website's connect page.
+        .onOpenURL { url in
+            if url.host() == "settings" { model.path = [.settings] }
+        }
         // Settings change in Safari's Settings while the app is away.
         .onChange(of: scenePhase, initial: true) { _, phase in
             guard phase == .active else { return }
             Task { await model.refresh() }
             #if os(iOS)
             // Not in withAnimation: on the first run of this onChange that
-            // keeps InstallView and SettingsView from ever appearing.
+            // keeps InstallView and HomeView from ever appearing.
             model.checkBlocked()
             #endif
         }

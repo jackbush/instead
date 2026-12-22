@@ -143,6 +143,14 @@ struct Arc {
 
 // MARK: Controls
 
+/// The checkbox's square and its ink border, which app icons and text fields
+/// share.
+enum Box {
+    static let size: CGFloat = 24
+    static let shape = RoundedRectangle(cornerRadius: 7)
+    static let border: CGFloat = 1.5
+}
+
 /// The primary action: an ink pill with its label cut out, so the gradient
 /// shows through the letters.
 struct CutOutButtonStyle: ButtonStyle {
@@ -152,6 +160,7 @@ struct CutOutButtonStyle: ButtonStyle {
         configuration.label
             .font(Brand.text(17, .semibold, relativeTo: .headline))
             .lineLimit(1)
+            .minimumScaleFactor(0.6)
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 22)
             .padding(.vertical, 13)
@@ -171,6 +180,7 @@ struct OutlineButtonStyle: ButtonStyle {
         configuration.label
             .font(Brand.text(17, .semibold, relativeTo: .headline))
             .lineLimit(1)
+            .minimumScaleFactor(0.6)
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 22)
             .padding(.vertical, 13)
@@ -197,13 +207,13 @@ struct CheckStyle: ToggleStyle {
         Button { configuration.isOn.toggle() } label: {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 7).fill(configuration.isOn ? palette.ink : .white)
-                    RoundedRectangle(cornerRadius: 7).strokeBorder(palette.ink, lineWidth: 1.5)
+                    Box.shape.fill(configuration.isOn ? palette.ink : .white)
+                    Box.shape.strokeBorder(palette.ink, lineWidth: Box.border)
                     if configuration.isOn {
                         Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
                     }
                 }
-                .frame(width: 24, height: 24)
+                .frame(width: Box.size, height: Box.size)
                 .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 6 }
                 configuration.label
                     .font(Brand.text(17))
@@ -237,8 +247,8 @@ struct LinesField: View {
             #endif
             .autocorrectionDisabled(!autocapitalise)
             .padding(12)
-            .background(RoundedRectangle(cornerRadius: 7).fill(.white))
-            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(palette.ink, lineWidth: 1.5))
+            .background(Box.shape.fill(.white))
+            .overlay(Box.shape.strokeBorder(palette.ink, lineWidth: Box.border))
             .onAppear { text = lines.joined(separator: "\n") }
             // The text stays as typed; only the list it gives is saved, so a
             // half-typed line or a blank one doesn't jump around.

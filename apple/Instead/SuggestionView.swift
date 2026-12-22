@@ -10,77 +10,51 @@ struct SuggestionView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
     @State private var palette = Palette.random(from: .bundled)
-    @State private var suggestions = AppData.bundled.suggestions(for: Shared.lists ?? AppData.bundled.defaultLists)
-    /// The suggestions still to show this round, as the page deals them.
-    @State private var deck: [Int] = []
-    @State private var current = -1
+    @State private var deck = SuggestionDeck(AppData.bundled.suggestions(for: Shared.lists ?? AppData.bundled.defaultLists))
     @State private var offered = false
     @State private var letThrough: ClosedRange<Date>?
+    @State private var leaving = false
 
     var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .bottom) {
-                GradientBackground()
-                VStack(alignment: .leading, spacing: 40) {
-                    Spacer(minLength: 0)
-                    if let letThrough {
-                        countdown(letThrough)
-                    } else {
-                        Text(current >= 0 ? suggestions[current] : "")
-                            .font(Brand.display(44))
-                            .accessibilityAddTraits(.isHeader)
-                        VStack(spacing: 12) {
-                            Button { model.blocked = nil } label: {
-                                HStack(spacing: 8) {
-                                    Text("I’m on it")
-                                    Image(systemName: "checkmark")
-                                }
-                            }
-                            .buttonStyle(CutOutButtonStyle())
-                            Button { show(); withAnimation(.easeOut(duration: 0.4)) { palette = palette.next() } } label: {
-                                HStack(spacing: 8) {
-                                    Text("Suggest something else")
-                                    Image(systemName: "shuffle")
-                                }
-                            }
-                            .buttonStyle(OutlineButtonStyle())
+        ZStack(alignment: .bottom) {
+            GradientBackground()
+            if let letThrough {
+                LowerColumn { countdown(letThrough) }
+            } else {
+                Suggestion(deck: $deck, palette: $palette) {
+                    Button(action: leave) {
+                        HStack(spacing: 8) {
+                            Text("I’m on it")
+                            Image(systemName: "checkmark")
                         }
                     }
+                    .buttonStyle(CutOutButtonStyle())
                 }
-                .foregroundStyle(palette.ink)
-                .frame(maxWidth: Brand.columnWidth, alignment: .leading)
-                .padding(.horizontal, Brand.columnSide)
-                // The buttons sit a fifth of the way up, as on the page.
-                .padding(.bottom, geometry.size.height * 0.2)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                if letThrough == nil {
-                    allowLink
-                        .opacity(offered ? 1 : 0)
-                        .padding(.bottom, Brand.columnSide)
-                }
+                allowLink
+                    .opacity(offered ? 1 : 0)
+                    .padding(.bottom, Brand.columnSide)
             }
         }
         .environment(\.palette, palette)
-        .onAppear(perform: show)
         .task {
             try? await Task.sleep(for: .seconds(5))
             withAnimation(.easeOut(duration: 0.4)) { offered = true }
         }
-        // Once the app is let through, this screen has done its job.
+        // Once the app is let through, or the user is on it, this screen has
+        // done its job. It closes out of sight, so what's behind doesn't show.
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background, letThrough != nil { model.blocked = nil }
+            if phase == .background, leaving || letThrough != nil { model.closeBlocked() }
         }
     }
 
-    /// Deals the suggestions in a shuffled order, so each one shows before any
-    /// repeats, and a new round doesn't start with the last one shown.
-    private func show() {
-        if deck.isEmpty {
-            deck = suggestions.indices.shuffled()
-            if deck.count > 1, deck.first == current { deck.append(deck.removeFirst()) }
-        }
-        current = deck.removeFirst()
+    /// Goes to the Home Screen. iOS has no public call for it, so this asks for
+    /// the one it suspends an app with. If that ever goes, it leads to
+    /// Instead's home.
+    private func leave() {
+        let suspend = NSSelectorFromString("suspend")
+        guard UIApplication.shared.responds(to: suspend) else { return model.closeBlocked() }
+        leaving = true
+        UIApplication.shared.perform(suspend)
     }
 
     private var allowLink: some View {
