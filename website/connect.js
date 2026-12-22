@@ -4,12 +4,8 @@
 // says nothing, so the page goes back anyway after two seconds, and the app
 // shows which step is left.
 const background = paintBackground(document.getElementById("bg"));
-function tintEdges() {
-  const { top, bottom } = edgeColours(background);
-  tintBars(oklabHex(top), oklabHex(bottom));
-}
-tintEdges();
-addEventListener("resize", tintEdges);
+tintBarsToEdges(background);
+addEventListener("resize", () => tintBarsToEdges(background));
 const openApp = document.getElementById("open-app");
 cutOut(openApp);
 

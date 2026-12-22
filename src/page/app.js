@@ -152,17 +152,17 @@ const redraw = () => {
 };
 const panel = document.getElementById("params");
 params.h = randomHue();
-buildSidebar(panel, () => { applyColours(); redraw(); });
+const recolour = () => { applyColours(); tintBarsToEdges(background); redraw(); };
+buildSidebar(panel, recolour);
 if (background) {
   const newCurve = document.createElement("button");
   newCurve.type = "button";
   newCurve.textContent = "New curve";
-  newCurve.addEventListener("click", background.newArc);
+  newCurve.addEventListener("click", () => { background.newArc(); tintBarsToEdges(background); });
   panel.querySelector('[name="guide"]').closest("label").after(newCurve);
 }
-applyColours();
-redraw();
-addEventListener("resize", redraw);
+recolour();
+addEventListener("resize", () => { tintBarsToEdges(background); redraw(); });
 
 // On the website, \ shows and hides the settings. A bare key would be a
 // single-character shortcut that can't be turned off, so the extension has none.

@@ -247,6 +247,12 @@ function tintBars(top, bottom) {
   document.querySelector('meta[name="theme-color"]').content = top;
 }
 
+// The bars in the gradient's colours at the window's edges.
+function tintBarsToEdges(background) {
+  const { top, bottom } = edgeColours(background);
+  tintBars(oklabHex(top), oklabHex(bottom));
+}
+
 function buildSidebar(panel, onChange) {
   const form = panel.querySelector("form");
   for (const p of PARAMS) {
