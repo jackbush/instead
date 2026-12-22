@@ -14,15 +14,34 @@ There's no server. Your settings stay in your browser, which syncs them between 
 
 The settings open when you install it, and from the toolbar button after that.
 
-- **Choose the sites to redirect.** Facebook, Instagram, Reddit, TikTok, YouTube, Twitter/X and LinkedIn are ticked to start with. Add any others under Custom, one per line.
+- **Choose the sites to redirect.** Facebook, Instagram, Reddit, TikTok, YouTube, Twitter/X and LinkedIn are ticked to start with; Threads, Pinterest and Snapchat aren't. Add any others under Custom, one per line.
 - **Set up exceptions.** Let direct messages through, or add pages that are always allowed, such as `reddit.com/r/name`.
 - **Choose your suggestions.** Turn packs of suggestions on or off, or write your own under Custom.
 
 On the suggestion page, "I'm on it" closes the tab and "Suggest something else" shows another. After five seconds a "Take me to …" link appears, which lets that tab onto the site for 15 minutes.
 
+## Blocking apps
+
+The iPhone and iPad app can block other apps too, with Screen Time.
+
+1. Tap Choose apps and tick the ones to block, or a whole group like Social. The first time, iOS asks if Instead can use Screen Time and send notifications.
+2. Open a blocked app and you get a suggestion. "Close the app" closes it.
+3. If you still want the app, tap "Open Instead", then tap the notification. After five seconds an "Allow …" link appears, which unblocks the app for 15 minutes. If it was blocked as part of a group, the whole group is unblocked.
+4. Go back to the app from the Home Screen. A countdown shows when it'll be blocked again.
+
+To stop blocking an app or group, tap the cross next to it in settings.
+
+What it can't do:
+
+- The block screen can't open Instead by itself, because Apple doesn't allow it. That's what the notification is for. With notifications off, open Instead yourself within five minutes.
+- 15 minutes is the shortest time Apple allows.
+- Apps are blocked all day, every day.
+- Blocking an app doesn't block its website, which has its own tick in settings.
+- The list of apps stays on that device, and Instead can't read which ones you chose.
+
 ## Suggestions
 
-They're in `src/shared/suggestions.txt`, one per line, grouped into packs by a `# Name` line. A line can have Markdown links: `Listen to [Dharmapunx](https://www.dharmapunxnyc.com/)`. [SUGGESTIONS.md](SUGGESTIONS.md) is the guide to writing them. The extension and the website both read this file, so a change reaches everyone with the next version.
+They're in `src/shared/suggestions.txt`, one per line, grouped into packs by a `# Name: Label` line. A line can have Markdown links: `Listen to [Dharmapunx](https://www.dharmapunxnyc.com/)`. [SUGGESTIONS.md](SUGGESTIONS.md) is the guide to writing them. The extension and the website both read this file, so a change reaches everyone with the next version.
 
 ## Running it
 

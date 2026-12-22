@@ -3,15 +3,11 @@ import UserNotifications
 
 /// The block screen's buttons. "Close the app" closes it. "Open Instead"
 /// closes it too, and leaves a notification that opens Instead on a
-/// suggestion for that app: a shield can't open another app itself.
+/// suggestion for that app or its group: a shield can't open another app itself.
 class ShieldActionExtension: ShieldActionDelegate {
 
     override func handle(action: ShieldAction, for application: ApplicationToken, completionHandler: @escaping (ShieldActionResponse) -> Void) {
-        if action == .secondaryButtonPressed {
-            ScreenTime.request = .init(app: application, at: .now)
-            Self.notify()
-        }
-        completionHandler(.close)
+        handle(action, for: .app(application), completionHandler)
     }
 
     override func handle(action: ShieldAction, for webDomain: WebDomainToken, completionHandler: @escaping (ShieldActionResponse) -> Void) {
@@ -19,6 +15,14 @@ class ShieldActionExtension: ShieldActionDelegate {
     }
 
     override func handle(action: ShieldAction, for category: ActivityCategoryToken, completionHandler: @escaping (ShieldActionResponse) -> Void) {
+        handle(action, for: .category(category), completionHandler)
+    }
+
+    private func handle(_ action: ShieldAction, for blocked: ScreenTime.Blocked, _ completionHandler: (ShieldActionResponse) -> Void) {
+        if action == .secondaryButtonPressed {
+            ScreenTime.request = .init(blocked: blocked, at: .now)
+            Self.notify()
+        }
         completionHandler(.close)
     }
 

@@ -13,13 +13,16 @@ export function shuffle(list) {
 // The non-blank lines of a text file, trimmed.
 export const parseLines = (text) => text.split("\n").map((l) => l.trim()).filter(Boolean);
 
-// suggestions.txt as [{ name, items }]: each pack starts with a "# Name" line
-// and holds the lines under it. Lines before the first heading belong to no pack.
+// suggestions.txt as [{ name, label, items }]: each pack starts with a
+// "# Name: Label" line and holds the lines under it. The name is what settings
+// save, so changing it turns the pack back on for anyone who turned it off; the
+// label is what's shown, or the name if there isn't one. Lines before the first
+// heading belong to no pack.
 export function parsePacks(text) {
   const packs = [];
   for (const line of parseLines(text)) {
-    const heading = /^#\s+(.+)/.exec(line);
-    if (heading) packs.push({ name: heading[1], items: [] });
+    const heading = /^#\s+([^:]+)(?::\s*(.+))?$/.exec(line);
+    if (heading) packs.push({ name: heading[1], label: heading[2] ?? heading[1], items: [] });
     else packs.at(-1)?.items.push(line);
   }
   return packs;

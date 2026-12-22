@@ -123,7 +123,7 @@ nonisolated struct AppData: Decodable {
     struct Param: Decodable { let min: Double; let max: Double; let value: Double }
     struct Hue: Decodable { let gradient: [[Double]]; let primaryRGB: [Double]; let inkRGB: [Double] }
     struct Preset: Decodable { let name: String; let sites: [String]; let `default`: Bool? }
-    struct Pack: Decodable { let name: String; let items: [String] }
+    struct Pack: Decodable { let name: String; let label: String; let items: [String] }
 
     let params: [String: Param]
     let hues: [Hue]

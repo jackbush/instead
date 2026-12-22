@@ -33,10 +33,11 @@ describe("parseLines", () => {
 describe("parsePacks", () => {
   test("groups lines under their headings", () => assert.deepEqual(
     parsePacks("# One\na\n\n b \n#  Two words\nc\n# Empty\n"),
-    [{ name: "One", items: ["a", "b"] }, { name: "Two words", items: ["c"] }, { name: "Empty", items: [] }],
+    [{ name: "One", label: "One", items: ["a", "b"] }, { name: "Two words", label: "Two words", items: ["c"] }, { name: "Empty", label: "Empty", items: [] }],
   ));
-  test("drops lines before the first heading", () => assert.deepEqual(parsePacks("a\n# One\nb"), [{ name: "One", items: ["b"] }]));
-  test("a # without a space is a suggestion", () => assert.deepEqual(parsePacks("# One\n#1 fan"), [{ name: "One", items: ["#1 fan"] }]));
+  test("a heading can have a label", () => assert.deepEqual(parsePacks("# One: Do one thing\na"), [{ name: "One", label: "Do one thing", items: ["a"] }]));
+  test("drops lines before the first heading", () => assert.deepEqual(parsePacks("a\n# One\nb"), [{ name: "One", label: "One", items: ["b"] }]));
+  test("a # without a space is a suggestion", () => assert.deepEqual(parsePacks("# One\n#1 fan"), [{ name: "One", label: "One", items: ["#1 fan"] }]));
   test("the bundled file has packs, each with suggestions and no repeats", () => {
     const packs = parsePacks(readFileSync(new URL("../src/shared/suggestions.txt", import.meta.url), "utf8"));
     assert.ok(packs.length > 1);

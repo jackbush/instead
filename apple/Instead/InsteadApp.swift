@@ -36,7 +36,7 @@ struct InsteadApp: App {
             }
             #if os(iOS)
             if let blocked = model.blocked {
-                SuggestionView(app: blocked.app)
+                SuggestionView(blocked: blocked.blocked)
                     .id(blocked.at)
                     .transition(.opacity)
             }

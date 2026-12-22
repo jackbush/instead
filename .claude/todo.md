@@ -1,10 +1,9 @@
 # Todo
 
-1.2.0 is live on Chrome and Firefox. The next release is 1.3.0 for every store, Apple included, with the new gradients.
+1.2.0 is live on Chrome and Firefox. The next release is 1.2.1 for every store, Apple included, with the new gradients.
 
 - [ ] **Block framing in the manifest** in 1.3.0. `frame-ancestors 'none'` in `content_security_policy.extension_pages` was tested in Chrome 157 and Firefox 160: it blocks framed copies and the redirect still works. `use_dynamic_url` breaks the redirect as the rules are built today, so leave it off.
 - [ ] **Regenerate `.impeccable/design.json`**, which is older than DESIGN.md.
-- [ ] **Regenerate the settings screenshots** (`store/settings.png`, `website/shots/settings.jpg`) with `npm run images`: they still show the Preview button. Needs Chrome for Testing.
 
 ## iOS Safari version
 
@@ -53,7 +52,8 @@ Decided with Jack on 2026-12-04: a native SwiftUI app; iOS 26.2 minimum; iPhone 
 - [x] **Install until Instead is on with access to every site:** two steps, each ticked as Safari reports it, with the live state (`SFSafariExtensionManager`, iOS 26.2) and a button that opens Instead's page in Settings (`SFSafariSettings.openExtensionsSettings`). In the simulator it opens the top of Settings, not Instead's page: check on an iPhone. Site access is reported by the extension, so it shows the last known state. Settings show only while both are true, under a "Safari extension is connected" banner; otherwise the app shows Install.
 - [x] **Settings in the app:** sites, always allowed, suggestions, and apps (iPhone and iPad). They're kept in an App Group. The extension fetches them through its native handler whenever it wakes and copies them into `storage.sync`, so the rest of the extension doesn't change.
 - [ ] **Safari's settings page on iOS** shows the access banner and Allow button and links to the app for everything else. Built, not yet seen in Safari.
-- [ ] **Screen Time:** the Family Controls picker for apps, a block screen with the hand, a suggestion and the hue, a shuffle button (it asks iOS to redraw the screen, which picks a new suggestion) and a 15-minute let-through. Built, and in Release builds on iPhone and iPad (the Mac never embeds it). Jack is testing it on his iPhone for at least a week before release, including whether the shuffle redraws.
+- [ ] **Screen Time:** the Family Controls picker for apps, a block screen with the hand, a suggestion and the hue, and 15 minutes let through by "Open Instead". Built, and in Release builds on iPhone and iPad (the Mac never embeds it). Jack is testing it on his iPhone for at least a week before release. Check there: an app or a group is blocked again when its 15 minutes end. Up to there, a group works in the simulator.
+- [ ] **Look at the new settings screen** with very large text, in dark mode, and on the Mac: the fade under the status bar on scroll (iPhone and iPad), the apps list and "Every suggestion".
 - [x] **Family Controls (Distribution):** granted on 2026-12-04 and ticked on all four App IDs. The `SCREEN_TIME` flag is gone; Screen Time is built for iOS only, by platform.
 - [ ] **Jack rewrites the app's new copy.** Every new string is listed in `apple/COPY.md`.
 

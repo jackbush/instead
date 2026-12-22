@@ -30,11 +30,11 @@ final class AppModel {
     }
 
     #if os(iOS)
-    /// The blocked app whose block screen's "Open Instead" brought the user
+    /// The app or group whose block screen's "Open Instead" brought the user
     /// here, while its suggestion is showing.
     var blocked: ScreenTime.Request?
 
-    /// Shows the suggestion for an app whose block screen sent the user here
+    /// Shows the suggestion for an app or group whose block screen sent the user here
     /// in the last five minutes, whether they came by its notification or
     /// opened Instead themselves.
     func checkBlocked() {

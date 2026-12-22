@@ -5,9 +5,7 @@ import UserNotifications
 
 /// Apps to block, chosen in Apple's picker. iPhone and iPad only.
 struct AppsSection: View {
-    @Environment(\.palette) private var palette
     @State private var selection = ScreenTime.selection
-    @State private var off = ScreenTime.off
     @State private var picking = false
     @State private var failed = false
 
@@ -16,44 +14,45 @@ struct AppsSection: View {
             if !selection.applicationTokens.isEmpty || !selection.categoryTokens.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(Array(selection.applicationTokens), id: \.self) { token in
-                        row(Label(token), isOn: on(token, in: \.applicationTokens))
+                        row(Label(token)) { selection.applicationTokens.remove(token) }
                     }
                     ForEach(Array(selection.categoryTokens), id: \.self) { token in
-                        row(Label(token), isOn: on(token, in: \.categoryTokens))
+                        row(Label(token)) { selection.categoryTokens.remove(token) }
                     }
                 }
             }
-            Button("Choose apps") { Task { await choose() } }
-                .buttonStyle(OutlineButtonStyle())
+            Button { Task { await choose() } } label: {
+                Label("Choose apps", systemImage: "plus")
+                    .font(Brand.text(17, .semibold, relativeTo: .headline))
+                    .frame(maxWidth: .infinity)
+            }
+            .controlSize(.large)
+            .lightGlassButton()
             if failed {
                 HelpText("Screen Time didn’t let Instead in. Check Screen Time is on in Settings, then try again.")
             }
         }
         .familyActivityPicker(isPresented: $picking, selection: $selection)
-        .onChange(of: selection) { _, new in
-            // Taken out in the picker, an app stops being switched off too.
-            off.applicationTokens.formIntersection(new.applicationTokens)
-            off.categoryTokens.formIntersection(new.categoryTokens)
-            ScreenTime.selection = new
-        }
-        .onChange(of: off) { _, new in ScreenTime.off = new }
+        .onChange(of: selection) { _, new in ScreenTime.selection = new }
     }
 
-    /// Whether a chosen app or category is shielded.
-    private func on<T: Hashable>(_ token: T, in tokens: WritableKeyPath<FamilyActivitySelection, Set<T>>) -> Binding<Bool> {
-        Binding(
-            get: { !off[keyPath: tokens].contains(token) },
-            set: { if $0 { off[keyPath: tokens].remove(token) } else { off[keyPath: tokens].insert(token) } }
-        )
-    }
-
-    /// A chosen app or category. Screen Time draws its name in the system's
-    /// text colour, so it's kept in light mode to stay dark on the palette.
-    private func row<L: View>(_ label: L, isOn: Binding<Bool>) -> some View {
-        Toggle(isOn: isOn) {
+    /// A chosen app or category, all of which are blocked. Screen Time draws
+    /// its name in the system's text colour, so it's kept in light mode to
+    /// stay dark on the palette.
+    private func row<L: View>(_ label: L, remove: @escaping () -> Void) -> some View {
+        HStack {
             label
                 .labelStyle(AppLabelStyle())
                 .environment(\.colorScheme, .light)
+            Spacer(minLength: 0)
+            Button { withAnimation { remove() } } label: {
+                Image(systemName: "xmark")
+                    .fontWeight(.semibold)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Remove")
         }
     }
 
@@ -69,6 +68,7 @@ struct AppsSection: View {
         }
     }
 }
+
 /// A bigger icon than Label's own, beside its name.
 private struct AppLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {

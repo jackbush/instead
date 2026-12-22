@@ -27,8 +27,10 @@ globalThis.PARAMS = [
 
 // One-click groups of sites for the settings page. The default ones are on
 // the list from install, and manifest.json grants host access to their sites
-// up front; the others ask for access when they're ticked. Safari asks for
-// every website up front instead (build.sh).
+// up front; the others ask for access when they're ticked. A site added after
+// 1.0 is never a default: new host access in the manifest makes Chrome turn the
+// extension off until the user accepts it. Safari asks for every website up
+// front instead (build.sh).
 globalThis.PRESETS = [
   { name: "Facebook", sites: ["facebook.com"], default: true },
   { name: "Instagram", sites: ["instagram.com"], default: true },
@@ -37,4 +39,7 @@ globalThis.PRESETS = [
   { name: "YouTube", sites: ["youtube.com"], default: true },
   { name: "Twitter/X", sites: ["x.com", "twitter.com"], default: true },
   { name: "LinkedIn", sites: ["linkedin.com"], default: true },
+  { name: "Threads", sites: ["threads.com", "threads.net"] },
+  { name: "Pinterest", sites: ["pinterest.com"] },
+  { name: "Snapchat", sites: ["snapchat.com"] },
 ];

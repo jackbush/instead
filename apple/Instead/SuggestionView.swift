@@ -5,9 +5,10 @@ import SwiftUI
 
 /// Where the block screen's "Open Instead" leads: the redirect page for an
 /// app. A suggestion over the gradient, "I'm on it", "Suggest something else",
-/// and after five seconds a way into the app for 15 minutes.
+/// and after five seconds a way into the app, or its whole group, for 15
+/// minutes.
 struct SuggestionView: View {
-    let app: ApplicationToken
+    let blocked: ScreenTime.Blocked
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
     @State private var palette = Palette.random(from: .bundled)
@@ -56,7 +57,7 @@ struct SuggestionView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                 if letThrough == nil {
-                    takeMeThere
+                    allowLink
                         .opacity(offered ? 1 : 0)
                         .padding(.bottom, Brand.columnSide)
                 }
@@ -84,27 +85,46 @@ struct SuggestionView: View {
         current = deck.removeFirst()
     }
 
-    /// "Take me to <app> for 15 minutes". Screen Time draws the app's name
-    /// itself, in the system's text colour, so it's kept in light mode.
-    private var takeMeThere: some View {
-        Button(action: letAppThrough) {
-            HStack(spacing: 5) {
-                Text("Take me to")
-                Label(app).labelStyle(.titleOnly).environment(\.colorScheme, .light)
-                Text("for \(ScreenTime.letThroughMinutes) minutes")
-                Image(systemName: "arrow.right")
+    /// "Allow <app or group> for 15 minutes". Screen Time draws the name
+    /// itself, in the system's text colour, so it's kept in light mode. The app
+    /// can't tell how wide the name is, and its label fills the space it's
+    /// offered, so the name ends a line with nothing after it.
+    private var allowLink: some View {
+        Button(action: letThroughBlocked) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 5) {
+                    Text("Allow")
+                    name
+                        .labelStyle(.titleOnly)
+                        .environment(\.colorScheme, .light)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 5) {
+                    Text("for \(ScreenTime.letThroughMinutes) minutes")
+                    Image(systemName: "arrow.right")
+                }
             }
             .font(Brand.text(17, .semibold, relativeTo: .headline))
             .foregroundStyle(palette.ink)
+            .frame(maxWidth: Brand.columnWidth, alignment: .leading)
+            .padding(.horizontal, Brand.columnSide)
             .padding(.vertical, 13)
         }
         .disabled(!offered)
     }
 
-    private func letAppThrough() {
+    @ViewBuilder private var name: some View {
+        switch blocked {
+        case .app(let token): Label(token)
+        case .category(let token): Label(token)
+        }
+    }
+
+    private func letThroughBlocked() {
         let start = Date.now
         let end = start.addingTimeInterval(TimeInterval(ScreenTime.letThroughMinutes * 60))
-        guard ScreenTime.letThrough(app) else { return }
+        guard ScreenTime.letThrough(blocked) else { return }
         Countdown.start(until: end, primaryRGB: palette.hue.primaryRGB, inkRGB: palette.hue.inkRGB)
         withAnimation { letThrough = start...end }
     }

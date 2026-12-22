@@ -1,4 +1,4 @@
-// list.html: every bundled suggestion, under its pack's name.
+// list.html: every bundled suggestion, under its pack's label.
 
 import { parsePacks, parseLinks } from "./shared.js";
 
@@ -7,7 +7,7 @@ paintBackground(document.getElementById("bg"));
 const el = (tag, props) => Object.assign(document.createElement(tag), props);
 
 const text = await (await fetch("suggestions.txt")).text();
-document.getElementById("packs").replaceChildren(...parsePacks(text).map(({ name, items }) => {
+document.getElementById("packs").replaceChildren(...parsePacks(text).map(({ label, items }) => {
   const section = el("section");
   const list = el("ul");
   list.append(...items.map((line) => {
@@ -15,6 +15,6 @@ document.getElementById("packs").replaceChildren(...parsePacks(text).map(({ name
     li.append(...parseLinks(line).map((s) => typeof s === "string" ? s : el("a", { href: s.href, textContent: s.text })));
     return li;
   }));
-  section.append(el("h2", { textContent: name }), list);
+  section.append(el("h2", { textContent: label }), list);
   return section;
 }));

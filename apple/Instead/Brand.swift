@@ -180,6 +180,14 @@ struct OutlineButtonStyle: ButtonStyle {
     }
 }
 
+extension View {
+    /// The system's glass button. The gradient is light whatever the device's
+    /// appearance, so the glass over it is too.
+    func lightGlassButton() -> some View {
+        buttonStyle(.glass).environment(\.colorScheme, .light)
+    }
+}
+
 /// The drawn checkbox from options.css: Field White with an ink border, and
 /// filled with ink and a white tick when on.
 struct CheckStyle: ToggleStyle {

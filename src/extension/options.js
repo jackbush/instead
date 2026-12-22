@@ -60,7 +60,7 @@ const presets = PRESETS.map((preset) => ({ preset, box: checkbox($("presets"), p
 // before the Custom box.
 let packs = [];
 function addPacks(list) {
-  packs = list.map((pack) => ({ pack, box: checkbox($("packs"), pack.name) }));
+  packs = list.map((pack) => ({ pack, box: checkbox($("packs"), pack.label) }));
   for (const { box } of packs) box.addEventListener("change", () => settle("custom"));
   $("packs").append(fields.custom.toggle.closest("label"));
 }

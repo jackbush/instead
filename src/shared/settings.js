@@ -38,6 +38,10 @@ const MESSAGE_PAGES = [
   "twitter.com/i/chat",
   "reddit.com/message",
   "linkedin.com/messaging",
+  "threads.com/messages",
+  "threads.net/messages",
+  "snapchat.com/web",
+  "web.snapchat.com",
   "bsky.app/messages",
 ];
 
@@ -57,6 +61,19 @@ export async function keepFormerNewsPreset() {
   if (otherSitesOn || !FORMER_NEWS_PRESET.every((s) => sites.includes(s))) return false;
   await ext.storage.sync.set({ otherSitesOn: true });
   return true;
+}
+
+// Presets added in 1.2.1. Their sites could already be on a list as other sites
+// with Custom off, which a preset would start redirecting, so they come off
+// such a list when it's updated from an earlier version.
+const NEW_PRESETS = ["Threads", "Pinterest", "Snapchat"];
+export async function keepNewPresetsOff(previousVersion) {
+  if (previousVersion.localeCompare("1.2.1", undefined, { numeric: true }) >= 0) return;
+  const { sites, otherSitesOn } = await getLists();
+  if (otherSitesOn) return;
+  const added = PRESETS.filter((p) => NEW_PRESETS.includes(p.name)).flatMap((p) => p.sites);
+  const kept = sites.filter((s) => !added.includes(s));
+  if (kept.length < sites.length) await ext.storage.sync.set({ sites: kept });
 }
 
 // The sites that are redirected.

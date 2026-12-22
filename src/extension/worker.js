@@ -4,7 +4,7 @@
 // can stop it at any time, so all state lives in storage and DNR rules.
 
 import {
-  ext, DEFAULT_SITES, loadPacks, getLists, redirectedSites, allowedPages, keepFormerNewsPreset,
+  ext, DEFAULT_SITES, loadPacks, getLists, redirectedSites, allowedPages, keepFormerNewsPreset, keepNewPresetsOff,
   originFor, siteFor, isException, exceptionFilter, siteRegex, sitesWithAccess, syncFromApp,
 } from "./settings.js";
 
@@ -151,7 +151,7 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 // A first install opens the settings, to choose the sites and packs.
-ext.runtime.onInstalled.addListener(({ reason }) => serial(async () => {
+ext.runtime.onInstalled.addListener(({ reason, previousVersion }) => serial(async () => {
   const saved = await ext.storage.sync.get(["sites", "suggestions"]);
   if (!saved.sites) await ext.storage.sync.set({ sites: DEFAULT_SITES });
   // Settings from before the packs kept one list of suggestions: the lines
@@ -162,6 +162,7 @@ ext.runtime.onInstalled.addListener(({ reason }) => serial(async () => {
     await ext.storage.sync.remove("suggestions");
   }
   await keepFormerNewsPreset();
+  if (reason === "update" && previousVersion) await keepNewPresetsOff(previousVersion);
   await rebuild();
   await expire();
   if (reason === "install") await ext.tabs.create({ url: ext.runtime.getURL("options.html?welcome") });

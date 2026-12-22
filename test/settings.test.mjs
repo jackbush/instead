@@ -3,6 +3,7 @@
 // plus saveLists/getLists against a stub storage (loaded as a separate module instance).
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   PRESETS, DEFAULT_SITES, presetSites, redirectedSites, allowedPages, normaliseSite, normaliseException,
   originFor, siteFor, isException, exceptionFilter, siteRegex,
@@ -338,6 +339,11 @@ describe("presets and message pages", () => {
     assert.ok(DEFAULT_SITES.includes("reddit.com"));
     assert.ok(!DEFAULT_SITES.includes("bbc.com"));
   });
+  // Chrome turns the extension off on an update that asks for more access.
+  test("the manifest asks for the default sites and no others", () => {
+    const { host_permissions } = JSON.parse(readFileSync(new URL("../src/extension/manifest.json", import.meta.url), "utf8"));
+    assert.deepEqual([...host_permissions].sort(), DEFAULT_SITES.map((s) => `*://*.${s}/*`).sort());
+  });
   test("allowedPages without messages is the exceptions", () => {
     assert.deepEqual(allowedPages({ exceptions: ["a.com/x"], exceptionsOn: true, allowMessages: false }), ["a.com/x"]);
   });
@@ -455,6 +461,24 @@ describe("saveLists / getLists with a stub storage", () => {
     assert.equal(store.otherSitesOn, false);
     await saveLists({ sites: [...DEFAULT_SITES, ...NEWS], otherSitesOn: true });
     assert.equal(await keepFormerNewsPreset(), false, "or one with Custom already on");
+  });
+  test("a site added as a preset in 1.2.1 isn't redirected by the update if Custom was off", async () => {
+    const { getLists, saveLists, keepNewPresetsOff, redirectedSites } = await load();
+    await saveLists({ sites: [...DEFAULT_SITES, "pinterest.com", "a.com"], otherSitesOn: false });
+    await keepNewPresetsOff("1.2.0");
+    const lists = await getLists();
+    assert.deepEqual(lists.sites, [...DEFAULT_SITES, "a.com"]);
+    assert.deepEqual(redirectedSites(lists), DEFAULT_SITES);
+  });
+  test("it stays with Custom on, or once updated", async () => {
+    const { getLists, saveLists, keepNewPresetsOff } = await load();
+    const sites = [...DEFAULT_SITES, "pinterest.com"];
+    await saveLists({ sites, otherSitesOn: true });
+    await keepNewPresetsOff("1.2.0");
+    assert.deepEqual((await getLists()).sites, sites);
+    await saveLists({ sites, otherSitesOn: false });
+    for (const version of ["1.2.1", "1.3.0", "1.10.0", "2.0.0"]) await keepNewPresetsOff(version);
+    assert.deepEqual((await getLists()).sites, sites);
   });
 });
 

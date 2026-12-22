@@ -35,6 +35,7 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | --- | --- |
 | Section title | Apps to block |
 | Button | Choose apps |
+| Remove button, for VoiceOver | Remove |
 | Screen Time refused | Screen Time didn’t let Instead in. Check Screen Time is on in Settings, then try again. |
 
 ## Block screen
@@ -52,7 +53,7 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Where | Draft |
 | --- | --- |
 | Primary button | I’m on it |
-| Link, after five seconds | Take me to <app name> for 15 minutes |
+| Link, after five seconds | Allow <app or group name> for 15 minutes |
 | Above the countdown, once let through | Blocked again in |
 | Below the countdown | Go back to it from the Home Screen. |
 

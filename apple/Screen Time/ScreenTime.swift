@@ -9,12 +9,11 @@ import ManagedSettings
 /// can't read, so they're stored and applied as they are.
 enum ScreenTime {
     static let store = ManagedSettingsStore(named: .init("instead"))
-    /// How long "Take me to" lets an app through. Also the shortest schedule
-    /// Device Activity allows.
+    /// How long "Allow" lets an app or a group through. Also the shortest
+    /// schedule Device Activity allows.
     static let letThroughMinutes = 15
 
     private static let selectionKey = "apps"
-    private static let offKey = "appsOff"
     private static let requestKey = "request"
     private static let letThroughKey = "letThrough"
 
@@ -24,17 +23,17 @@ enum ScreenTime {
         set { save(newValue, selectionKey); apply() }
     }
 
-    /// The chosen apps and categories switched off in settings, which stay in
-    /// the list but aren't shielded.
-    static var off: FamilyActivitySelection {
-        get { load(offKey) ?? FamilyActivitySelection() }
-        set { save(newValue, offKey); apply() }
+    /// What a block screen is for: an app chosen by itself, or the group that
+    /// an app is blocked through, since Screen Time only says which group.
+    enum Blocked: Codable {
+        case app(ApplicationToken)
+        case category(ActivityCategoryToken)
     }
 
-    /// A blocked app whose block screen's "Open Instead" was tapped, for the
-    /// app to show a suggestion for when it next opens.
+    /// The block screen whose "Open Instead" was tapped, for the app to show a
+    /// suggestion for when it next opens.
     struct Request: Codable {
-        var app: ApplicationToken
+        var blocked: Blocked
         var at: Date
     }
 
@@ -43,25 +42,30 @@ enum ScreenTime {
         set { save(newValue, requestKey) }
     }
 
-    /// Apps let through for now, by the Device Activity that ends it.
-    private static var letThrough: [String: ApplicationToken] {
+    /// Apps and groups let through for now, by the Device Activity that ends it.
+    private static var letThrough: [String: Blocked] {
         get { load(letThroughKey) ?? [:] }
         set { save(newValue, letThroughKey) }
     }
 
-    /// Shields the chosen apps and categories, except those switched off and
-    /// the apps let through.
+    /// Shields the chosen apps and categories, except those let through.
     static func apply() {
-        let open = Set(letThrough.values)
-        let selection = self.selection, off = self.off
-        let categories = selection.categoryTokens.subtracting(off.categoryTokens)
-        store.shield.applications = selection.applicationTokens.subtracting(off.applicationTokens).subtracting(open)
-        store.shield.applicationCategories = categories.isEmpty ? nil : .specific(categories, except: open)
+        var apps = Set<ApplicationToken>(), groups = Set<ActivityCategoryToken>()
+        for blocked in letThrough.values {
+            switch blocked {
+            case .app(let token): apps.insert(token)
+            case .category(let token): groups.insert(token)
+            }
+        }
+        let selection = self.selection
+        let categories = selection.categoryTokens.subtracting(groups)
+        store.shield.applications = selection.applicationTokens.subtracting(apps)
+        store.shield.applicationCategories = categories.isEmpty ? nil : .specific(categories, except: apps)
     }
 
-    /// Lets an app through, and starts a Device Activity whose end shields it
-    /// again (ActivityMonitorExtension). Returns whether it did.
-    static func letThrough(_ token: ApplicationToken) -> Bool {
+    /// Lets an app or a group through, and starts a Device Activity whose end
+    /// shields it again (ActivityMonitorExtension). Returns whether it did.
+    static func letThrough(_ blocked: Blocked) -> Bool {
         let name = DeviceActivityName("let-through-\(UUID().uuidString)")
         let now = Date.now
         let end = now.addingTimeInterval(TimeInterval(letThroughMinutes * 60))
@@ -71,7 +75,7 @@ enum ScreenTime {
             intervalEnd: Calendar.current.dateComponents(parts, from: end),
             repeats: false
         )
-        letThrough[name.rawValue] = token
+        letThrough[name.rawValue] = blocked
         apply()
         do {
             try DeviceActivityCenter().startMonitoring(name, during: schedule)

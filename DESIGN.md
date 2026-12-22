@@ -169,6 +169,7 @@ Both are self-hosted (`src/shared/fonts/fonts.css`), Latin subset. Gloock loads 
 - **Headline** (400, clamp(2.5rem, 6vw, 5.5rem), 1.04): marketing section headings.
 - **Title** (400, clamp(1.75rem, 3.2vw, 2.75rem), 1.04): marketing step headings.
 - **Title Small** (400, clamp(1.9rem, 4vw, 2.5rem), 1.04): section headings on settings and privacy.
+- **Subsection** (400, 1.5rem, 1.04): a heading inside a settings section, such as "Allow exceptions" under the sites.
 - **Body** (500, 1.125rem, 1.6): marketing and privacy copy, held to 34–38rem. Ledes step up (1.375rem/1.45 on privacy).
 - **Body Compact** (500, 1rem, 1.5): settings.
 - **Label** (600, clamp(1rem, 1.6vw, 1.25rem), 1.2): buttons, nav links, status.
@@ -187,7 +188,7 @@ One column, left-aligned, held off the edges by a single fluid page padding (cla
 
 - **Suggestion page:** a two-row grid; the suggestion sits at the bottom of the first row and grows upward, the button row stays fixed 20dvh from the bottom whatever the text length. "I'm on it" (cut-out) and "Suggest something else" (outline) sit side by side, stacked full-width under 600px. The "Take me to …" link appears out of flow at the right edge of the row (below them under 600px) so the buttons never move.
 - **Marketing:** a full-viewport hero aligned to the bottom (18svh bottom padding), then sections separated by clamp(5rem, 12vw, 10rem). Two-column text/image splits collapse to one column at 720px, where the install pills go full width. Screenshots run in a horizontal scroll-snap strip that bleeds to the viewport edges.
-- **Settings and privacy:** a single text column (44rem / 38rem), sections spaced clamp(2.25rem, 5vw, 3.25rem).
+- **Settings and privacy:** a single text column (44rem / 38rem), sections spaced clamp(2.25rem, 5vw, 3.25rem). A subsection sits 1.75rem below the controls above it, on the same left edge, and is always shown.
 
 ## Elevation & Depth
 
