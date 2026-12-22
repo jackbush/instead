@@ -7,7 +7,7 @@ colors:
   primary: "#b4d9ff"
   secondary: "#ffc2cb"
   ink: "#050b00"
-  field: "#ffffff"
+  plain: "#ffffff"
   paper: "#f1f2f3"
 typography:
   display:
@@ -90,13 +90,13 @@ components:
     textColor: "{colors.ink}"
     typography: "{typography.label}"
   text-field:
-    backgroundColor: "{colors.field}"
+    backgroundColor: "rgb(255 255 255 / 0.4)"
     textColor: "{colors.ink}"
     typography: "{typography.body-compact}"
     rounded: "{rounded.field}"
     padding: "0.85rem 1.1rem"
   checkbox:
-    backgroundColor: "{colors.field}"
+    backgroundColor: "rgb(255 255 255 / 0.4)"
     rounded: "{rounded.check}"
     size: "1.5rem"
   checkbox-checked:
@@ -119,7 +119,7 @@ Instead speaks in one large sentence on a soft gradient whose colour you have ne
 
 Against that moving ground the type and controls stay deliberately few. A tall, high-contrast serif (Gloock) carries anything meant to be read from across the room; a warm grotesque (Hanken Grotesk) carries everything else. Controls are ink pills. The primary action is a pill with its label and icon cut out, so the gradient shows through the letters; the secondary is the same pill drawn as a 1.5px ink outline; a rare tertiary action is a bare text link. Density is low: one idea per viewport, generous page padding, no cards, no chrome.
 
-The same system runs on the marketing site, the suggestion page the extension opens, settings and the privacy page. They differ only in density (settings tightens body to 16px and adds white fields), never in palette, type or form.
+The same system runs on the marketing site, the suggestion page the extension opens, settings and the privacy page. They differ only in density (settings tightens body to 16px and adds glass fields), never in palette, type or form.
 
 **Key Characteristics:**
 - One random hue per load drives every colour; chroma capped at 0.07 so all hues feel equally soft.
@@ -141,7 +141,7 @@ Appearance, the last section in settings, is Auto (the device's), Light or Dark,
 | Ground saturation, lightness | 100, 85 | 60, 15 |
 | Ink saturation, lightness | 100, 5 | 50, 90 |
 
-Fields are black instead of white. The colours below are given for light.
+White fills on settings turn black, and the drawn glass drops from 40% white to 12%. The colours below are given for light.
 
 ### Primary
 - **Ground** (`primary`; OKHSL hue h, saturation 100, lightness 85, chroma capped): the lower stop of the arc gradient and the fallback fill of the canvas when WebGL is unavailable. Also the colour of text set on ink (selection, the save status, the tick in a checked box, the warning icon in the error status).
@@ -151,13 +151,13 @@ Fields are black instead of white. The colours below are given for light.
 
 ### Neutral
 - **Ink** (`ink`; hue h − 120°, saturation 100, lightness 5, capped): all text, link underlines, outlines, filled pills, focus rings, field borders. In light it is also the page's own background colour behind the canvas, and is written to `theme-color`, so browser bars match the text.
-- **Field White** (`field`): the fill of text fields and unchecked checkboxes on settings; black in dark. Not derived from the hue, so editable areas read as paper on any ground.
+- **Plain White** (`plain`): on settings, the banner's button and the status while it saves, and in the app the ticks and the chosen segment's label; black in dark. Not derived from the hue.
 - **Paper** (`paper`): the marketing home page only. Below its opening the gradient fades to this cool off-white, so the screenshots and product colours above it stand out. On the home, connect and suggestion pages the browser's bars take the colour at each edge of the window instead (the gradient there, mixed on the home page with as much of the paper's fade as covers it), carried by thin fixed strips over the canvas, the root background and `theme-color`. It is not derived from the hue.
 
-Translucent ink tints (via `color-mix` in OKLab) do the remaining work: 10–12% for outline-button hover, 25% for the footer rule, 60% for placeholders, 40% for screenshot shadows, 60% for the status shadow.
+Translucent ink tints (via `color-mix` in OKLab) do the remaining work: 10–12% for outline-button hover, 25% for the footer rule, 70% for placeholders, 40% for screenshot shadows, 60% for the status shadow.
 
 ### Named Rules
-**The One Hue Rule.** Every colour except the field colour, Paper and the black and white widget is computed from the primary hue by fixed offsets (secondary +120°, ink −120°). Never hard-code a brand hex; a surface that wants colour reads `--primary` and `--ink`.
+**The One Hue Rule.** Every colour except Plain White, the glass, Paper and the black and white widget is computed from the primary hue by fixed offsets (secondary +120°, ink −120°). Never hard-code a brand hex; a surface that wants colour reads `--primary` and `--ink`.
 
 **The Chroma Cap Rule.** OKLab chroma is capped at 0.07 for every derived colour, so a yellow-green and a blue land at the same softness. At lightness 85 every hue reaches at least 0.063. Raising the cap makes some hues loud and others not.
 
@@ -213,7 +213,7 @@ Flat. The only depth is the gradient itself; surfaces do not stack. Two places c
 
 ## Shapes
 
-Round where you touch, square nowhere. Buttons and the status are full pills (999px). Fields are generously rounded (1.1rem), checkboxes softly (0.45rem), screenshots a fluid 10–16px. Every outline is 1.5px of ink. On pills the outline is an inset box-shadow rather than a border, so an outlined pill is exactly the size of a cut-out one at any pixel ratio; fields and checkboxes use a real 1.5px border. Invalid fields switch the border to dashed.
+Round where you touch, square nowhere. Buttons and the status are full pills (999px). Fields are generously rounded (1.1rem), checkboxes softly (0.45rem), screenshots a fluid 10–16px. Every outline is 1.5px of ink, except on glass buttons, the segmented bar and checkboxes, which only have the glass's own thin edge. On pills the outline is an inset box-shadow rather than a border, so an outlined pill is exactly the size of a cut-out one at any pixel ratio; fields use a real 1.5px border. Invalid fields switch the border to dashed.
 
 The logo mark is the Phosphor hand-palm (fill) in black with a white outline; it is the one fixed-colour element and does not take the hue, except on the Home Screen widgets.
 
@@ -231,13 +231,13 @@ Two pills of the same size, one cut out and one drawn, and a link. All are defin
 - **Motion:** the "Take me to …" link fades in over 400ms ease-out five seconds after load; no transition under reduced motion.
 
 ### Inputs / Fields
-- **Style:** field colour fill (white, or black in dark), 1.5px solid ink border, 1.1rem radius, 0.85rem × 1.1rem padding, body type at 1.6 leading, auto-growing with no resize handle.
-- **Placeholder:** ink at 60%, the lightest that keeps 4.5:1 on white at every hue.
+- **Style:** the same glass as the segmented bar, 1.5px solid ink border, 1.1rem radius, 0.85rem × 1.1rem padding, body type at 1.6 leading, auto-growing with no resize handle.
+- **Placeholder:** ink at 70%, which keeps 4.5:1 on the drawn glass at every hue, in light and dark.
 - **Focus:** 2px ink outline, 4px offset.
 - **Error / Disabled:** dashed border when invalid, with a note list beneath, each note led by a Phosphor warning-circle (fill) icon in ink; 60% opacity when disabled.
 
 ### Checkbox
-A drawn 1.5rem box matching the fields: the field colour with a 1.5px ink border, 0.45rem radius. Checked, it fills with ink and shows a Phosphor bold check in the ground colour. The real input sits invisibly over the box.
+A drawn 1.5rem box in the same glass as the segmented bar, with the same thin edge and a 0.45rem radius. Checked, it fills with ink and shows a Phosphor bold check in the ground colour. The real input sits invisibly over the box.
 
 ### Segmented Bar
 One choice of a few: Auto, Light and Dark under Appearance. A full-width glass pill with a 1px line of ink at 25% between its segments, and centred 600 labels. The chosen segment fills with ink. The app uses the system's glass. The extension draws it: white at 40% with a thin white edge, 12% in dark, and a real radio button sits invisibly over each segment.
@@ -245,8 +245,10 @@ One choice of a few: Auto, Light and Dark under Appearance. A full-width glass p
 ### Navigation
 Marketing only: brand (hand mark plus "Instead" in Gloock 1.75rem) on the left, a Hanken 600 "Donate" link on the right, underlined, at every width.
 
+In the app, settings and every sheet have a 56pt Gloock title at the top of the page, which scrolls with it. Settings has a back button in the top left corner, and a sheet has its close button in the top right. Text blurs as it scrolls under either.
+
 ### Save Status
-A fixed ink pill in the bottom-right corner, ground-coloured 600 text, with Status lift. While saving it inverts to the field colour with an ink ring.
+A fixed ink pill in the bottom-right corner, ground-coloured 600 text, with Status lift. While saving it inverts to Plain White with an ink ring.
 
 ### Cycling Text
 The marketing hero swaps its "You were about to open …" line and its suggestion every 4.2s with one transition: blur to 6px and fade out over 280ms ease-out, replace, then reverse. On phones the sentence keeps room for four lines and sits at the bottom of it, so the description and buttons below never move as it changes length. The hero section has a fixed accessible name, so the cycling text never renames it. Under reduced motion the hero shows one sentence that never cycles, and smooth scrolling is off.
@@ -268,7 +270,7 @@ On both widgets the hand's outline is the colour of the word "Instead" beside it
 - **Do** make exactly one action per group the cut-out pill; the others are 1.5px outlined pills of the same size, or a tertiary text link.
 - **Do** draw pill outlines as an inset box-shadow so outlined and cut-out pills match exactly.
 - **Do** use Phosphor bold icons, inlined as SVG, coloured with `currentColor`.
-- **Do** use pure white for editable fields, and pure black in dark.
+- **Do** keep the ink outline on glass fields, so they stand out from the gradient.
 - **Do** limit motion to the 280ms blur-and-fade swap and the 400ms fade, and drop both under reduced motion.
 
 ### Don't:

@@ -8,7 +8,6 @@ struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Binding var palette: Palette
     @State private var deck: SuggestionDeck
-    @State private var statusBar: CGFloat = 0
     #if os(iOS)
     @Environment(\.scenePhase) private var scenePhase
     @State private var letThrough: ClosedRange<Date>?
@@ -44,12 +43,10 @@ struct HomeView: View {
                     switch screen {
                     case .settings:
                         SettingsView()
-                            .statusBarFade(height: $statusBar)
                             .background { GradientBackground() }
                     }
                 }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { statusBar = $0 }
         // The packs may have changed in settings, or on another device.
         .onChange(of: model.data.suggestions(for: model.lists)) { _, suggestions in
             deck = SuggestionDeck(suggestions)

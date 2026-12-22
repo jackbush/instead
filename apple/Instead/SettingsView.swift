@@ -20,9 +20,7 @@ struct SettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 27) {
-                Text("Settings")
-                    .font(Brand.display(56))
-                    .accessibilityAddTraits(.isHeader)
+                PageTitle("Settings")
 
                 VStack(alignment: .leading, spacing: 40) {
                     section("Sites to use less") {
@@ -59,6 +57,8 @@ struct SettingsView: View {
             .column(top: 16)
         }
         .scrollDismissesKeyboard(.interactively)
+        // The default style can draw a line under the bar.
+        .scrollEdgeEffectStyle(.soft, for: .top)
         .sheet(isPresented: $connectingSafari) { InstallView() }
         .sheet(isPresented: $showingPacks) {
             // Every suggestion under its pack's label, like src/page/list.html.

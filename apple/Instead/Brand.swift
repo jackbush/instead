@@ -37,8 +37,8 @@ struct Palette: Codable, Equatable {
 
     var primary: Color { Color(rgb: colours.primaryRGB) }
     var ink: Color { Color(rgb: colours.inkRGB) }
-    /// The fill of text fields and unticked checkboxes.
-    var field: Color { dark ? .black : .white }
+    /// White, or black in dark: ticks and labels on ink.
+    var plain: Color { dark ? .black : .white }
 }
 
 extension Appearance {
@@ -172,8 +172,8 @@ struct Arc: Codable {
 
 // MARK: Controls
 
-/// The checkbox's square and its ink border, which app icons and text fields
-/// share.
+/// The checkbox's square, which app icons and text fields share, and the ink
+/// border those two have.
 enum Box {
     static let size: CGFloat = 24
     static let shape = RoundedRectangle(cornerRadius: 7)
@@ -219,8 +219,8 @@ struct OutlineButtonStyle: ButtonStyle {
     }
 }
 
-/// The drawn checkbox from options.css: the field colour with an ink border,
-/// and filled with ink and a tick in the field colour when on.
+/// The drawn checkbox from options.css, in glass, and filled with ink and a
+/// white tick (black in dark) when on.
 struct CheckStyle: ToggleStyle {
     @Environment(\.palette) private var palette
 
@@ -228,13 +228,13 @@ struct CheckStyle: ToggleStyle {
         Button { configuration.isOn.toggle() } label: {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 ZStack {
-                    Box.shape.fill(configuration.isOn ? palette.ink : palette.field)
-                    Box.shape.strokeBorder(palette.ink, lineWidth: Box.border)
+                    Box.shape.fill(configuration.isOn ? palette.ink : .clear)
                     if configuration.isOn {
-                        Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(palette.field)
+                        Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(palette.plain)
                     }
                 }
                 .frame(width: Box.size, height: Box.size)
+                .glassEffect(.regular, in: Box.shape)
                 .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 6 }
                 configuration.label
                     .font(Brand.text(17))
@@ -265,7 +265,7 @@ struct SegmentedBar<Value: Hashable>: View {
                         .font(Brand.text(17, .semibold, relativeTo: .headline))
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
-                        .foregroundStyle(chosen ? palette.field : palette.ink)
+                        .foregroundStyle(chosen ? palette.plain : palette.ink)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 13)
                         .frame(maxWidth: .infinity)
@@ -295,7 +295,7 @@ struct LinesField: View {
     @State private var text = ""
 
     var body: some View {
-        TextField(placeholder, text: $text, axis: .vertical)
+        TextField(placeholder, text: $text, prompt: Text(placeholder).foregroundStyle(palette.ink.opacity(0.7)), axis: .vertical)
             .textFieldStyle(.plain) // the ink border below is the only one
             .lineLimit(2...)
             .font(Brand.text(17))
@@ -305,8 +305,8 @@ struct LinesField: View {
             #endif
             .autocorrectionDisabled(!autocapitalise)
             .padding(12)
-            .background(Box.shape.fill(palette.field))
             .overlay(Box.shape.strokeBorder(palette.ink, lineWidth: Box.border))
+            .glassEffect(.regular, in: Box.shape)
             .onAppear { text = lines.joined(separator: "\n") }
             // The text stays as typed; only the list it gives is saved, so a
             // half-typed line or a blank one doesn't jump around.

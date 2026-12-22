@@ -67,7 +67,6 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | --- | --- |
 | Title | Connect Screen Time |
 | Intro | To block apps, Instead needs access to Screen Time. |
-| Step 1 | Allow Screen Time, so Instead can block apps. |
 | Primary button | Allow access |
 | Link at the bottom (the same as on Connect Safari) | Read the privacy policy |
 

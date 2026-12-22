@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// A sheet that explains access Instead needs before asking for it: what to
-/// allow and why, each ticked once it's done, the buttons to do it with, and
-/// the privacy policy at the bottom.
+/// A sheet that explains access Instead needs before asking for it: why, any
+/// steps to follow, each ticked once it's done, and at the bottom the buttons
+/// to do it with and the privacy policy.
 struct Interstitial<Actions: View>: View {
     struct Step {
         let done: Bool
@@ -13,18 +13,14 @@ struct Interstitial<Actions: View>: View {
     @Environment(\.dismiss) private var dismiss
     let title: LocalizedStringKey
     let intro: LocalizedStringKey
-    let steps: [Step]
+    var steps: [Step] = []
     @ViewBuilder let actions: Actions
 
     var body: some View {
         NavigationStack {
             page
                 .background { GradientBackground() }
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(role: .close) { dismiss() }
-                    }
-                }
+                .sheetBar(dismiss: dismiss)
         }
         #if os(macOS)
         .frame(width: 440, height: 600)
@@ -32,37 +28,49 @@ struct Interstitial<Actions: View>: View {
     }
 
     private var page: some View {
-        VStack(spacing: 0) {
+        // The buttons sit at the bottom of the sheet, or after the text when
+        // it's too big for both to fit.
+        GeometryReader { geometry in
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(title)
-                            .font(Brand.display(56))
-                            .accessibilityAddTraits(.isHeader)
-                        Text(intro)
-                            .font(Brand.text(19))
-                    }
-                    VStack(alignment: .leading, spacing: 14) {
-                        ForEach(steps.indices, id: \.self) { row(steps[$0]) }
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 28) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            PageTitle(title)
+                            Text(intro)
+                        }
+                        VStack(alignment: .leading, spacing: 14) {
+                            ForEach(steps.indices, id: \.self) { row(steps[$0]) }
+                        }
                     }
                     .font(Brand.text(19))
-                    VStack(spacing: 12) { actions }
+                    Spacer(minLength: 28)
+                    VStack(spacing: 12) {
+                        actions
+                        privacyPolicy
+                    }
+                    .frame(maxWidth: .infinity)
                 }
-                .column(top: 24)
+                .frame(maxWidth: Brand.columnWidth, alignment: .leading)
+                .padding(.horizontal, Brand.columnSide)
+                .padding(.top, 24)
+                .padding(.bottom, Brand.columnSide)
+                .frame(maxWidth: .infinity, minHeight: geometry.size.height, alignment: .leading)
             }
-            // Outside the scrolling text, so it stays at the bottom.
-            Link(destination: AppModel.website.appending(path: "privacy.html")) {
-                HStack(spacing: 8) {
-                    Text("Read the privacy policy")
-                    Image(systemName: "arrow.up.right")
-                }
-                .font(Brand.text(17, .semibold, relativeTo: .headline))
-                .padding(.vertical, 13)
-            }
-            .buttonStyle(.plain)
-            .padding(.bottom, Brand.columnSide)
+            .scrollBounceBehavior(.basedOnSize)
         }
         .foregroundStyle(palette.ink)
+    }
+
+    private var privacyPolicy: some View {
+        Link(destination: AppModel.website.appending(path: "privacy.html")) {
+            HStack(spacing: 8) {
+                Text("Read the privacy policy")
+                Image(systemName: "arrow.up.right")
+            }
+            .font(Brand.text(17, .semibold, relativeTo: .headline))
+            .padding(.vertical, 13)
+        }
+        .buttonStyle(.plain)
     }
 
     private func row(_ step: Step) -> some View {
