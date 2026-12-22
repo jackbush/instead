@@ -52,7 +52,7 @@ You need Node 22 or later and `zip`. There are no dependencies to install.
 | `serve` | Builds and serves the website at [localhost:8000](http://localhost:8000) |
 | `preview` | Serves the settings and suggestion pages straight from `src/` with a fake extension API, at [localhost:8001/options.html](http://localhost:8001/options.html?welcome). Reload to see an edit. Nothing is redirected |
 | `test` | Runs the unit tests |
-| `lint` | Builds and checks the Firefox build with Mozilla's `web-ext` (crashes on Node 24) |
+| `lint` | Builds and checks the Firefox build with Mozilla's `web-ext`. Crashes at random on Node 24.14, which has a bug that 24.15 fixes |
 | `e2e` | Tests the real extension in Chrome for Testing, offline |
 | `images` | Re-renders the website, store and README images |
 
