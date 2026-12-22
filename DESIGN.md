@@ -4,8 +4,8 @@ description: Fun, free and fulfilling activities to do instead of falling into a
 colors:
   # Every colour is computed at runtime from one primary hue (random per load).
   # Values below are the reference sample at hue 249; the derivation is normative.
-  primary: "#cde6ff"
-  secondary: "#ffd7dc"
+  primary: "#b4d9ff"
+  secondary: "#ffc2cb"
   ink: "#050b00"
   field: "#ffffff"
   paper: "#f1f2f3"
@@ -122,7 +122,7 @@ Against that moving ground the type and controls stay deliberately few. A tall, 
 The same system runs on the marketing site, the suggestion page the extension opens, settings and the privacy page. They differ only in density (settings tightens body to 16px and adds white fields), never in palette, type or form.
 
 **Key Characteristics:**
-- One random hue per load drives every colour; chroma capped at 0.13 so all hues feel equally soft.
+- One random hue per load drives every colour; chroma capped at 0.07 so all hues feel equally soft.
 - Full-viewport WebGL arc gradient mixed in OKLCH, dithered, behind everything.
 - Near-black ink tinted from the hue, used for all text, outlines and filled controls.
 - Gloock display at jumbo scale, line-height 1.04, -0.02em tracking.
@@ -134,7 +134,7 @@ The same system runs on the marketing site, the suggestion page the extension op
 A soft, low-chroma two-stop gradient and a near-black ink, all spun from one hue that is different every time.
 
 ### Primary
-- **Ground** (`primary`; OKHSL hue h, saturation 100, lightness 90, chroma capped): the lower stop of the arc gradient and the fallback fill of the canvas when WebGL is unavailable. Also the colour of text set on ink (selection, the save status, the tick in a checked box, the warning icon in the error status).
+- **Ground** (`primary`; OKHSL hue h, saturation 100, lightness 85, chroma capped): the lower stop of the arc gradient and the fallback fill of the canvas when WebGL is unavailable. Also the colour of text set on ink (selection, the save status, the tick in a checked box, the warning icon in the error status).
 
 ### Secondary
 - **Upper Ground** (`secondary`; hue h + 120°, same saturation and lightness, same cap): the upper stop of the arc gradient. It never appears as a flat fill on its own.
@@ -149,7 +149,7 @@ Translucent ink tints (via `color-mix` in OKLab) do the remaining work: 10–12%
 ### Named Rules
 **The One Hue Rule.** Every colour except Field White, Paper and the black and white widget is computed from the primary hue by fixed offsets (secondary +120°, ink −120° at lightness 5). Never hard-code a brand hex; a surface that wants colour reads `--primary` and `--ink`.
 
-**The Chroma Cap Rule.** OKLab chroma is capped at 0.13 for every derived colour, so a yellow-green and a blue land at the same softness. Raising it makes some hues loud and others not.
+**The Chroma Cap Rule.** OKLab chroma is capped at 0.07 for every derived colour, so a yellow-green and a blue land at the same softness. At lightness 85 every hue reaches at least 0.063. Raising the cap makes some hues loud and others not.
 
 **The Ink Behind Rule.** The page background is ink and the canvas sits fixed above it with a primary fallback. Overscroll and browser bars show ink, never white. The home page is the exception: below its opening they follow Paper.
 
@@ -249,7 +249,7 @@ On both widgets the hand's outline is the colour of the word "Instead" beside it
 
 ### Do:
 - **Do** derive every colour from `--primary` and `--ink`, set by `applyColours()` from the current hue.
-- **Do** keep chroma at or under 0.13 for any new derived colour.
+- **Do** keep chroma at or under 0.07 for any new derived colour.
 - **Do** set the page background to ink and give the canvas a primary fallback.
 - **Do** set display text in Gloock 400 at line-height 1.04 and −0.02em tracking.
 - **Do** make exactly one action per group the cut-out pill; the others are 1.5px outlined pills of the same size, or a tertiary text link.

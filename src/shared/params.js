@@ -7,11 +7,11 @@
 // sidebar on the suggestion page edits them live.
 globalThis.PARAMS = [
   { group: "All colours" },
-  { key: "cap", label: "Max chroma", min: 0, max: 0.32, step: 0.01, value: 0.13 },
+  { key: "cap", label: "Max chroma", min: 0, max: 0.32, step: 0.01, value: 0.07 },
   { group: "Primary (bottom)" },
   { key: "h", label: "Hue", min: 0, max: 359, value: 249 },
   { key: "s", label: "Saturation", min: 0, max: 100, value: 100 },
-  { key: "l", label: "Lightness", min: 0, max: 100, value: 90 },
+  { key: "l", label: "Lightness", min: 0, max: 100, value: 85 },
   { group: "Secondary (top), offset from primary" },
   { key: "dh", label: "Hue", min: -180, max: 180, value: 120 },
   { key: "ds", label: "Saturation", min: -100, max: 100, value: 0 },
