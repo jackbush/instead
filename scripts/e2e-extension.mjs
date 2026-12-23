@@ -3,8 +3,9 @@
 //   1. a listed site lands on demo.html?from=<url>, and the site gets no request
 //   2. an always-allowed page (a direct-message page, once that setting is on) loads
 //   3. a pushState move from that page to a redirected one is caught
-//   4. "Take me to …" lets its tab through while another tab is still redirected
-//   5. closing the let-through tab removes its rule
+//   4. "Allow for 15 minutes" lets its tab through while another tab is still redirected
+//   5. the settings button opens the settings in another tab
+//   6. closing the let-through tab removes its rule
 // The listed sites resolve to a local server (--host-resolver-rules), so
 // nothing reaches the internet while the redirect rules still see the real
 // host names. The server uses a throwaway self-signed certificate over HTTPS,
@@ -182,7 +183,7 @@ try {
   const isOpen = async () => (await send("Target.getTargets")).targetInfos.find((t) => t.url === welcome);
   const welcomeTab = await attach(send, (await waitFor("the install to open the settings", isOpen)).targetId);
   pass("installing opens the settings with a welcome");
-  await waitFor("the welcome page to load", () => welcomeTab.evaluate(`document.readyState === "complete"`));
+  await waitFor("the welcome page to load", () => welcomeTab.evaluate(`document.readyState === "complete" && !!document.querySelector("#done")`));
   await welcomeTab.click("#done");
   await waitFor("Done to close the welcome tab", async () => !(await isOpen()));
   pass("the welcome's Done closes its tab");
@@ -214,8 +215,8 @@ try {
   if (requests.includes(LISTED)) throw new Error(`${LISTED} was requested after the pushState move`);
   pass("a pushState move from an allowed page to a redirected one is caught");
 
-  await waitFor('"Take me to Reddit" to appear', () => tabA.evaluate(
-    `document.querySelector("#from.visible")?.textContent === "Take me to Reddit"`), 15000);
+  await waitFor('"Allow for 15 minutes" to appear', () => tabA.evaluate(
+    `document.querySelector("#from.visible")?.textContent === "Allow for 15 minutes"`), 15000);
   await tabA.click("#from");
   await waitFor(`tab A to go through to ${LISTED}`, async () => (await tabA.url()) === LISTED
     && (await tabA.evaluate(`document.getElementById("stub")?.textContent === "/r/popular"`)));
@@ -223,7 +224,14 @@ try {
   await tabC.navigate(LISTED);
   await waitFor(`another tab to ${LISTED} to be redirected`, async () => (await tabC.url()) === pageFor(LISTED));
   if (requests.filter((r) => r === LISTED).length !== 1) throw new Error(`${LISTED} was requested other than once`);
-  pass('"Take me to …" lets its tab through while another tab is still redirected');
+  pass('"Allow for 15 minutes" lets its tab through while another tab is still redirected');
+
+  await waitFor("the settings button to show", () => tabC.evaluate(`!document.getElementById("top-links").hidden`));
+  await tabC.click("#settings");
+  await waitFor("the settings button to open the settings", async () =>
+    (await send("Target.getTargets")).targetInfos.some((t) => t.url === `chrome-extension://${id}/options.html`));
+  if ((await tabC.url()) !== pageFor(LISTED)) throw new Error("the settings button took the suggestion's tab");
+  pass("the settings button opens the settings in another tab");
 
   await tabA.close();
   await waitFor("the let-through rule to go with its tab", () => control.evaluate(`(async () =>

@@ -8,7 +8,6 @@ struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Binding var palette: Palette
     @State private var deck: SuggestionDeck
-    @State private var turningOnTrends = false
     #if os(iOS)
     @Environment(\.scenePhase) private var scenePhase
     @State private var letThrough: ClosedRange<Date>?
@@ -30,8 +29,9 @@ struct HomeView: View {
     #endif
 
     var body: some View {
-        screens
-            .sheet(isPresented: $turningOnTrends) { TurnOnTrendsView() }
+        @Bindable var model = model
+        return screens
+            .sheet(isPresented: $model.turningOnTrends) { TurnOnTrendsView() }
             // Stopped, here or on another device.
             .onChange(of: model.trends.tracking == nil) { _, off in
                 if off { model.path.removeAll { $0 == .trends } }
@@ -173,10 +173,7 @@ struct HomeView: View {
 
     /// What the patterns button says, once there has been a diversion.
     /// There's no room for it beside the settings button's own words.
-    private var betterThings: String? {
-        guard let total = model.trends.stats?.diversions.total, total > 0 else { return nil }
-        return "\(total.formatted()) better \(total == 1 ? "thing" : "things") done"
-    }
+    private var betterThings: String? { model.trends.stats?.diversions.betterThings }
 
     /// What Voice Control can call the patterns button. It goes by the label,
     /// so it also needs the words shown.
@@ -186,9 +183,7 @@ struct HomeView: View {
     }
 
     private var trendsButton: some View {
-        Button {
-            if model.trends.tracking == nil { turningOnTrends = true } else { model.path = [.trends] }
-        } label: {
+        Button { model.open(.trends) } label: {
             HStack(spacing: 8) {
                 Icon(.chartLine, fixed: 22)
                 if toFix == nil, let betterThings { barText(Text(betterThings)) }
@@ -201,7 +196,7 @@ struct HomeView: View {
     }
 
     private var settingsButton: some View {
-        Button { model.path = [.settings] } label: {
+        Button { model.open(.settings) } label: {
             HStack(spacing: 8) {
                 if let toFix { barText(Text(toFix)) }
                 Icon(.gearSix, fixed: 22)
@@ -238,20 +233,14 @@ struct HomeView: View {
 
     private var suggestion: some View {
         LowerColumn(shown: deck.current) {
-            // Each suggestion is a text of its own, which fades where it stands.
-            // As one text whose words change, a longer suggestion is cropped to
-            // the height of the shorter one after it.
-            ZStack(alignment: .bottomLeading) {
-                Text(deck.current)
-                    .displayText(44)
-                    .accessibilityAddTraits(.isHeader)
-                    .id(deck.current)
-                    .transition(.opacity)
+            VStack(alignment: .leading, spacing: 12) {
+                eyebrow
+                SuggestionText(shown: deck.current, all: deck.suggestions.all)
+                    // At the gradient's pace, the change of ink fades the text
+                    // out and back in.
+                    .animation(nil, value: palette)
             }
-            .animation(.easeOut(duration: 0.12), value: deck.current)
-            // At the gradient's pace, the change of ink fades the text out and
-            // back in.
-            .animation(nil, value: palette)
+            Spacer(minLength: 40)
             VStack(spacing: 12) {
                 Button(action: leave) {
                     HStack(spacing: 8) {
@@ -259,7 +248,7 @@ struct HomeView: View {
                         Icon(.check)
                     }
                 }
-                .buttonStyle(CutOutButtonStyle())
+                .buttonStyle(ActionButtonStyle(.primary))
                 // Voice Control can mishear "I'm", so it takes easier names too.
                 .accessibilityInputLabels(["I’m on it", "I'm on it", "I am on it", "On it"])
                 Button {
@@ -271,18 +260,26 @@ struct HomeView: View {
                         Icon(.shuffle)
                     }
                 }
-                .buttonStyle(OutlineButtonStyle())
-            }
-        } footer: {
-            #if os(iOS)
-            if let blocked = model.blocked {
-                AllowLink(blocked: blocked.blocked) { range in
-                    withAnimation { letThrough = range }
+                .buttonStyle(ActionButtonStyle(.secondary))
+                #if os(iOS)
+                if let blocked = model.blocked {
+                    AllowLink(blocked: blocked.blocked) { range in
+                        withAnimation { letThrough = range }
+                    }
+                    .id(blocked.at)
                 }
-                .id(blocked.at)
+                #endif
             }
-            #endif
         }
+    }
+
+    private var eyebrow: some View {
+        #if os(iOS)
+        // The app's own name, even when it's blocked through its group.
+        InsteadOf(name: model.blocked.flatMap { ScreenTime.app(of: $0.blocked) ?? ScreenTime.name(of: $0.blocked) })
+        #else
+        InsteadOf(name: nil)
+        #endif
     }
 
     /// Goes to the Home Screen, or hides the app on the Mac. iOS has no public
@@ -329,6 +326,25 @@ private struct SwipeBack: UIViewControllerRepresentable {
     }
 }
 #endif
+
+/// The hand, outlined in ink, and "Instead", with the name of what the block
+/// screen was for if there was one.
+private struct InsteadOf: View {
+    @Environment(\.palette) private var palette
+    let name: String?
+
+    var body: some View {
+        HStack(spacing: 6) {
+            // The icon file has a wide margin round the hand.
+            HandIcon(size: 32, ink: palette.dark ? nil : palette.ink)
+                // Turns the white outline to ink and leaves the black alone.
+                .colorMultiply(palette.dark ? palette.ink : .white)
+                .padding(-5)
+            Text(name.map { "Instead of \($0)" } ?? "Instead").font(Brand.text(19, .semibold))
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
 
 /// On the settings button while something in settings needs fixing.
 private struct BrokenDot: View {

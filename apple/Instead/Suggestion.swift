@@ -33,32 +33,30 @@ struct SuggestionDeck: Codable {
     }
 }
 
-/// Brand's column, ending a fifth of the way up the screen, as on the redirect
-/// page. A footer goes in the space below, at the bottom of the screen. When they
-/// don't all fit, the column scrolls.
-struct LowerColumn<Content: View, Footer: View>: View {
+/// Brand's column from a sixth of the way down, set by eye, to the bottom of the
+/// screen, where a sheet has its buttons (Interstitial). It starts higher when it needs
+/// more room, and scrolls when even the whole screen isn't enough.
+struct LowerColumn<Content: View>: View {
     @Environment(\.palette) private var palette
     @State private var position = ScrollPosition(edge: .top)
     /// Goes back to the top when this changes.
     let shown: String
     @ViewBuilder let content: Content
-    @ViewBuilder let footer: Footer
 
     var body: some View {
         GeometryReader { geometry in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Spacer(minLength: 24)
-                    VStack(alignment: .leading, spacing: 40) { content }
+                    VStack(alignment: .leading, spacing: 0) { content }
+                        .frame(minHeight: geometry.size.height * 0.827 - Brand.columnSide, alignment: .top)
                         // Scrolls rather than cutting the suggestion short to fit.
                         .fixedSize(horizontal: false, vertical: true)
-                    // The stack keeps the space when there's no footer.
-                    ZStack { footer }
-                        .frame(maxWidth: .infinity, minHeight: geometry.size.height * 0.2, alignment: .bottom)
                 }
                 .foregroundStyle(palette.ink)
                 .frame(maxWidth: Brand.columnWidth, alignment: .leading)
                 .padding(.horizontal, Brand.columnSide)
+                .padding(.bottom, Brand.columnSide)
                 .frame(maxWidth: .infinity, minHeight: geometry.size.height)
             }
             .scrollPosition($position)
@@ -67,5 +65,27 @@ struct LowerColumn<Content: View, Footer: View>: View {
             .scrollEdgeEffectStyle(.soft, for: .top)
         }
         .onChange(of: shown) { withAnimation { position.scrollTo(edge: .top) } }
+    }
+}
+
+/// A suggestion, in as much space as the tallest one takes, so its top stays
+/// where it is whichever one is showing.
+struct SuggestionText: View {
+    let shown: String
+    let all: [String]
+
+    var body: some View {
+        // Each suggestion is a text of its own, which fades where it stands. As
+        // one text whose words change, a longer suggestion is cropped to the
+        // height of the shorter one after it.
+        ZStack(alignment: .topLeading) {
+            ZStack { ForEach(all, id: \.self) { Text($0) } }.hidden()
+            Text(shown)
+                .accessibilityAddTraits(.isHeader)
+                .id(shown)
+                .transition(.opacity)
+        }
+        .displayText(44)
+        .animation(.easeOut(duration: 0.12), value: shown)
     }
 }

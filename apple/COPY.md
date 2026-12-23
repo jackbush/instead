@@ -31,6 +31,7 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 
 | Where | Draft |
 | --- | --- |
+| Over the suggestion, after the hand | Instead |
 | Settings button, for VoiceOver | Settings |
 | Patterns button, after 1 diversion | 1 better thing done |
 | Patterns button, from 2 diversions up | <number> better things done |
@@ -139,6 +140,8 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 
 | Where | Draft |
 | --- | --- |
+| Over the suggestion, after the hand | Instead of <app name> |
+| The link, for VoiceOver | Allow <app or group name> for 15 minutes |
 | Link, after five seconds | Allow for 15 minutes |
 | Above the countdown, once let through | <app or group name> unblocked for the next |
 | The same without a name | Unblocked for the next |
@@ -163,6 +166,17 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Name in the widget gallery | Suggestion |
 | Name of the black and white one | Suggestion, black and white |
 | Description in the widget gallery, both | Something to do instead. |
+
+## Suggestion page in Safari
+
+| Where | Draft |
+| --- | --- |
+| Over the suggestion, after the hand (in every browser) | Instead of <site name>, or Instead |
+| Link, after five seconds (in every browser) | Allow for 15 minutes |
+| The same, for VoiceOver | Allow for 15 minutes, <site name> |
+| Round buttons at the top, for VoiceOver (only Settings in other browsers) | Patterns, Settings |
+| Patterns button, after a diversion | The same words as on Home |
+| The same, for VoiceOver | Patterns, <number> better things done |
 
 ## Safari's settings page, when the app owns the settings
 

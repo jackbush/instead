@@ -35,40 +35,7 @@ nonisolated struct TrendStats {
         self.now = now.addingTimeInterval(TimeInterval(zone.secondsFromGMT(for: now)))
     }
 
-    /// Interruptions that didn't turn into a visit since Trends was turned on,
-    /// and the share of the last seven days' that didn't, which is nil when
-    /// there were none.
-    struct Diversions {
-        var total: Int
-        var lastWeek: Double?
-        /// Whether there have been any interruptions at all.
-        var started: Bool
-    }
-
-    var diversions: Diversions {
-        struct Place: Hashable { var source: TrendEvent.Source, name: String?, device: String? }
-        var interruptions: [(at: Date, visited: Bool)] = []
-        // A visit belongs to the last interruption at the same place. Going
-        // back to Instead's page and through again is the same visit.
-        var latest: [Place: Int] = [:]
-        for event in events {
-            let place = Place(source: event.source, name: event.name, device: event.device)
-            switch event.kind {
-            case .interruption:
-                latest[place] = interruptions.count
-                interruptions.append((event.at, false))
-            case .allow:
-                if let i = latest[place] { interruptions[i].visited = true }
-            }
-        }
-        let weekAgo = realNow.addingTimeInterval(-7 * 24 * 60 * 60)
-        let recent = interruptions.filter { $0.at > weekAgo }
-        return Diversions(
-            total: interruptions.count { !$0.visited },
-            lastWeek: recent.isEmpty ? nil : Double(recent.count { !$0.visited }) / Double(recent.count),
-            started: !interruptions.isEmpty
-        )
-    }
+    var diversions: Diversions { Diversions(events, now: realNow) }
 
     /// The average for each hour of the day, or each day of the week, over the
     /// times that hour or day has come round since Trends was turned on.

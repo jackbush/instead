@@ -22,7 +22,7 @@ struct InstallView: View {
                     Icon(.check)
                 }
             }
-            .buttonStyle(OutlineButtonStyle())
+            .buttonStyle(ActionButtonStyle(.secondary))
             // Easier to say, as for "I'm on it" on home.
             .accessibilityInputLabels(["I’ve done this", "I've done this", "I have done this", "Done this"])
         }
@@ -67,6 +67,6 @@ struct OpenSettingsButton: View {
                 Icon(.gearSix)
             }
         }
-        .buttonStyle(CutOutButtonStyle())
+        .buttonStyle(ActionButtonStyle(.primary))
     }
 }

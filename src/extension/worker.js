@@ -1,5 +1,5 @@
 // Background: keeps the redirect rules and the URL watcher in step with the
-// lists, and lets a tab through when the page's "Take me to" is clicked.
+// lists, and lets a tab through when the page's "Allow" link is clicked.
 // Chrome runs this as a service worker and Firefox as an event page; both
 // can stop it at any time, so all state lives in storage and DNR rules.
 
@@ -9,7 +9,7 @@ import {
 } from "./settings.js";
 
 const PAGE = ext.runtime.getURL("demo.html");
-const BYPASS_MS = 15 * 60 * 1000;
+const BYPASS_MS = LET_THROUGH_MINUTES * 60 * 1000;
 const WATCHER = "watch-url";
 
 // Rule priorities: a let-through tab beats an exception beats the redirect.
@@ -143,9 +143,9 @@ async function redirectFor(tabId, url) {
 
 const isHttp = (url) => typeof url === "string" && /^https?:\/\//i.test(url) && URL.canParse(url);
 
-// Messages come from the page, content.js and report.js in a tab's top frame only: any
-// website can put the page in an iframe, and a click there must not let a
-// tab through.
+// Messages come from the page, content.js and report.js in a tab's top frame only: in
+// Safari any website can put the page in an iframe, and a click there must not
+// let a tab through.
 ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const tabId = sender.tab?.id;
   if (sender.id !== ext.runtime.id || tabId === undefined || sender.frameId !== 0) return;
@@ -158,7 +158,8 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "bypass" && sender.url?.startsWith(PAGE)) {
     serial(() => bypass(tabId, message.url));
   } else if (message.type === "interruption" && sender.url?.startsWith(PAGE)) {
-    record("interruption", message.url, tabId).catch((e) => console.error(e));
+    record("interruption", message.url, tabId).catch((e) => console.error(e)).then(sendResponse);
+    return true; // responds once it's counted
   } else if (message.type === "check") {
     redirectFor(tabId, message.url).then(sendResponse, () => sendResponse(null));
     return true; // responds asynchronously
@@ -204,6 +205,31 @@ ext.alarms.onAlarm.addListener((alarm) => {
 ext.tabs.onRemoved.addListener((tabId) => serial(() => expire(tabId)));
 
 ext.action.onClicked.addListener(() => ext.runtime.openOptionsPage());
+
+// Safari gives the extension a new address each time it launches, but keeps the
+// redirect rules with the old one in them, so a blocked link that opens Safari
+// goes to a page that isn't there and leaves an empty tab. At launch this
+// rewrites the rules, then sends those tabs on. Safari holds a tab's events
+// until the worker wakes, and they include the link it was opened with.
+if (PAGE.startsWith("safari-web-extension:")) {
+  const opened = new Map();
+  const note = (tabId, { url }) => { if (isHttp(url)) opened.set(tabId, url); };
+  ext.tabs.onUpdated.addListener(note);
+  serial(async () => {
+    try {
+      const rules = await ext.declarativeNetRequest.getDynamicRules();
+      const page = rules.find((r) => r.action.redirect)?.action.redirect.regexSubstitution;
+      if (!page || page.startsWith(PAGE)) return;
+      await rebuild();
+    } finally {
+      ext.tabs.onUpdated.removeListener(note);
+    }
+    for (const [tabId, url] of opened) {
+      const page = await redirectFor(tabId, url);
+      if (page) await ext.tabs.update(tabId, { url: page });
+    }
+  });
+}
 
 // In Safari the settings live in the Instead app, which can't tell
 // the extension when they change, so it asks each time the worker wakes.

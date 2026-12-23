@@ -654,13 +654,14 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/icon-128.png",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/app.json",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/gloock-latin.woff2",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/hanken-grotesk-latin.woff2",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "sh \"$SRCROOT/build-phases.sh\" files dist/app.json src/shared/fonts/gloock-latin.woff2 src/shared/fonts/hanken-grotesk-latin.woff2\n";
+			shellScript = "sh \"$SRCROOT/build-phases.sh\" files src/shared/icons/icon-128.png dist/app.json src/shared/fonts/gloock-latin.woff2 src/shared/fonts/hanken-grotesk-latin.woff2\n";
 		};
 		0A1B2C3D0000000000000069 /* Copy shared files */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -1090,7 +1091,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = C95454H6ZU;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -1164,7 +1165,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = C95454H6ZU;
 				ENABLE_NS_ASSERTIONS = NO;

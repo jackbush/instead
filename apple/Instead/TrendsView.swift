@@ -20,7 +20,7 @@ struct TurnOnTrendsView: View {
             } label: {
                 IconLabel("Turn on patterns", .check)
             }
-            .buttonStyle(CutOutButtonStyle())
+            .buttonStyle(ActionButtonStyle(.primary))
         }
     }
 }
@@ -58,7 +58,7 @@ struct TrendsView: View {
 // MARK: Diversions
 
 private struct DiversionsCard: View {
-    let diversions: TrendStats.Diversions
+    let diversions: Diversions
 
     var body: some View {
         card {

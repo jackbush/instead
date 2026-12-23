@@ -12,7 +12,8 @@ import AppKit
 // Safari before the app owned them aren't lost.
 //
 // It also sends { type: "event", kind, site } for each interruption and allow,
-// which Trends keeps if it's on.
+// which Trends keeps if it's on, and { type: "betterThings" } for what the
+// patterns button says.
 class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
 
     func beginRequest(with context: NSExtensionContext) {
@@ -21,10 +22,11 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
 
         var reply: [String: Any] = [:]
         #if os(macOS)
-        // On the Mac the settings page's link opens the app through here, as
-        // following it would leave Safari with a blank tab.
-        if message?["type"] as? String == "open" {
-            reply["opened"] = NSWorkspace.shared.open(URL(string: "instead://settings")!)
+        // On the Mac the pages' links open the app through here, as following
+        // them would leave Safari with a blank tab.
+        if message?["type"] as? String == "open",
+           let link = (message?["link"] as? String).flatMap(URL.init), link.scheme == "instead" {
+            reply["opened"] = NSWorkspace.shared.open(link)
         }
         #endif
         if message?["type"] as? String == "sync" {
@@ -43,6 +45,10 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         if message?["type"] as? String == "event",
            let kind = (message?["kind"] as? String).flatMap(TrendEvent.Kind.init) {
             Trends.record(kind, .site, name: message?["site"] as? String)
+        }
+
+        if message?["type"] as? String == "betterThings" {
+            reply["text"] = Trends.events.flatMap { Diversions($0).betterThings }
         }
 
         let response = NSExtensionItem()

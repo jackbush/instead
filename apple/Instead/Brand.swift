@@ -1,5 +1,6 @@
 import CoreText
 import SwiftUI
+import WidgetKit
 
 /// The colours for one launch, from one random hue, as the pages pick theirs
 /// (DESIGN.md: The One Hue Rule). The values come from app.json, so they're
@@ -256,6 +257,44 @@ struct Icon: View {
     }
 }
 
+/// Instead's hand, from src/shared/icons: black with a white outline, or white
+/// with an outline in `ink` to go with dark text.
+struct HandIcon: View {
+    let size: CGFloat
+    var ink: Color?
+
+    var body: some View {
+        if let image = Self.image {
+            let hand = image
+                .resizable()
+                // Tinted Home Screens would fill the hand in with one colour.
+                .widgetAccentedRenderingMode(.fullColor)
+            Group {
+                if let ink {
+                    // Screening turns the inverted outline from black to ink
+                    // and leaves the white alone.
+                    hand
+                        .colorInvert()
+                        .overlay { ink.blendMode(.screen) }
+                        .mask { hand }
+                } else {
+                    hand
+                }
+            }
+            .frame(width: size, height: size)
+        }
+    }
+
+    private static var image: Image? {
+        guard let file = Bundle.main.path(forResource: "icon-128", ofType: "png") else { return nil }
+        #if os(macOS)
+        return NSImage(contentsOfFile: file).map(Image.init(nsImage:))
+        #else
+        return UIImage(contentsOfFile: file).map(Image.init(uiImage:))
+        #endif
+    }
+}
+
 /// The checkbox's square, which app icons and text fields share, and the app
 /// icons' ink border.
 enum Box {
@@ -264,24 +303,37 @@ enum Box {
     static let border: CGFloat = 1.5
 }
 
-/// The primary action: an ink pill with its label cut out, so the gradient
-/// shows through the letters.
-struct CutOutButtonStyle: ButtonStyle {
+/// The buttons that do what a screen is for, in the system's glass. The primary
+/// one is tinted with ink, and the secondary one is plain.
+struct ActionButtonStyle: PrimitiveButtonStyle {
+    enum Kind { case primary, secondary }
     @Environment(\.palette) private var palette
+    private let kind: Kind
+    init(_ kind: Kind) { self.kind = kind }
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        Button(role: configuration.role, action: configuration.trigger) {
+            configuration.label
+                .modifier(ActionLabel())
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 22)
+                .foregroundStyle(kind == .primary ? palette.primary : palette.ink)
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.tint(kind == .primary ? palette.ink : nil).interactive(), in: .capsule)
+    }
+}
+
+/// The type and height of a button's label, with or without a pill round it, so
+/// a link lines up with the buttons it's under.
+struct ActionLabel: ViewModifier {
+    func body(content: Content) -> some View {
+        content
             .font(Brand.text(17, .semibold, relativeTo: .headline))
             .lineLimit(1)
             .minimumScaleFactor(0.6)
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, 22)
             .padding(.vertical, 13)
-            .foregroundStyle(.black)
-            .blendMode(.destinationOut)
-            .background(Capsule().fill(palette.ink))
-            .compositingGroup()
-            .opacity(configuration.isPressed ? 0.75 : 1)
     }
 }
 
@@ -300,24 +352,6 @@ struct IconLabel: View {
             }
             Text(title).lineLimit(2).multilineTextAlignment(.center)
         }
-    }
-}
-
-/// The secondary action: the same pill as a 1.5pt ink outline.
-struct OutlineButtonStyle: ButtonStyle {
-    @Environment(\.palette) private var palette
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(Brand.text(17, .semibold, relativeTo: .headline))
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, 22)
-            .padding(.vertical, 13)
-            .foregroundStyle(palette.ink)
-            .background(Capsule().fill(palette.ink.opacity(configuration.isPressed ? 0.12 : 0)))
-            .overlay(Capsule().strokeBorder(palette.ink, lineWidth: 1.5))
     }
 }
 

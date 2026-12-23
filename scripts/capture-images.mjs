@@ -12,7 +12,7 @@
 // so an image is only replaced when the new one visibly differs from it.
 //
 // Every image is the same two pages, so the images marked `probe` (between
-// them they show the page, its "Take me to" link and the settings page) are
+// them they show the page, its "Allow" link and the settings page) are
 // rendered first. If they all look the same as before, so would the rest, and
 // the saved images are kept. Pass --all to render every image regardless, as
 // the pre-commit hook does when this script changes.
@@ -63,7 +63,7 @@ const IMAGES = [
   },
   ...SITE_SHOTS,
   { out: "website/shots/settings.jpg", page: "options.html", width: 1480, height: 1110, scale: 1, hue: 150, seed: 63, probe: true },
-  // The page as the extension shows it after a redirect: "Take me to Reddit"
+  // The page as the extension shows it after a redirect: "Allow for 15 minutes"
   // fades in five seconds after load.
   {
     out: "website/shots/take-me-to.jpg", page: "demo.html?from=https://www.reddit.com/", width: 1280, height: 800, scale: 1,
@@ -72,7 +72,7 @@ const IMAGES = [
 ];
 
 // The cover video on jackbush.github.io's projects list: the website's
-// screenshots bar the bike one, each with a "Take me to" link to a different
+// screenshots bar the bike one, each with an "Allow" link for a different
 // site, fading from one to the next and looping. It's saved in that repo,
 // next to this one unless HOMEPAGE says where, with its first frame as the
 // poster.
@@ -112,7 +112,9 @@ const tileCss = ({ textSize, nameSize, pad, gap }) => `
   body { display: flex; flex-direction: column; justify-content: center; gap: ${gap}px; padding: 0 ${pad}px; }
   main { display: contents; }
   #actions { display: none; }
-  #suggestion { align-self: auto; max-width: none; font-size: ${textSize}px; }
+  #idea { align-self: auto; }
+  #eyebrow, #tallest { display: none; }
+  #suggestion { max-width: none; font-size: ${textSize}px; }
   .tile-name {
     display: flex; align-items: center; gap: 0.08em; margin: 0;
     font: 400 ${nameSize}px/1.04 Gloock, Georgia, serif; letter-spacing: -0.02em;

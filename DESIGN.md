@@ -18,7 +18,7 @@ typography:
     letterSpacing: "-0.02em"
   display-suggestion:
     fontFamily: "Gloock, Georgia, serif"
-    fontSize: "clamp(min(2.75rem, 14vw), 9.9vw, 9rem)"
+    fontSize: "clamp(min(2.75rem, 14vw), min(9.9vw, (80dvh - 14.5rem - var(--bar, 0rem)) / 3.12), 9rem)"
     fontWeight: 400
     lineHeight: 1.04
     letterSpacing: "-0.02em"
@@ -117,7 +117,7 @@ components:
 
 Instead speaks in one large sentence on a soft gradient whose colour you have never quite seen before. Every load picks a new primary hue, every new suggestion turns it at least 30° round the wheel, and on the marketing site the hue turns a full circle between the top of the page and the bottom. Nothing in the palette is fixed: the ground, the second gradient stop and the ink are all derived from that one hue, so the system is a set of relationships rather than a set of swatches.
 
-Against that moving ground the type and controls stay deliberately few. A tall, high-contrast serif (Gloock) carries anything meant to be read from across the room; a warm grotesque (Hanken Grotesk) carries everything else. Controls are ink pills. The primary action is a pill with its label and icon cut out, so the gradient shows through the letters; the secondary is the same pill drawn as a 1.5px ink outline; a rare tertiary action is a bare text link. Density is low: one idea per viewport, generous page padding, no cards, no chrome.
+Against that moving ground the type and controls stay deliberately few. A tall, high-contrast serif (Gloock) carries anything meant to be read from across the room; a warm grotesque (Hanken Grotesk) carries everything else. Controls are pills. The primary action is ink, with its label and icon cut out on the pages, so the gradient shows through the letters; the secondary is the same pill in glass, or a 1.5px ink outline on the website; a rare tertiary action is a bare text link. Density is low: one idea per viewport, generous page padding, no cards, no chrome.
 
 The same system runs on the marketing site, the suggestion page the extension opens, settings and the privacy page. They differ only in density (settings tightens body to 16px and adds glass fields), never in palette, type or form.
 
@@ -126,7 +126,7 @@ The same system runs on the marketing site, the suggestion page the extension op
 - Full-viewport WebGL arc gradient mixed in OKLCH, dithered, behind everything.
 - Near-black ink tinted from the hue, used for all text, outlines and filled controls.
 - Gloock display at jumbo scale, line-height 1.04, -0.02em tracking.
-- Cut-out ink pills for the primary action; outlined pills for the rest; a bare text link for a tertiary way out.
+- Ink pills for the primary action; glass ones for the rest, outlined on the website; a bare text link for a tertiary way out.
 - Flat: depth only from soft ink-tinted shadows on screenshots and the save status.
 
 ## Colors
@@ -174,7 +174,7 @@ Both are self-hosted (`src/shared/fonts/fonts.css`), Latin subset. Gloock loads 
 
 ### Hierarchy
 - **Display** (400, clamp(3rem, 8.4vw, 8.5rem), 1.04): the marketing hero sentence, max 15ch, balanced wrap.
-- **Display Suggestion** (400, clamp(min(2.75rem, 14vw), 9.9vw, 9rem), 1.04): the suggestion page, max 14ch, `text-wrap: pretty`; the last two words are glued on wide screens so no word sits alone, unglued below 600px.
+- **Display Suggestion** (400, clamp(min(2.75rem, 14vw), min(9.9vw, (80dvh - 14.5rem - var(--bar, 0rem)) / 3.12), 9rem), 1.04): the suggestion page, max 14ch, `text-wrap: pretty`; the last two words are glued on wide screens so no word sits alone, unglued below 600px.
 - **Page Title** (400, clamp(min(3.15rem, 17vw), 9.9vw, 6.5rem), 1.04): the H1 of settings. Privacy's and the suggestion list's are the same without the 17vw.
 - **Headline** (400, clamp(2.5rem, 6vw, 5.5rem), 1.04): marketing section headings.
 - **Title** (400, clamp(1.75rem, 3.2vw, 2.75rem), 1.04): marketing step headings.
@@ -198,7 +198,7 @@ Links inherit ink, underline at 0.08em thickness with 0.2em offset (0.06em / 0.1
 
 One column, left-aligned, held off the edges by a single fluid page padding (clamp(1.5rem, 6vw, 6rem)). Text measures are capped in `ch` for display (14–18ch) and `rem` for body (34–44rem). Pages never centre their content.
 
-- **Suggestion page:** a two-row grid; the suggestion sits at the bottom of the first row and grows upward, the button row stays fixed 20dvh from the bottom whatever the text length. "I'm on it" (cut-out) and "Shuffle" (outline) sit side by side, stacked full-width under 600px. The "Take me to …" link appears out of flow at the right edge of the row (below them under 600px) so the buttons never move.
+- **Suggestion page:** the hand and "Instead" over the suggestion, or "Instead of …" with the name of the site it came from, then the button row, 20dvh from the bottom. The suggestion's space is as tall as the longest one, so shuffling never moves its top or the buttons. "I'm on it" (cut-out) and "Shuffle" (glass) sit side by side, and the "Allow for 15 minutes" link appears out of flow at the right edge of the row. Under 600px the three are stacked at the bottom of the page, as on the app's sheets, with space kept for the link when there'll be one, so the buttons never move. There the suggestion starts a quarter of the way down, or higher if the longest one needs it. The app's home has the same layout, and names a blocked app. A row at the top has the settings button on the right, which opens the settings in another tab. In Safari it opens the app, and there's a patterns button too. They sit as they do on the app's home: side by side on the right, then in opposite corners once patterns has a number.
 - **Marketing:** a full-viewport hero aligned to the bottom (18svh bottom padding), then sections separated by clamp(5rem, 12vw, 10rem). Two-column text/image splits collapse to one column at 720px, where the install pills go full width. Screenshots run in a horizontal scroll-snap strip that bleeds to the viewport edges.
 - **Settings and privacy:** a single text column (44rem / 38rem), sections spaced clamp(2.25rem, 5vw, 3.25rem). A subsection sits 1.75rem below the controls above it, on the same left edge, and is always shown.
 
@@ -217,21 +217,24 @@ Flat. The only depth is the gradient itself; surfaces do not stack. Two places c
 
 Round where you touch, square nowhere. Buttons and the status are full pills (999px). Fields are generously rounded (1.1rem), checkboxes softly (0.45rem), screenshots a fluid 10–16px. Every outline is 1.5px of ink, except on glass buttons, the segmented bar, checkboxes and fields, which only have the glass's own thin edge. On pills the outline is an inset box-shadow rather than a border, so an outlined pill is exactly the size of a cut-out one at any pixel ratio. The extension's invalid fields switch to a dashed 1.5px ink border.
 
-The logo mark is the Phosphor hand-palm (fill) in black with a white outline; it is the one fixed-colour element and does not take the hue, except on the Home Screen widgets.
+The logo mark is the Phosphor hand-palm (fill) in black with a white outline; it is the one fixed-colour element and does not take the hue, except on the Home Screen widgets and over the suggestion, where its outline is ink.
 
 ## Components
 
 ### Buttons
 Two pills of the same size, one cut out and one drawn, and a link. All are defined once, in `brand.css`, which every page loads.
 - **Shape:** full pill (999px), at least 2.75rem tall, 0.6em × 1.4em padding, label then a Phosphor bold icon at 1.1em, 0.4em apart. In the app, a long label drops its icon when the two don't fit on one line.
-- **Cut-out (primary):** an ink pill with the label and icon masked out, so the live gradient shows through the letters (`cutout.js` draws an SVG mask over the real, invisible label, which keeps the accessible name and size). One per group: the visitor's own browser's install link, "I'm on it", the settings page's "Done".
-- **Outline (secondary):** transparent, 1.5px inset ink ring, ink label. "Shuffle", the other browser, "Reset to defaults".
-- **Glass (the app only):** the same pill in the system's glass, for actions with no order of importance. "Connect Safari", and everything under Manage data.
-- **Link (tertiary):** no pill or padding, just the label then its icon. Hover underlines the label at 0.08em with 0.2em offset. "Take me to …".
-- **Hover:** the outline fills with a 12% ink tint; the cut-out darkens its pill (`brightness(0.7)`).
+- **Cut-out (primary, on the pages):** an ink pill with the label and icon masked out, so the live gradient shows through the letters (`cutout.js` draws an SVG mask over the real, invisible label, which keeps the accessible name and size). One per group: the visitor's own browser's install link, "I'm on it", the settings page's "Done".
+- **Tinted (primary, in the app):** the system's glass tinted with ink, with the label in the primary colour.
+- **Glass (secondary):** the same pill in plain glass with an ink label. The app uses the system's, and the extension's pages draw it. "Shuffle", "I’ve done this", "Reset to defaults".
+- **Outline (secondary, on the website):** transparent, 1.5px inset ink ring, ink label. The other browser.
+- **Glass list (the app only):** a slightly taller glass pill, for actions with no order of importance. "Connect Safari", and everything under Manage data.
+- **Round glass:** a 2.75rem circle of glass with a 1.375rem icon, or a pill when it has words, for patterns and settings. The app uses the system's glass. The suggestion page in Safari draws it, like the segmented bar.
+- **Link (tertiary):** no pill or padding, just the label then its icon. Hover underlines the label at 0.08em with 0.2em offset. "Allow for 15 minutes".
+- **Hover (mouse and trackpad only):** the outline and drawn glass get a 12% ink tint; the cut-out darkens its pill (`brightness(0.7)`).
 - **Focus:** 2px ink outline, 4px offset.
 - **Disabled:** 40% opacity.
-- **Motion:** the "Take me to …" link fades in over 400ms ease-out five seconds after load; no transition under reduced motion.
+- **Motion:** the "Allow for 15 minutes" link fades in over 400ms ease-out five seconds after load; no transition under reduced motion.
 
 ### Inputs / Fields
 - **Style:** the same glass as the segmented bar, with the same thin edge, 1.1rem radius, 0.85rem × 1.1rem padding, body type at 1.6 leading, auto-growing with no resize handle.
@@ -276,7 +279,7 @@ On both widgets the hand's outline is the colour of the word "Instead" beside it
 - **Do** keep chroma at or under 0.07 for any new derived colour.
 - **Do** set the page background to `--behind` and give the canvas a primary fallback.
 - **Do** set display text in Gloock 400 at line-height 1.04 and −0.02em tracking.
-- **Do** make exactly one action per group the cut-out pill; the others are 1.5px outlined pills of the same size, or a tertiary text link.
+- **Do** make exactly one action per group the ink pill; the others are glass pills of the same size (outlined on the website), or a tertiary text link.
 - **Do** draw pill outlines as an inset box-shadow so outlined and cut-out pills match exactly.
 - **Do** use Phosphor bold icons, inlined as SVG, coloured with `currentColor`. In the app they're in `Icons.xcassets`, and only the (i) button is Apple's own.
 - **Do** limit motion to the 280ms blur-and-fade swap and the 400ms fade, and drop both under reduced motion.

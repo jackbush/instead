@@ -47,6 +47,9 @@
       "matches": ["*://*/*"]
     }
   ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; frame-ancestors 'none'"
+  },
   "minimum_chrome_version": "121",
   "browser_specific_settings": {
     "gecko": {

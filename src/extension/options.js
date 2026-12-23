@@ -1,6 +1,6 @@
 import {
   ext, PRESETS, DEFAULT_LISTS, loadPacks, getLists, saveLists, redirectedSites,
-  normaliseSite, normaliseException, sitesWithAccess, requestAccess, syncFromApp,
+  normaliseSite, normaliseException, sitesWithAccess, requestAccess, syncFromApp, linkToApp,
   originFor, EVERY_SITE,
 } from "./settings.js";
 import { parseLines } from "./shared.js";
@@ -33,15 +33,7 @@ cutOut($("open-app"));
 // The Firefox build is the one with Gecko settings in its manifest.
 if (ext.runtime.getManifest?.().browser_specific_settings?.gecko) $("browser").textContent = "Firefox";
 
-// Following the link to the app leaves Safari on the Mac with a blank tab, so
-// the app's extension handler opens it there. On iPhone and iPad it can't, and
-// the link opens it.
-$("open-app").addEventListener("click", async (e) => {
-  e.preventDefault();
-  const { href } = e.currentTarget;
-  const reply = await ext.runtime.sendNativeMessage("application.id", { type: "open" }).catch(() => null);
-  if (!reply?.opened) location.href = href;
-});
+linkToApp($("open-app"));
 
 // A checkbox like the direct-messages one, added to `group`.
 function checkbox(group, name) {

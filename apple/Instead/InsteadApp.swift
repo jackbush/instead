@@ -42,10 +42,10 @@ struct InsteadApp: App {
         #else
         .preferredColorScheme(model.lists.appearance.colorScheme)
         #endif
-        // instead://settings, from the extension's settings page and the
-        // website's connect page.
+        // instead://settings and instead://trends, from the extension's pages
+        // and the website's connect page.
         .onOpenURL { url in
-            if url.host() == "settings" { model.path = [.settings] }
+            if let screen = url.host().flatMap(AppModel.Screen.init) { model.open(screen) }
         }
         // Settings change in Safari's Settings while the app is away.
         .onChange(of: scenePhase, initial: true) { _, phase in

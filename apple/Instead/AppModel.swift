@@ -43,10 +43,20 @@ final class AppModel {
         #endif
     }
 
-    enum Screen { case settings, trends }
+    /// The names are also the links that open them, like instead://settings.
+    enum Screen: String { case settings, trends }
 
     /// The screens open on top of home.
     var path: [Screen] = []
+    /// Whether home is offering to turn Trends on.
+    var turningOnTrends = false
+
+    /// Opens a screen over home. Trends has nothing to show until it's on, so
+    /// before that this offers to turn it on.
+    func open(_ screen: Screen) {
+        turningOnTrends = screen == .trends && trends.tracking == nil
+        path = turningOnTrends ? [] : [screen]
+    }
 
     #if os(iOS)
     /// The app or group whose block screen's "Open Instead" brought the user
@@ -154,7 +164,8 @@ final class AppModel {
             Shared.safariConnected = true
         }
         if !checked {
-            if !setUp { path = [.settings] }
+            // A link may have opened a screen while Safari was being asked.
+            if !setUp, path.isEmpty, !turningOnTrends { path = [.settings] }
             checked = true
         }
     }

@@ -69,8 +69,7 @@ struct Interstitial<Actions: View>: View {
                 Text("Read the privacy policy")
                 Icon(.arrowUpRight)
             }
-            .font(Brand.text(17, .semibold, relativeTo: .headline))
-            .padding(.vertical, 13)
+            .modifier(ActionLabel())
         }
         .buttonStyle(.plain)
     }

@@ -10,6 +10,8 @@
      and the ground. */
   --behind: var(--ink);
   --line: 1.5px;
+  --glass: rgb(255 255 255 / 0.4);
+  --glass-edge: rgb(255 255 255 / 0.7);
   /* Phosphor warning-circle (fill), for use as a mask. */
   --icon-warning: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-8,56a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm8,104a12,12,0,1,1,12-12A12,12,0,0,1,128,184Z"/></svg>');
 }
@@ -20,6 +22,8 @@
   --primary: oklab(0.27 -0.01 -0.04);
   --ink: oklab(0.92 0.01 0.03);
   --behind: var(--primary);
+  --glass: rgb(255 255 255 / 0.12);
+  --glass-edge: rgb(255 255 255 / 0.25);
 }
 
 /* Pill buttons: a label <span>, then an <svg class="icon">. An outlined
@@ -50,18 +54,24 @@
 .btn:disabled { opacity: 0.4; cursor: default; }
 
 .btn.outline { box-shadow: inset 0 0 0 var(--line) var(--ink); }
-.btn.outline:hover:not(:disabled) { background: color-mix(in oklab, var(--ink) 12%, transparent); }
+
+.btn.glass, .btn.round { background: var(--glass); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+
+/* Round glass buttons with an icon, drawn like the app's. With words after it
+   the button is a pill, whose words wrap when Page Zoom leaves no room. */
+.btn.round { min-width: 2.75rem; padding: 0; }
+.btn.round .icon { width: 1.375rem; height: 1.375rem; }
+.btn.round span:empty { display: none; }
+.btn.round:has(span:not(:empty)) { padding-inline: 1.125rem; gap: 0.5rem; font-size: 1rem; white-space: normal; }
 
 /* Link buttons (tertiary): no pill, just the label and its icon, underlined on hover. */
 .btn.link { padding-inline: 0; }
-.btn.link:hover:not(:disabled) span { text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
 
 /* Cut-out buttons (cutout.js): the label and icon are masked out of an ink
    pill, so the ground shows through them. The real label and icon stay in
    place, invisible, to size the button; the SVG pill is drawn over them.
    Hover darkens the pill. */
 .btn.cut-out { position: relative; overflow: hidden; color: transparent; }
-.btn.cut-out:hover:not(:disabled) { filter: brightness(0.7); }
 .btn.cut-out > .icon { visibility: hidden; }
 .btn.cut-out .cut {
   position: absolute;
@@ -73,6 +83,15 @@
 .btn.cut-out .pill { fill: var(--ink); }
 .btn.cut-out mask text, .btn.cut-out mask path { fill: #000; }
 .btn.cut-out mask text { font: inherit; }
+
+/* A touch screen leaves a tapped button hovered until the next tap, so only a
+   mouse or trackpad gets these. */
+@media (hover: hover) {
+  .btn.outline:hover:not(:disabled) { background: color-mix(in oklab, var(--ink) 12%, transparent); }
+  .btn:is(.glass, .round):hover:not(:disabled) { background: color-mix(in oklab, var(--ink) 12%, var(--glass)); }
+  .btn.link:hover:not(:disabled) span { text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
+  .btn.cut-out:hover:not(:disabled) { filter: brightness(0.7); }
+}
 
 /* Strips in the colour at each edge of the window, for Safari to tint its
    bars from. It only reads a solid background on the topmost element at the

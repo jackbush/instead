@@ -2,12 +2,12 @@
 
 1.2.0 is live on Chrome and Firefox. The next release is 1.3.0 for every store, Apple included, with the new gradients, the Home Screen widgets and Patterns. The iPhone app is on TestFlight.
 
-- [ ] **Block framing in the manifest** in 1.3.0. `frame-ancestors 'none'` in `content_security_policy.extension_pages` was tested in Chrome 157 and Firefox 160: it blocks framed copies and the redirect still works. `use_dynamic_url` breaks the redirect as the rules are built today, so leave it off.
+- [ ] **Jack: the copy that quotes “Take me to …”** in `website/index.html` (two places, and a screenshot's description), `website/privacy.html` (two), `store/description.txt` and `store/app-store.md`. The link says “Allow for 15 minutes” from 1.3.0. The screenshots with it need taking again (`npm run images`).
 - [ ] **Regenerate `.impeccable/design.json`**, which is older than DESIGN.md.
 
 ## iOS Safari version
 
-Built and tested in the iPhone 17 simulator (iOS 26.3): redirect, exceptions, leaving an exception page by in-page navigation, "Take me to" in its own tab only, "I'm on it" closing the tab, the first-run welcome, settings from Safari's page menu, and the Allow prompt for site access.
+Built and tested in the iPhone 17 simulator (iOS 26.3): redirect, exceptions, leaving an exception page by in-page navigation, "Allow" in its own tab only, "I'm on it" closing the tab, the first-run welcome, settings from Safari's page menu, and the Allow prompt for site access.
 
 - [ ] **Check the 15-minute let-through expiry** on Safari (`alarms`, `storage.session`). Not waited out in the simulator.
 
@@ -56,6 +56,7 @@ Decided with Jack on 2026-12-04: a native SwiftUI app; iOS 26.5 minimum; iPhone 
 - [ ] **Screen Time:** Connect Screen Time, which explains the Screen Time prompt before the first apps are chosen (check it on the iPhone: the simulator run stopped at the passcode prompt), the Family Controls picker for apps, a dark iOS-style block screen with the hand, and 15 minutes let through by "Open Instead". The block screen saves the name that the timer shows: check on the iPhone that it can, since without it the timer says "Unblocked for the next". Built, and in Release builds on iPhone and iPad (the Mac never embeds it). Jack is testing it on his iPhone for at least a week before release. Check there: an app or a group is blocked again when its 15 minutes end. Up to there, a group works in the simulator.
 - [ ] **Turn Screen Time access off and on again on the iPhone:** settings should show "Missing permissions", and the chosen apps should be blocked again once it's back.
 - [ ] **Check on the iPhone:** "Open Instead" opens the app straight from the block screen, the block screen's button names the app, and a single app's icon fills its box in settings. The simulator lists no single apps.
+- [ ] **Look at home from a real block screen on the iPhone:** "Instead of <app>" over the suggestion, and the countdown after "Allow for 15 minutes", which starts a sixth of the way down. The first was checked in the simulator with a made-up app.
 - [ ] **Check the widgets on the iPhone:** the first build has to add the App Group and iCloud to the Countdown App ID (automatic signing should). Then StandBy, a new suggestion each morning, and a pack turned off in settings. Built, and works in the simulator (iOS 26.3 and 27.2).
 - [ ] **Check the widgets on the Mac:** the first signed build has to add macOS to the Countdown App ID's profile (automatic signing should). Then add both from the desktop's Edit Widgets, try Shuffle, which should change both, turn a pack off in settings, and look at them faded behind a window. Built, and both draw in the Mac's WidgetKit Simulator in light and dark, which doesn't run the button.
 - [ ] **"I'm on it" uses `suspend`**, which isn't public API, to go to the Home Screen. If App Review rejects it, take the button off home (`leave()` in `HomeView.swift`).
@@ -75,7 +76,7 @@ Called Trends in the code (see AGENTS.md). Decided with Jack on 2026-12-23. Off 
 
 - [x] The screen, the permission sheet, both charts, export, reset, stop and the (i) sheet. Checked in the iPhone 18 Pro simulator (iOS 27.2) in light and dark, with made-up data.
 - [x] Diversions, the big number at the top.
-- [ ] **Safari:** open a site on the list, reload the page, then use "Take me to". That should be one interruption and one allow. The worker's side is tested against a stub; it hasn't been run in Safari.
+- [ ] **Safari:** open a site on the list, reload the page, then use "Allow for 15 minutes". That should be one interruption and one allow. The worker's side is tested against a stub; it hasn't been run in Safari.
 - [ ] **Block screen, on the iPhone:** check it can save the interruption, that closing and reopening a blocked app counts each time, and that an app blocked through a group is saved under its own name. If the block screen can't save, count its buttons in `ShieldActionExtension` instead.
 - [ ] **iCloud, on two devices:** events from one show on the other, a reset or stop on one clears the other, and one that was offline during a reset doesn't bring old events back.
 - [ ] **Deploy the CloudKit schema** to production in the CloudKit console. TestFlight builds use the live database, so until then their events stay on the device and the app tries again. A debug build has to have saved an event first, so the `TrendEvent` type exists. Live fields can be added to but not renamed or removed.
@@ -105,6 +106,7 @@ Mac
 - [x] Site access: Safari only grants host permissions the manifest requires (an optional request resolves true and grants nothing), so the Safari build requires every website (`build.sh`). Safari keeps the permission list from when the extension was turned on; after the manifest changed, Instead had to be turned off and on again. Checked 2026-12-04: the extension then reports every website, including sites off the list.
 - [ ] Check what a Safari user on 1.2.0 sees after updating to a build that requires every website, on iPhone and Mac. If they have to turn Instead off and on, say so in the release notes.
 - [ ] Test on this Mac: test redirect, exceptions, the settings link and site access.
+- [ ] The patterns and settings buttons on the suggestion page, in Safari on the Mac: each should open the app on its screen and leave the tab as it was. Checked in the iOS 27.2 simulator.
 
 iCloud sync
 - [x] iCloud key-value storage for the app and the extension, with `com.apple.developer.ubiquity-kvstore-identifier` set to `$(TeamIdentifierPrefix)io.github.jackbush.instead`.

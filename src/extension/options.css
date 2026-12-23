@@ -2,17 +2,15 @@
 [hidden] { display: none !important; }
 
 :root {
-  /* --primary, --secondary, --ink and --line are in brand.css. */
+  /* --primary, --secondary, --ink, --line and the glass are in brand.css. */
   --pad: clamp(1.5rem, 6vw, 6rem);
   --plain: #fff;
   --shadow: var(--ink);
-  --glass: rgb(255 255 255 / 0.4);
-  --glass-edge: rgb(255 255 255 / 0.7);
   --check-gap: 0.85rem; /* between checkboxes, in a grid or stacked */
   --font: "Hanken Grotesk", system-ui, sans-serif;
 }
 
-:root.dark { --plain: #000; --shadow: #000; --glass: rgb(255 255 255 / 0.12); --glass-edge: rgb(255 255 255 / 0.25); }
+:root.dark { --plain: #000; --shadow: #000; }
 
 * { box-sizing: border-box; }
 
@@ -153,7 +151,9 @@ section + section { margin-top: clamp(2.25rem, 5vw, 3.25rem); }
   font-weight: 600;
   text-align: center;
 }
-.segment:hover input:not(:checked, :disabled) + span { background: color-mix(in oklab, var(--ink) 12%, transparent); }
+@media (hover: hover) {
+  .segment:hover input:not(:checked, :disabled) + span { background: color-mix(in oklab, var(--ink) 12%, transparent); }
+}
 .segment input:checked + span { background: var(--ink); color: var(--primary); }
 /* Inside the segment, since the bar crops anything outside it. */
 .segment input:focus-visible + span::after {
@@ -243,7 +243,9 @@ b, .note code { font-weight: 800; }
   text-wrap: pretty;
 }
 .banner .btn { flex: none; min-height: 2.25rem; padding: 0 1.1rem; font-size: 0.95rem; background: var(--plain); }
-.banner .btn:hover { background: color-mix(in oklab, var(--plain) 85%, var(--ink)); }
+@media (hover: hover) {
+  .banner .btn:hover { background: color-mix(in oklab, var(--plain) 85%, var(--ink)); }
+}
 .banner .btn:focus-visible { outline-color: var(--plain); }
 /* Narrower than any phone, so only with Page Zoom: the button goes under the
    text, and the banner scrolls away because it's tall enough to cover the page. */

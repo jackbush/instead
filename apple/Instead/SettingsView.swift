@@ -140,7 +140,7 @@ struct BrokenButton: View {
                 }
             }
         }
-        .buttonStyle(CutOutButtonStyle())
+        .buttonStyle(ActionButtonStyle(.primary))
     }
 
     private var title: some View { Text("Missing permissions") }

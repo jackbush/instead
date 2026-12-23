@@ -12,3 +12,10 @@
 
 ## Spelling
 - UK spelling everywhere people read: suggestions, pack labels, the app, the website, store text and docs. Jack tried US spelling and hated it, so don't suggest it. "Practise" is the verb and "practice" the noun.
+
+## Safari's address for the extension
+- Safari gives the extension a new address (`safari-web-extension://…`) each time it launches, so nothing saved can hold it. Saved redirect rules do, and `worker.js` rewrites them at launch. `extensionPath` in a rule avoids the address but escapes the `?`, so it can't carry the link.
+- Test blocked links with Safari closed as well as open: `xcrun simctl terminate <device> com.apple.mobilesafari`, then `openurl`.
+
+## Hover on touch screens
+- iOS keeps a tapped button in its `:hover` style until the next tap somewhere else, which shows when someone comes back from the app. Every `:hover` style goes inside `@media (hover: hover)`. Test a button that leaves the page by coming back to it.
