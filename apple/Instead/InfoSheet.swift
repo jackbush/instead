@@ -49,36 +49,43 @@ struct PageTitle: View {
 
     var body: some View {
         Text(title)
-            .font(Brand.display(56))
-            // Any bigger and a long word breaks in two on a narrow iPhone.
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .displayText(56)
             .accessibilityAddTraits(.isHeader)
     }
 }
 
 extension View {
     /// A sheet's bar: a close button in the top right corner, over text that
-    /// blurs as it scrolls under.
+    /// blurs as it scrolls under. It caps the sheet's text size too.
     func sheetBar(dismiss: DismissAction) -> some View {
         // The default style can draw a line under the bar.
-        scrollEdgeEffectStyle(.soft, for: .top)
+        cappedTextSize()
+            .scrollEdgeEffectStyle(.soft, for: .top)
             #if os(macOS)
             // As far from the top as from the right.
             .pageBar(top: Brand.columnSide, bottom: 0) {
                 Spacer()
-                Button("Close", systemImage: "xmark", role: .close) { dismiss() }
-                    .labelStyle(.iconOnly)
-                    .font(.system(size: 16, weight: .semibold))
+                CloseButton(dismiss: dismiss)
                     .buttonStyle(RoundButtonStyle())
                     .keyboardShortcut(.cancelAction)
             }
             #else
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(role: .close) { dismiss() }
-                }
+                ToolbarItem(placement: .topBarTrailing) { CloseButton(dismiss: dismiss) }
             }
             #endif
+    }
+}
+
+/// iOS draws its own close and back buttons in black or white, whatever the
+/// tint, so the app has its own.
+private struct CloseButton: View {
+    @Environment(\.palette) private var palette
+    let dismiss: DismissAction
+
+    var body: some View {
+        Button { dismiss() } label: { Icon(.x, fixed: 20).foregroundStyle(palette.ink) }
+            .accessibilityLabel("Close")
     }
 }
 

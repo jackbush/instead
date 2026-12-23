@@ -28,7 +28,7 @@ struct Palette: Codable, Equatable {
     }
 
     /// Another hue at least 30° round the wheel, either way, as the redirect
-    /// page's "Suggest something else" moves.
+    /// page's "Shuffle" moves.
     func next() -> Palette {
         let count = AppData.bundled.hues.count
         let far = (0..<count).filter { abs($0 - degree) >= 30 && count - abs($0 - degree) >= 30 }
@@ -112,6 +112,18 @@ enum Brand {
 }
 
 extension View {
+    /// Text grows to a little over twice the usual size. Past that a line only
+    /// has room for a word or two. Sheets don't inherit it from the window, so
+    /// they set it too.
+    func cappedTextSize() -> some View { dynamicTypeSize(...DynamicTypeSize.accessibility3) }
+
+    /// Gloock at a size that's big to begin with, so it stops growing at the
+    /// largest ordinary text size. Any bigger and a long word breaks in two on a
+    /// narrow iPhone.
+    func displayText(_ size: CGFloat) -> some View {
+        font(Brand.display(size)).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
     /// Brand's column: its width, then the page's margins.
     func column(top: CGFloat = Brand.columnTop) -> some View {
         frame(maxWidth: Brand.columnWidth, alignment: .leading)
@@ -273,6 +285,24 @@ struct CutOutButtonStyle: ButtonStyle {
     }
 }
 
+/// A button's words with an icon after them. The icon goes when the two don't
+/// fit on one line, so big text has the whole width before it wraps.
+struct IconLabel: View {
+    let title: LocalizedStringKey
+    let icon: ImageResource
+    init(_ title: LocalizedStringKey, _ icon: ImageResource) { self.title = title; self.icon = icon }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                Text(title)
+                Icon(icon)
+            }
+            Text(title).lineLimit(2).multilineTextAlignment(.center)
+        }
+    }
+}
+
 /// The secondary action: the same pill as a 1.5pt ink outline.
 struct OutlineButtonStyle: ButtonStyle {
     @Environment(\.palette) private var palette
@@ -310,6 +340,7 @@ struct GlassPillButtonStyle: PrimitiveButtonStyle {
 /// A round glass button, the size of the ones the toolbar makes, or a pill as
 /// tall when its label is wide.
 struct RoundButtonStyle: PrimitiveButtonStyle {
+    @Environment(\.palette) private var palette
     #if os(iOS)
     private static let size: CGFloat = 44
     #else
@@ -319,6 +350,7 @@ struct RoundButtonStyle: PrimitiveButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button(role: configuration.role, action: configuration.trigger) {
             configuration.label
+                .foregroundStyle(palette.ink)
                 .frame(minWidth: Self.size)
                 .frame(height: Self.size)
                 .contentShape(.capsule)
@@ -376,8 +408,8 @@ struct SegmentedBar<Value: Hashable>: View {
                         .minimumScaleFactor(0.5)
                         .foregroundStyle(chosen ? palette.plain : palette.ink)
                         .padding(.horizontal, 4)
-                        .padding(.vertical, 13)
-                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .frame(maxWidth: .infinity, minHeight: 44) // Apple's minimum to tap
                         .background(chosen ? palette.ink : .clear)
                         .overlay(alignment: .leading) {
                             if option.value != options.first?.value {

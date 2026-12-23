@@ -66,7 +66,7 @@ private struct ShownSuggestion: Codable {
 }
 
 struct ShuffleSuggestion: AppIntent {
-    static let title: LocalizedStringResource = "Suggest something else"
+    static let title: LocalizedStringResource = "Shuffle"
     static let isDiscoverable = false
 
     func perform() async throws -> some IntentResult {
@@ -152,7 +152,7 @@ private struct SuggestionWidgetView: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Suggest something else")
+                .accessibilityLabel("Shuffle")
             }
             Spacer(minLength: 0)
             Text(shown.deck.current)

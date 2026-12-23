@@ -6,6 +6,9 @@ final class TrendStore {
     private(set) var tracking = Trends.tracking
     private(set) var events: [TrendEvent] = []
 
+    /// Nil while it's off.
+    var stats: TrendStats? { tracking.map { TrendStats(events: events, since: $0.since) } }
+
     private let log = TrendLog()
     private var last: Task<Void, Never>?
 

@@ -12,10 +12,7 @@ struct AllowLink: View {
 
     var body: some View {
         Button(action: allow) {
-            HStack(spacing: 8) {
-                Text("Allow \(ScreenTime.name(of: blocked) ?? "it") for \(ScreenTime.letThroughMinutes) minutes")
-                Icon(.arrowRight)
-            }
+            IconLabel("Allow for \(ScreenTime.letThroughMinutes) minutes", .arrowRight)
             .font(Brand.text(17, .semibold, relativeTo: .headline))
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -53,7 +50,7 @@ struct UnblockedCountdown: View {
                 Text(ScreenTime.name(of: blocked).map { "\($0) unblocked for the next" } ?? "Unblocked for the next")
                     .font(Brand.text(19))
                 Text(timerInterval: range, countsDown: true)
-                    .font(Brand.display(88))
+                    .displayText(88)
                     .monospacedDigit()
             }
         }

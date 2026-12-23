@@ -1,6 +1,6 @@
 # App copy
 
-Claude's drafts of every new string in the app, for Jack to rewrite. Strings the app shares with the extension's settings page (section titles, help lines, placeholders, "Suggest something else") aren't listed: change them there and here together.
+Claude's drafts of every new string in the app, for Jack to rewrite. Strings the app shares with the extension's settings page (section titles, help lines, placeholders, "Shuffle") aren't listed: change them there and here together.
 
 ## Connect Safari
 
@@ -31,10 +31,12 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Where | Draft |
 | --- | --- |
 | Settings button, for VoiceOver | Settings |
-| Trends button, for VoiceOver | Trends |
-| Added to it when the button has its black dot, for VoiceOver | Something isn’t working |
+| Patterns button, from 2 diversions up | <number> better things to do |
+| The same, for VoiceOver | Patterns |
+| Settings button, with its dot, until Safari or an app is set up | Finish setting up |
+| Settings button, with its dot, when Safari or Screen Time access is lost | Missing permissions |
 | Primary button | I’m on it |
-| Button back to it from settings and trends, Mac | Home |
+| Button back to it from settings and patterns, Mac | Home |
 
 ## Settings
 
@@ -44,35 +46,41 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Last section’s title | Appearance |
 | Its options | Auto, Light, Dark |
 
-## Turn on trends (opened by the Trends button until Trends is on)
+## Turn on patterns (opened by the Patterns button until Patterns is on)
 
 | Where | Draft |
 | --- | --- |
-| Title | Turn on trends |
+| Title | Turn on patterns |
 | Intro | Instead is completely private, but you can opt in to tracking your own data. It’ll be stored in your iCloud, you’re in control of it, and we’ll never see it. |
-| Primary button | Track my trends |
+| Primary button | Turn on patterns |
 | Link at the bottom (the same as on Connect Safari) | Read the privacy policy |
 
-## Trends
+## Patterns
 
 | Where | Draft |
 | --- | --- |
-| Title | Trends |
-| First card, and its choices | Averages: Daily, Weekly |
-| Second card, and its choices | History: Week, Month, All |
-| Key beside each title | Impulses, Visits |
+| Title | Patterns |
+| First card | Diversions |
+| Under its number | <number>% success in the last 7 days |
+| The same, after a week without any | No impulses in the last 7 days |
+| Second card, and its choices | Averages: Daily, Weekly |
+| Third card, and its choices | History: Week, Month, All |
+| Key beside each chart’s title | Impulses, Visits |
+| In the middle of each chart, before there’s any data | No data yet |
 | Each chart, for VoiceOver | Chart |
+| Under the Averages chart | <number>% diverted on average |
+| The same, for VoiceOver | <number>% average successful diversions |
 | Each point, for VoiceOver | <time>: impulses <number>, visits <number> |
 | Last section’s title | Manage data |
 | Its text | You’re in control of this data. It’s all stored in your iCloud, and we never see it. |
 | Round (i) button, for VoiceOver | How your data works |
-| Buttons | Export and Reset side by side, then Stop tracking usage |
-| The exported file | Instead trends 26-12-23.csv, with the day’s date |
+| Buttons | Export and Reset side by side, or stacked when the text is big, then Turn off patterns |
+| The exported file | Instead patterns 26-12-23.csv, with the day’s date |
 | Its columns | time, event (interruption or allow), type (site or app), name, device |
 | Reset alert | Reset all data? This deletes all your data, on every device, and starts again from now. It can’t be undone. |
 | Its buttons | Reset, Cancel |
-| Stop alert | Stop tracking usage? This deletes all your data, on every device. It can’t be undone. |
-| Its buttons | Stop and delete, Cancel |
+| Turn off alert | Turn off patterns? This deletes all your data, on every device. It can’t be undone. |
+| Its buttons | Turn off and delete, Cancel |
 
 ## Your data (opened by the round (i) beside Manage data)
 
@@ -82,7 +90,7 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | What’s saved | The site or app, and when you tried to open it / Whether you went there anyway / Which kind of device you were on |
 | Under that | It never saves which page you were going to. |
 | What’s counted | Sites in Safari / Apps you’ve blocked on iPhone and iPad / Every device that’s signed in to your iCloud and has Instead |
-| What isn’t | Instead in Chrome, Firefox or any other browser / Private windows in Safari / Anything from before you turned on trends |
+| What isn’t | Instead in Chrome, Firefox or any other browser / Private windows in Safari / Anything from before you turned on patterns |
 | Where it’s kept | On your devices and in your own iCloud, where we can’t see it. If you’re not signed in to iCloud, it stays on this device. |
 | Under that | Each device sends its data when you open Instead on it, so the others can be a bit behind. |
 
@@ -91,8 +99,8 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Where | Draft |
 | --- | --- |
 | Button, before Safari is first connected | Connect Safari |
-| Black button, Instead turned off in Safari | Instead is off in Safari |
-| Black button, website access taken away | Instead can’t see every website |
+| Black button, Instead turned off in Safari | Missing permissions |
+| Black button, website access taken away | Missing permissions |
 
 ## Apps to block (iPhone and iPad)
 
@@ -102,7 +110,7 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Button, before any apps are chosen | Connect apps |
 | Button, after that | Choose apps |
 | Remove button, for VoiceOver | Remove |
-| Black button, Screen Time access turned off | Screen Time access is off |
+| Black button, Screen Time access turned off | Missing permissions |
 | Screen Time refused, on Connect Screen Time | Screen Time didn’t let Instead in. Check Screen Time is on in Settings, then try again. |
 
 ## Connect Screen Time (iPhone and iPad, before choosing apps for the first time or once access is turned off)
@@ -129,8 +137,7 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 
 | Where | Draft |
 | --- | --- |
-| Link, after five seconds | Allow <app or group name> for 15 minutes |
-| The link without a name | Allow it for 15 minutes |
+| Link, after five seconds | Allow for 15 minutes |
 | Above the countdown, once let through | <app or group name> unblocked for the next |
 | The same without a name | Unblocked for the next |
 

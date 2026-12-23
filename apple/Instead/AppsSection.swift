@@ -18,7 +18,7 @@ struct AppsSection: View {
         @Bindable var model = model
         section("Apps to block") {
             if model.appsUnblocked {
-                BrokenButton("Screen Time access is off") { askingAccess = true }
+                BrokenButton() { askingAccess = true }
             } else {
                 if model.hasApps {
                     VStack(alignment: .leading, spacing: 14) {

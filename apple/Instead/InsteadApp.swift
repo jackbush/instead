@@ -31,6 +31,7 @@ struct InsteadApp: App {
             }
         }
         .environment(model)
+        .cappedTextSize()
         .modifier(PaletteInScheme(palette: palette, appearance: model.lists.appearance))
         #if os(macOS)
         // preferredColorScheme leaves SwiftUI on the last scheme it was given

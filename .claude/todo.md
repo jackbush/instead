@@ -1,6 +1,6 @@
 # Todo
 
-1.2.0 is live on Chrome and Firefox. The next release is 1.2.3 for every store, Apple included, with the new gradients, the Home Screen widgets and Trends. The iPhone app is on TestFlight.
+1.2.0 is live on Chrome and Firefox. The next release is 1.2.3 for every store, Apple included, with the new gradients, the Home Screen widgets and Patterns. The iPhone app is on TestFlight.
 
 - [ ] **Block framing in the manifest** in 1.3.0. `frame-ancestors 'none'` in `content_security_policy.extension_pages` was tested in Chrome 157 and Firefox 160: it blocks framed copies and the redirect still works. `use_dynamic_url` breaks the redirect as the rules are built today, so leave it off.
 - [ ] **Regenerate `.impeccable/design.json`**, which is older than DESIGN.md.
@@ -53,8 +53,8 @@ Decided with Jack on 2026-12-04: a native SwiftUI app; iOS 26.5 minimum; iPhone 
 - [ ] **"All Websites" is called "Other Websites"** in Settings, because Safari lists `jackbush.github.io` by itself for the connect page. Allowing Other Websites allows both. Fix step 2 in `InstallView.swift`, `apple/COPY.md` and the review notes in `store/app-store.md`.
 - [x] **Settings in the app:** sites, always allowed, suggestions, and apps (iPhone and iPad). They're kept in an App Group. The extension fetches them through its native handler whenever it wakes and copies them into `storage.sync`, so the rest of the extension doesn't change.
 - [ ] **Safari's settings page on iOS** shows the access banner and Allow button and links to the app for everything else. Built, not yet seen in Safari.
-- [ ] **Screen Time:** Connect Screen Time, which explains the Screen Time prompt before the first apps are chosen (check it on the iPhone: the simulator run stopped at the passcode prompt), the Family Controls picker for apps, a dark iOS-style block screen with the hand, and 15 minutes let through by "Open Instead". The block screen saves the name that "Allow …" and the timer show: check on the iPhone that it can, since without it they say "Allow it" and "Unblocked for the next". Built, and in Release builds on iPhone and iPad (the Mac never embeds it). Jack is testing it on his iPhone for at least a week before release. Check there: an app or a group is blocked again when its 15 minutes end. Up to there, a group works in the simulator.
-- [ ] **Turn Screen Time access off and on again on the iPhone:** settings should show "Screen Time access is off", and the chosen apps should be blocked again once it's back.
+- [ ] **Screen Time:** Connect Screen Time, which explains the Screen Time prompt before the first apps are chosen (check it on the iPhone: the simulator run stopped at the passcode prompt), the Family Controls picker for apps, a dark iOS-style block screen with the hand, and 15 minutes let through by "Open Instead". The block screen saves the name that the timer shows: check on the iPhone that it can, since without it the timer says "Unblocked for the next". Built, and in Release builds on iPhone and iPad (the Mac never embeds it). Jack is testing it on his iPhone for at least a week before release. Check there: an app or a group is blocked again when its 15 minutes end. Up to there, a group works in the simulator.
+- [ ] **Turn Screen Time access off and on again on the iPhone:** settings should show "Missing permissions", and the chosen apps should be blocked again once it's back.
 - [ ] **Check on the iPhone:** "Open Instead" opens the app straight from the block screen, the block screen's button names the app, and a single app's icon fills its box in settings. The simulator lists no single apps.
 - [ ] **Check the widgets on the iPhone:** the first build has to add the App Group and iCloud to the Countdown App ID (automatic signing should). Then StandBy, a new suggestion each morning, and a pack turned off in settings. Built, and works in the simulator (iOS 26.3 and 27.2).
 - [ ] **"I'm on it" uses `suspend`**, which isn't public API, to go to the Home Screen. If App Review rejects it, take the button off home (`leave()` in `HomeView.swift`).
@@ -66,17 +66,18 @@ Decided with Jack on 2026-12-04: a native SwiftUI app; iOS 26.5 minimum; iPhone 
 - [x] **Family Controls (Distribution):** granted on 2026-12-04 and ticked on all four App IDs. The `SCREEN_TIME` flag is gone; Screen Time is built for iOS only, by platform.
 - [ ] **Jack rewrites the app's new copy.** Every new string is listed in `apple/COPY.md`.
 
-### Trends
+### Patterns
 
-Decided with Jack on 2026-12-23. Off until the user turns it on. Each interruption and allow is one event in a log, with its time, site or app, and device, so a chart by site or app can come later. The extensions leave events in the App Group's inbox (`Trends.record`), the app collects them and swaps them with the user's private CloudKit database (`TrendLog`), and `TrendStats` does the sums. Whether it's on, and which log is current, is in iCloud key-value storage with the settings.
+Called Trends in the code (see AGENTS.md). Decided with Jack on 2026-12-23. Off until the user turns it on. Each interruption and allow is one event in a log, with its time, site or app, and device, so a chart by site or app can come later. The extensions leave events in the App Group's inbox (`Trends.record`), the app collects them and swaps them with the user's private CloudKit database (`TrendLog`), and `TrendStats` does the sums. Whether it's on, and which log is current, is in iCloud key-value storage with the settings.
 
 - [x] The screen, the permission sheet, both charts, export, reset, stop and the (i) sheet. Checked in the iPhone 18 Pro simulator (iOS 27.2) in light and dark, with made-up data.
+- [x] Diversions, the big number at the top.
 - [ ] **Safari:** open a site on the list, reload the page, then use "Take me to". That should be one interruption and one allow. The worker's side is tested against a stub; it hasn't been run in Safari.
 - [ ] **Block screen, on the iPhone:** check it can save the interruption, that closing and reopening a blocked app counts each time, and that an app blocked through a group is saved under its own name. If the block screen can't save, count its buttons in `ShieldActionExtension` instead.
 - [ ] **iCloud, on two devices:** events from one show on the other, a reset or stop on one clears the other, and one that was offline during a reset doesn't bring old events back.
 - [ ] **Deploy the CloudKit schema** to production in the CloudKit console. TestFlight builds use the live database, so until then their events stay on the device and the app tries again. A debug build has to have saved an event first, so the `TrendEvent` type exists. Live fields can be added to but not renamed or removed.
-- [x] **privacy.html** describes Trends.
-- [ ] **Look at Trends** on the Mac (built, not opened) and with very large text.
+- [x] **privacy.html** describes Patterns.
+- [ ] **Look at Patterns** on the Mac (built, not opened) and with very large text.
 
 ### Mac version and iCloud settings sync
 

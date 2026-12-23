@@ -26,8 +26,7 @@ struct SettingsView: View {
                     section("Sites to use less") {
                         switch model.safari {
                         case .notSetUp: AddButton("Connect Safari") { connectingSafari = true }
-                        case .turnedOff: BrokenButton("Instead is off in Safari") { connectingSafari = true }
-                        case .noAccess: BrokenButton("Instead can’t see every website") { connectingSafari = true }
+                        case .turnedOff, .noAccess: BrokenButton() { connectingSafari = true }
                         case .connected: sites
                         }
                     }
@@ -64,8 +63,7 @@ struct SettingsView: View {
             // Every suggestion under its pack's label, like src/page/list.html.
             InfoSheet(title: "Every suggestion") {
                 ForEach(model.data.packs, id: \.name) { pack in
-                    section(pack.label) {
-                        if pack.name == model.data.night.pack { HelpText(model.data.night.note) }
+                    section(pack.label, help: pack.name == model.data.night.pack ? model.data.night.note : nil) {
                         BulletList(pack.items.map(AppData.plainText))
                     }
                 }
@@ -120,38 +118,54 @@ struct AddButton: View {
     }
 }
 
-/// In place of a section's controls when its access has been lost: what's
-/// wrong, and the way to fix it.
+/// In place of a section's controls when its access has been lost. The sheet it
+/// opens says what's wrong and how to fix it.
 struct BrokenButton: View {
-    let title: LocalizedStringKey
     let action: () -> Void
-    init(_ title: LocalizedStringKey, action: @escaping () -> Void) { self.title = title; self.action = action }
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
-                Icon(.warningCircle)
-                Text(title)
-                Spacer(minLength: 0)
-                Icon(.caretRight)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    Icon(.warningCircle)
+                    title
+                    Spacer(minLength: 0)
+                    Icon(.caretRight)
+                }
+                // Big text goes onto a second line rather than shrinking.
+                HStack(spacing: 8) {
+                    Icon(.warningCircle)
+                    title.lineLimit(2).multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                }
             }
         }
         .buttonStyle(CutOutButtonStyle())
     }
+
+    private var title: some View { Text("Missing permissions") }
 }
 
 /// A settings section: a heading, with any accessory at the far end of its
-/// line, then its controls.
-func section<Content: View>(_ title: String, accessory: some View = EmptyView(), @ViewBuilder content: () -> Content) -> some View {
+/// line, then its controls. Help sits close under the heading it explains, and
+/// further from the controls.
+func section<Content: View>(_ title: String, help: String? = nil, accessory: some View = EmptyView(), @ViewBuilder content: () -> Content) -> some View {
     VStack(alignment: .leading, spacing: 14) {
-        HStack {
-            Text(title)
-                .font(Brand.text(26, .bold, relativeTo: .title2))
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 0)
-            accessory
+        VStack(alignment: .leading, spacing: 2) {
+            sectionHeading(title, accessory: accessory)
+            if let help { HelpText(help).padding(.bottom, 10) }
         }
         content()
+    }
+}
+
+func sectionHeading(_ title: String, accessory: some View = EmptyView()) -> some View {
+    HStack {
+        Text(title)
+            .font(Brand.text(26, .bold, relativeTo: .title2))
+            .accessibilityAddTraits(.isHeader)
+        Spacer(minLength: 0)
+        accessory
     }
 }
 

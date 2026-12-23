@@ -45,7 +45,7 @@ Make it work for you
 • Pick the kinds of suggestion you like, and add your own.
 
 What about my data?
-There's no account and no analytics. Safari asks you to allow every website, because it won't let Instead ask for one at a time, but Instead only acts on the sites on your list. Your settings are kept in your own iCloud account, so your devices have the same ones, and I can't see them. The list of apps you block stays on that device. Trends is off until you turn it on, and what it saves goes in your iCloud too. The code is open source under the MIT licence.
+There's no account and no analytics. Safari asks you to allow every website, because it won't let Instead ask for one at a time, but Instead only acts on the sites on your list. Your settings are kept in your own iCloud account, so your devices have the same ones, and I can't see them. The list of apps you block stays on that device. Patterns is off until you turn it on, and what it saves goes in your iCloud too. The code is open source under the MIT licence.
 
 You pay once. There's no subscription and no ads.
 ```
@@ -56,7 +56,7 @@ The first App Store release has no "What's New" field, so this is for TestFlight
 
 ```
 • Home Screen widgets, in colour and in black and white. Try the shuffle button, and light and dark mode.
-• Trends, the button beside the cog. Turn it on, use your phone for a few days, then see when you get interrupted most.
+• Patterns, the button beside the cog. Turn it on, use your phone for a few days, then see when you get interrupted most.
 • The app opens on settings the first time, and on a suggestion after that, with settings behind the cog.
 • If Safari or Screen Time access gets turned off, the cog has a black dot and settings show how to fix it.
 • "I'm on it" takes you to the Home Screen.
@@ -78,7 +78,7 @@ To see it work, open reddit.com in Safari. Instead's suggestion page shows in it
 
 To block apps on iPhone or iPad, open the app's settings, tap Connect apps, allow Screen Time and pick an app. Then open that app from the Home Screen.
 
-Trends, the chart button beside the cog, is off until you turn it on. What it saves stays on the device and in the user's private iCloud database, which we can't read.
+Patterns, the chart button beside the cog, is off until you turn it on. What it saves stays on the device and in the user's private iCloud database, which we can't read.
 
 There's no account or sign-in.
 ```

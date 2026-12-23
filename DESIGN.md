@@ -185,6 +185,8 @@ Both are self-hosted (`src/shared/fonts/fonts.css`), Latin subset. Gloock loads 
 - **Label** (600, clamp(1rem, 1.6vw, 1.25rem), 1.2): buttons, nav links, status.
 - **Strong** (800): every bold run in body copy. The marketing hero's site name uses it too.
 
+In the app, text grows with the device's text size up to iOS's third accessibility size, a little over twice the usual. Gloock is big to begin with, so it stops at the largest ordinary size, about 1.2 times.
+
 Links inherit ink, underline at 0.08em thickness with 0.2em offset (0.06em / 0.1em inside display text).
 
 ### Named Rules
@@ -196,7 +198,7 @@ Links inherit ink, underline at 0.08em thickness with 0.2em offset (0.06em / 0.1
 
 One column, left-aligned, held off the edges by a single fluid page padding (clamp(1.5rem, 6vw, 6rem)). Text measures are capped in `ch` for display (14–18ch) and `rem` for body (34–44rem). Pages never centre their content.
 
-- **Suggestion page:** a two-row grid; the suggestion sits at the bottom of the first row and grows upward, the button row stays fixed 20dvh from the bottom whatever the text length. "I'm on it" (cut-out) and "Suggest something else" (outline) sit side by side, stacked full-width under 600px. The "Take me to …" link appears out of flow at the right edge of the row (below them under 600px) so the buttons never move.
+- **Suggestion page:** a two-row grid; the suggestion sits at the bottom of the first row and grows upward, the button row stays fixed 20dvh from the bottom whatever the text length. "I'm on it" (cut-out) and "Shuffle" (outline) sit side by side, stacked full-width under 600px. The "Take me to …" link appears out of flow at the right edge of the row (below them under 600px) so the buttons never move.
 - **Marketing:** a full-viewport hero aligned to the bottom (18svh bottom padding), then sections separated by clamp(5rem, 12vw, 10rem). Two-column text/image splits collapse to one column at 720px, where the install pills go full width. Screenshots run in a horizontal scroll-snap strip that bleeds to the viewport edges.
 - **Settings and privacy:** a single text column (44rem / 38rem), sections spaced clamp(2.25rem, 5vw, 3.25rem). A subsection sits 1.75rem below the controls above it, on the same left edge, and is always shown.
 
@@ -221,9 +223,9 @@ The logo mark is the Phosphor hand-palm (fill) in black with a white outline; it
 
 ### Buttons
 Two pills of the same size, one cut out and one drawn, and a link. All are defined once, in `brand.css`, which every page loads.
-- **Shape:** full pill (999px), at least 2.75rem tall, 0.6em × 1.4em padding, label then a Phosphor bold icon at 1.1em, 0.4em apart.
+- **Shape:** full pill (999px), at least 2.75rem tall, 0.6em × 1.4em padding, label then a Phosphor bold icon at 1.1em, 0.4em apart. In the app, a long label drops its icon when the two don't fit on one line.
 - **Cut-out (primary):** an ink pill with the label and icon masked out, so the live gradient shows through the letters (`cutout.js` draws an SVG mask over the real, invisible label, which keeps the accessible name and size). One per group: the visitor's own browser's install link, "I'm on it", the settings page's "Done".
-- **Outline (secondary):** transparent, 1.5px inset ink ring, ink label. "Suggest something else", the other browser, "Reset to defaults".
+- **Outline (secondary):** transparent, 1.5px inset ink ring, ink label. "Shuffle", the other browser, "Reset to defaults".
 - **Glass (the app only):** the same pill in the system's glass, for actions with no order of importance. "Connect Safari", and everything under Manage data.
 - **Link (tertiary):** no pill or padding, just the label then its icon. Hover underlines the label at 0.08em with 0.2em offset. "Take me to …".
 - **Hover:** the outline fills with a 12% ink tint; the cut-out darkens its pill (`brightness(0.7)`).
@@ -243,13 +245,16 @@ A drawn 1.5rem box in the same glass as the segmented bar, with the same thin ed
 ### Segmented Bar
 One choice of a few, such as Auto, Light and Dark under Appearance. A full-width glass pill with a 1px line of ink at 25% between its segments, and centred 600 labels. The chosen segment fills with ink. The app uses the system's glass. The extension draws it: white at 40% with a thin white edge, 12% in dark, and a real radio button sits invisibly over each segment.
 
+### Big Number
+The first card on the app's Patterns screen: how many impulses didn't turn into a visit, in Gloock at 120pt, with a 17pt Hanken line under it for the last seven days. The digits roll when the number changes, and it shrinks to stay on one line.
+
 ### Charts
-On the app's Trends screen, each in a glass card, with its key across from the title. Impulses are ink at 30% and visits are full ink over them, never stacked, since every visit is also an impulse. Both charts are bars: Averages shows them by hour or weekday, and History shows each day of this week or this month, or over all time a daily average for each week, then for each month once there's more than a year of data. Grid lines are ink at 20%, at whole numbers only. Time without data is blank, and nought is drawn as nought.
+Under it, each in a glass card, with its key across from the title, or under it when they don't both fit on one line. Impulses are ink at 30% and visits are full ink over them, never stacked, since every visit is also an impulse. Both charts are bars: Averages shows them by hour or weekday, and History shows each day of this week or this month, or over all time each day for the first three weeks, then a daily average for each week, then for each month once there's more than a year of data. All time is never fewer than three bars wide, so the first day sits in the right-hand third. Grid lines are ink at 20%, at whole numbers only. Averages has a dotted line at the average of each kind of bar, in that bar's colour, so it shows only faintly on the bars it crosses (visits are solid, so their line is mixed 10% towards black in dark, and 25% towards white in light). Centred under the chart, in 17pt Hanken, is the share of impulses diverted since Patterns was turned on. Time without data is blank, and nought is drawn as nought. Before there's any data at all, the grid has no numbers and says "No data yet" in the middle, in ink at 60%.
 
 ### Navigation
 Marketing only: brand (hand mark plus "Instead" in Gloock 1.75rem) on the left, a Hanken 600 "Donate" link on the right, underlined, at every width.
 
-In the app, settings and every sheet have a 56pt Gloock title at the top of the page, which scrolls with it. Settings has a back button in the top left corner, and a sheet has its close button in the top right. Text blurs as it scrolls under either. On the Mac the title bar only has the window’s name, over the gradient, and the buttons sit in a row under it. There, settings and trends slide in over home from the right edge, or fade with Reduce Motion on, and a pill with a house and “Home” takes the place of the back button. A window wider than the column keeps it in the middle.
+In the app, settings and every sheet have a 56pt Gloock title at the top of the page, which scrolls with it. On home, the patterns button sits beside the cog until there are two diversions, then moves to the top left corner with the number of them in its label. While nothing is set up or a permission is missing, the settings button has the words instead ("Finish setting up" or "Missing permissions", before the cog, with the dot), and the patterns button is just its icon, top left. Settings has a back button in the top left corner, and a sheet has its close button in the top right. Text blurs as it scrolls under either. On the Mac the title bar only has the window’s name, over the gradient, and the buttons sit in a row under it. There, settings and patterns slide in over home from the right edge, or fade with Reduce Motion on, and a pill with a house and “Home” takes the place of the back button. A window wider than the column keeps it in the middle.
 
 ### Save Status
 A fixed ink pill in the bottom-right corner, ground-coloured 600 text, with Status lift. While saving it inverts to Plain White with an ink ring.
@@ -273,7 +278,7 @@ On both widgets the hand's outline is the colour of the word "Instead" beside it
 - **Do** set display text in Gloock 400 at line-height 1.04 and −0.02em tracking.
 - **Do** make exactly one action per group the cut-out pill; the others are 1.5px outlined pills of the same size, or a tertiary text link.
 - **Do** draw pill outlines as an inset box-shadow so outlined and cut-out pills match exactly.
-- **Do** use Phosphor bold icons, inlined as SVG, coloured with `currentColor`. In the app they're in `Icons.xcassets`, and only the back, close and (i) buttons are Apple's own.
+- **Do** use Phosphor bold icons, inlined as SVG, coloured with `currentColor`. In the app they're in `Icons.xcassets`, and only the (i) button is Apple's own.
 - **Do** limit motion to the 280ms blur-and-fade swap and the 400ms fade, and drop both under reduced motion.
 
 ### Don't:
