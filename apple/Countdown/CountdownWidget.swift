@@ -1,17 +1,26 @@
-import ActivityKit
 import SwiftUI
-import UIKit
 import WidgetKit
+#if os(iOS)
+import ActivityKit
+#endif
 
 @main
 struct InsteadWidgets: WidgetBundle {
+    #if os(macOS)
+    /// UIAppFonts in Info.plist does this on iOS.
+    init() { Brand.registerFonts() }
+    #endif
+
     var body: some Widget {
         SuggestionWidget()
         MonochromeSuggestionWidget()
+        #if os(iOS)
         CountdownWidget()
+        #endif
     }
 }
 
+#if os(iOS)
 /// How long a blocked app has left before it's blocked again.
 struct CountdownWidget: Widget {
     var body: some WidgetConfiguration {
@@ -70,6 +79,7 @@ private struct Clock: View {
             .frame(width: width, alignment: .trailing)
     }
 }
+#endif
 
 /// Instead's hand, from src/shared/icons: black with a white outline, or white
 /// with an outline in `ink` to go with dark text.
@@ -78,8 +88,8 @@ struct HandIcon: View {
     var ink: Color?
 
     var body: some View {
-        if let image = Bundle.main.path(forResource: "icon-128", ofType: "png").flatMap(UIImage.init(contentsOfFile:)) {
-            let hand = Image(uiImage: image)
+        if let image = Self.image {
+            let hand = image
                 .resizable()
                 // Tinted Home Screens would fill the hand in with one colour.
                 .widgetAccentedRenderingMode(.fullColor)
@@ -97,5 +107,14 @@ struct HandIcon: View {
             }
             .frame(width: size, height: size)
         }
+    }
+
+    private static var image: Image? {
+        guard let file = Bundle.main.path(forResource: "icon-128", ofType: "png") else { return nil }
+        #if os(macOS)
+        return NSImage(contentsOfFile: file).map(Image.init(nsImage:))
+        #else
+        return UIImage(contentsOfFile: file).map(Image.init(uiImage:))
+        #endif
     }
 }

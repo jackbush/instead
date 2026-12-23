@@ -47,7 +47,7 @@ struct InstallView: View {
     #else
     private static let intro: LocalizedStringKey = "To set up Instead, turn on its extension in Settings."
     private static let turnOn: LocalizedStringKey = "Turn on the switch at the top of Instead’s page."
-    private static let allow: LocalizedStringKey = "Under Permissions, set All Websites to Allow, so Instead can see which sites you open."
+    private static let allow: LocalizedStringKey = "Under Permissions, set Other Websites to Allow, so Instead can see which sites you open."
     #endif
 }
 

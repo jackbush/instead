@@ -1,6 +1,6 @@
 # Todo
 
-1.2.0 is live on Chrome and Firefox. The next release is 1.2.3 for every store, Apple included, with the new gradients, the Home Screen widgets and Patterns. The iPhone app is on TestFlight.
+1.2.0 is live on Chrome and Firefox. The next release is 1.3.0 for every store, Apple included, with the new gradients, the Home Screen widgets and Patterns. The iPhone app is on TestFlight.
 
 - [ ] **Block framing in the manifest** in 1.3.0. `frame-ancestors 'none'` in `content_security_policy.extension_pages` was tested in Chrome 157 and Firefox 160: it blocks framed copies and the redirect still works. `use_dynamic_url` breaks the redirect as the rules are built today, so leave it off.
 - [ ] **Regenerate `.impeccable/design.json`**, which is older than DESIGN.md.
@@ -50,15 +50,18 @@ Decided with Jack on 2026-12-04: a native SwiftUI app; iOS 26.5 minimum; iPhone 
 - [x] **SwiftUI app in the brand:** the arc gradient in OKLab from a random hue (drawn with Canvas, not Metal: the Metal Toolchain isn't installed), Hanken Grotesk and Gloock, ink pills. Light and dark.
 - [x] **Connect Safari:** a sheet from settings with two steps, each ticked as Safari reports it, with the live state (`SFSafariExtensionManager`) and a button that opens Instead's page in Settings (`SFSafariSettings.openExtensionsSettings`). In the iOS 27.2 simulators it opens Instead's page on iPhone, but only the General page of Settings on iPad. Site access is reported by the extension, so it shows the last known state. The extension reports when its worker starts, when its access changes, and when the website's connect page opens, which "I’ve done this" does. The page then goes back to the app. It has to be live on the website before the app is released. The app opens on settings until Safari or an app is set up, then on home. If access is lost later, a black button in settings takes the place of that section's controls and opens its setup sheet, and home's settings button gets a black dot.
 - [ ] **Connect Safari on iPad:** check on a real iPad whether "Open Settings" opens Instead's page. If it doesn't, the steps need to say Apps → Safari → Extensions → Instead, in the app and in the review notes.
-- [ ] **"All Websites" is called "Other Websites"** in Settings, because Safari lists `jackbush.github.io` by itself for the connect page. Allowing Other Websites allows both. Fix step 2 in `InstallView.swift`, `apple/COPY.md` and the review notes in `store/app-store.md`.
+- [x] **"All Websites" is called "Other Websites"** in Settings, because Safari lists `jackbush.github.io` by itself for the connect page. Allowing Other Websites allows both.
 - [x] **Settings in the app:** sites, always allowed, suggestions, and apps (iPhone and iPad). They're kept in an App Group. The extension fetches them through its native handler whenever it wakes and copies them into `storage.sync`, so the rest of the extension doesn't change.
 - [ ] **Safari's settings page on iOS** shows the access banner and Allow button and links to the app for everything else. Built, not yet seen in Safari.
 - [ ] **Screen Time:** Connect Screen Time, which explains the Screen Time prompt before the first apps are chosen (check it on the iPhone: the simulator run stopped at the passcode prompt), the Family Controls picker for apps, a dark iOS-style block screen with the hand, and 15 minutes let through by "Open Instead". The block screen saves the name that the timer shows: check on the iPhone that it can, since without it the timer says "Unblocked for the next". Built, and in Release builds on iPhone and iPad (the Mac never embeds it). Jack is testing it on his iPhone for at least a week before release. Check there: an app or a group is blocked again when its 15 minutes end. Up to there, a group works in the simulator.
 - [ ] **Turn Screen Time access off and on again on the iPhone:** settings should show "Missing permissions", and the chosen apps should be blocked again once it's back.
 - [ ] **Check on the iPhone:** "Open Instead" opens the app straight from the block screen, the block screen's button names the app, and a single app's icon fills its box in settings. The simulator lists no single apps.
 - [ ] **Check the widgets on the iPhone:** the first build has to add the App Group and iCloud to the Countdown App ID (automatic signing should). Then StandBy, a new suggestion each morning, and a pack turned off in settings. Built, and works in the simulator (iOS 26.3 and 27.2).
+- [ ] **Check the widgets on the Mac:** the first signed build has to add macOS to the Countdown App ID's profile (automatic signing should). Then add both from the desktop's Edit Widgets, try Shuffle, which should change both, turn a pack off in settings, and look at them faded behind a window. Built, and both draw in the Mac's WidgetKit Simulator in light and dark, which doesn't run the button.
 - [ ] **"I'm on it" uses `suspend`**, which isn't public API, to go to the Home Screen. If App Review rejects it, take the button off home (`leave()` in `HomeView.swift`).
-- [ ] **Look at the new settings screen** with very large text and on the Mac: the blur under the bar on scroll, the apps list and "Every suggestion".
+- [ ] **Look at the new settings screen** on the Mac: the blur under the bar on scroll and "Every suggestion". Checked with very large text on iPhone and iPad, apart from the list of chosen apps.
+- [ ] **Larger Text in App Store Connect:** ready to tick for iPhone and iPad once the list of chosen apps has been looked at on the iPhone with the text size right up. The app passes at the largest size, and the extension's pages at 200% Page Zoom, in the iOS 27.2 simulator.
+- [ ] **"Allow" on the extension's page** said "Access wasn’t granted" without Safari asking, twice, in the iOS 27.2 simulator (iPhone SE). Check it on the iPhone. If it does the same there, the banner has to send people to Settings.
 - [x] **Sleep better:** a pack that's only suggested between 9pm and 5am, when the first two suggestions always come from it. On for everyone. Checked on the web pages and in the iOS 27.2 simulator, by night and by day.
 - [ ] **Check the widgets at night** on the iPhone: they should change to a "Sleep better" suggestion around 9pm and to another kind around 5am. Built, not seen.
 - [x] **Dark mode:** Appearance at the bottom of settings (Auto, Light, Dark; Auto to start with), in the app and the extension. It syncs with the other settings, and the suggestion page follows it. Both widgets follow the device. Checked in the iOS 27.2 simulator and the preview pages.
@@ -77,7 +80,7 @@ Called Trends in the code (see AGENTS.md). Decided with Jack on 2026-12-23. Off 
 - [ ] **iCloud, on two devices:** events from one show on the other, a reset or stop on one clears the other, and one that was offline during a reset doesn't bring old events back.
 - [ ] **Deploy the CloudKit schema** to production in the CloudKit console. TestFlight builds use the live database, so until then their events stay on the device and the app tries again. A debug build has to have saved an event first, so the `TrendEvent` type exists. Live fields can be added to but not renamed or removed.
 - [x] **privacy.html** describes Patterns.
-- [ ] **Look at Patterns** on the Mac (built, not opened) and with very large text.
+- [x] **Look at Patterns** on the Mac. Checked with made-up data on 2026-12-24, with the number on the home button.
 
 ### Mac version and iCloud settings sync
 

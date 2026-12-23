@@ -61,7 +61,9 @@
       max-width: 14ch;
       font-family: Gloock, Georgia, serif;
       font-weight: 400;
-      font-size: clamp(2.75rem, 9.9vw, 9rem);
+      /* 14vw only counts when Safari's Page Zoom makes the page very narrow. It
+         keeps the longest word in the suggestions on the screen. */
+      font-size: clamp(min(2.75rem, 14vw), 9.9vw, 9rem);
       /* Gloock's ascenders and descenders together span 1.012em; this keeps a
          hairline gap between a "g" and an "l" on the line below. */
       line-height: 1.04;

@@ -35,13 +35,14 @@ nonisolated struct TrendStats {
         self.now = now.addingTimeInterval(TimeInterval(zone.secondsFromGMT(for: now)))
     }
 
-    /// Interruptions that didn't turn into a visit, and the share of all of them
-    /// that is: over the last seven days, and since Trends was turned on. A
-    /// share is nil when there was nothing to divert.
+    /// Interruptions that didn't turn into a visit since Trends was turned on,
+    /// and the share of the last seven days' that didn't, which is nil when
+    /// there were none.
     struct Diversions {
         var total: Int
         var lastWeek: Double?
-        var average: Double?
+        /// Whether there have been any interruptions at all.
+        var started: Bool
     }
 
     var diversions: Diversions {
@@ -60,14 +61,12 @@ nonisolated struct TrendStats {
                 if let i = latest[place] { interruptions[i].visited = true }
             }
         }
-        func share(of some: [(at: Date, visited: Bool)]) -> Double? {
-            some.isEmpty ? nil : Double(some.count { !$0.visited }) / Double(some.count)
-        }
         let weekAgo = realNow.addingTimeInterval(-7 * 24 * 60 * 60)
+        let recent = interruptions.filter { $0.at > weekAgo }
         return Diversions(
             total: interruptions.count { !$0.visited },
-            lastWeek: share(of: interruptions.filter { $0.at > weekAgo }),
-            average: share(of: interruptions)
+            lastWeek: recent.isEmpty ? nil : Double(recent.count { !$0.visited }) / Double(recent.count),
+            started: !interruptions.isEmpty
         )
     }
 

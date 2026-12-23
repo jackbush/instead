@@ -34,7 +34,7 @@ export function parsePacks(text) {
 const from = 21, to = 5;
 export const NIGHT = {
   pack: "Sleep", from, to,
-  note: `Between ${from - 12}pm and ${to}am, the first suggestion always comes from here.`,
+  note: `When this is on, the first suggestion will come from here between ${from - 12}pm and ${to}am.`,
 };
 const isNight = (date) => date.getHours() >= NIGHT.from || date.getHours() < NIGHT.to;
 

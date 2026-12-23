@@ -171,11 +171,11 @@ struct HomeView: View {
     /// Whichever button has words, the two are in opposite corners.
     private var trendsOnLeft: Bool { toFix != nil || betterThings != nil }
 
-    /// What the patterns button says, once there are enough diversions to say it.
+    /// What the patterns button says, once there has been a diversion.
     /// There's no room for it beside the settings button's own words.
     private var betterThings: String? {
-        guard let total = model.trends.stats?.diversions.total, total >= 2 else { return nil }
-        return "\(total.formatted()) better things to do"
+        guard let total = model.trends.stats?.diversions.total, total > 0 else { return nil }
+        return "\(total.formatted()) better \(total == 1 ? "thing" : "things") done"
     }
 
     /// What Voice Control can call the patterns button. It goes by the label,
@@ -226,18 +226,10 @@ struct HomeView: View {
 
     @ViewBuilder private var content: some View {
         #if os(iOS)
-        ZStack(alignment: .bottom) {
-            if let blocked = model.blocked, let letThrough {
-                UnblockedCountdown(blocked: blocked.blocked, range: letThrough)
-            } else {
-                suggestion
-                if let blocked = model.blocked {
-                    AllowLink(blocked: blocked.blocked) { range in
-                        withAnimation { letThrough = range }
-                    }
-                    .id(blocked.at)
-                }
-            }
+        if let blocked = model.blocked, let letThrough {
+            UnblockedCountdown(blocked: blocked.blocked, range: letThrough)
+        } else {
+            suggestion
         }
         #else
         suggestion
@@ -245,7 +237,7 @@ struct HomeView: View {
     }
 
     private var suggestion: some View {
-        LowerColumn {
+        LowerColumn(shown: deck.current) {
             // Each suggestion is a text of its own, which fades where it stands.
             // As one text whose words change, a longer suggestion is cropped to
             // the height of the shorter one after it.
@@ -281,6 +273,15 @@ struct HomeView: View {
                 }
                 .buttonStyle(OutlineButtonStyle())
             }
+        } footer: {
+            #if os(iOS)
+            if let blocked = model.blocked {
+                AllowLink(blocked: blocked.blocked) { range in
+                    withAnimation { letThrough = range }
+                }
+                .id(blocked.at)
+            }
+            #endif
         }
     }
 

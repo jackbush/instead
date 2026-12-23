@@ -9,3 +9,6 @@
 - A new site in `PRESETS` starts unticked, always: no `default: true`, and nothing added to `host_permissions`. New host access makes Chrome turn the extension off for existing users until they accept it.
 - Check who already has the site on their list with Custom off. Making it a preset would start redirecting it, so an update has to take it off (`keepNewPresetsOff`).
 - Every list of checkboxes in settings is two columns at most. The sites have Custom last and on the left, so keep the number of sites even.
+
+## Spelling
+- UK spelling everywhere people read: suggestions, pack labels, the app, the website, store text and docs. Jack tried US spelling and hated it, so don't suggest it. "Practise" is the verb and "practice" the noun.

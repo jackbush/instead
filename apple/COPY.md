@@ -9,7 +9,7 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Title | Connect Safari |
 | Intro, iPhone and iPad | To set up Instead, turn on its extension in Settings. |
 | Step 1, iPhone and iPad | Turn on the switch at the top of Instead’s page. |
-| Step 2, iPhone and iPad | Under Permissions, set All Websites to Allow, so Instead can see which sites you open. |
+| Step 2, iPhone and iPad | Under Permissions, set Other Websites to Allow, so Instead can see which sites you open. |
 | Intro, Mac | To set up Instead, turn on its extension in Safari’s settings. |
 | Step 1, Mac | Tick the box next to Instead in the left-hand column. |
 | Step 2, Mac | Choose Always Allow on Every Website, so Instead can see which sites you open. |
@@ -32,7 +32,8 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Where | Draft |
 | --- | --- |
 | Settings button, for VoiceOver | Settings |
-| Patterns button, from 2 diversions up | <number> better things to do |
+| Patterns button, after 1 diversion | 1 better thing done |
+| Patterns button, from 2 diversions up | <number> better things done |
 | The same, for VoiceOver | Patterns |
 | The same, another name Voice Control takes | Better things done |
 | Settings button, with its dot, until Safari or an app is set up | Finish setting up |
@@ -64,15 +65,13 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | --- | --- |
 | Title | Patterns |
 | First card | Diversions |
-| Under its number | <number>% success in the last 7 days |
+| Under its number | <number>% last 7 days |
 | The same, after a week without any | No impulses in the last 7 days |
 | Second card, and its choices | Averages: Daily, Weekly |
 | Third card, and its choices | History: Week, Month, All |
 | Key beside each chart’s title | Impulses, Visits |
 | In the middle of each chart, before there’s any data | No data yet |
 | Each chart, for VoiceOver | Chart |
-| Under the Averages chart | <number>% diverted on average |
-| The same, for VoiceOver | <number>% average successful diversions |
 | Each point, for VoiceOver | <time>: impulses <number>, visits <number> |
 | Last section’s title | Manage data |
 | Its text | You’re in control of this data. It’s all stored in your iCloud, and we never see it. |
@@ -148,7 +147,7 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 
 | Where | Draft |
 | --- | --- |
-| Under "Sleep better" (`NIGHT` in `src/shared/shared.js`, which the extension's list shows too) | Between 9pm and 5am, the first suggestion always comes from here. |
+| Under "Sleep better" (`NIGHT` in `src/shared/shared.js`, which the extension's list shows too) | When this is on, the first suggestion will come from here between 9pm and 5am. |
 
 ## Countdown (Dynamic Island and Lock Screen)
 
@@ -157,7 +156,7 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Label | Blocked again in |
 | Label once time's up | Blocked again |
 
-## Widget (Home Screen)
+## Widget (Home Screen, and the desktop on the Mac)
 
 | Where | Draft |
 | --- | --- |

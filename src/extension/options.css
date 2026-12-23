@@ -47,7 +47,9 @@ h1, h2, h3 {
   letter-spacing: -0.02em;
 }
 h1 {
-  font-size: clamp(3.15rem, 9.9vw, 6.5rem);
+  /* 17vw only counts when Safari's Page Zoom makes the page very narrow. It
+     keeps "Welcome" on the screen. */
+  font-size: clamp(min(3.15rem, 17vw), 9.9vw, 6.5rem);
   line-height: 1.04;
   margin-bottom: 1rem;
 }
@@ -243,6 +245,13 @@ b, .note code { font-weight: 800; }
 .banner .btn { flex: none; min-height: 2.25rem; padding: 0 1.1rem; font-size: 0.95rem; background: var(--plain); }
 .banner .btn:hover { background: color-mix(in oklab, var(--plain) 85%, var(--ink)); }
 .banner .btn:focus-visible { outline-color: var(--plain); }
+/* Narrower than any phone, so only with Page Zoom: the button goes under the
+   text, and the banner scrolls away because it's tall enough to cover the page. */
+@media (max-width: 18rem) {
+  .banner { position: static; }
+  .banner li { flex-direction: column; align-items: flex-start; gap: 0.75rem; padding: 1rem 1.2rem; border-radius: 1.5rem; }
+  .intro-actions .btn { padding-inline: 1em; }
+}
 
 
 .intro { margin-bottom: clamp(2.5rem, 6vw, 3.75rem); }

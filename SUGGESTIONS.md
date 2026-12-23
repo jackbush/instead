@@ -22,7 +22,7 @@ How to write a line for `src/shared/suggestions.txt`. Each suggestion is the onl
 
 ## Packs
 
-Every suggestion sits in one pack, under its `# Name: Label` heading. The label is its checkbox in the settings, and sits under the heading "Instead, I’d rather": "Get in better shape". The name is what the settings save, so don't change it once it's out. Keep a pack to everyday things anyone could do; a niche interest is what Custom is for.
+Every suggestion sits in one pack, under its `# Name: Label` heading. The label is its checkbox in the settings, and sits under the heading "Instead, I’d rather": "Feel more energetic". The name is what the settings save, so don't change it once it's out. Keep a pack to everyday things anyone could do; a niche interest is what Custom is for.
 
 "Sleep better" is for the night. Its suggestions only show between 9pm and 5am, when the first two always come from it. The hours are `NIGHT` in `src/shared/shared.js`.
 

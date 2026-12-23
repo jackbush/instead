@@ -18,7 +18,7 @@ typography:
     letterSpacing: "-0.02em"
   display-suggestion:
     fontFamily: "Gloock, Georgia, serif"
-    fontSize: "clamp(2.75rem, 9.9vw, 9rem)"
+    fontSize: "clamp(min(2.75rem, 14vw), 9.9vw, 9rem)"
     fontWeight: 400
     lineHeight: 1.04
     letterSpacing: "-0.02em"
@@ -30,7 +30,7 @@ typography:
     letterSpacing: "-0.02em"
   page-title:
     fontFamily: "Gloock, Georgia, serif"
-    fontSize: "clamp(3.15rem, 9.9vw, 6.5rem)"
+    fontSize: "clamp(min(3.15rem, 17vw), 9.9vw, 6.5rem)"
     fontWeight: 400
     lineHeight: 1.04
     letterSpacing: "-0.02em"
@@ -174,8 +174,8 @@ Both are self-hosted (`src/shared/fonts/fonts.css`), Latin subset. Gloock loads 
 
 ### Hierarchy
 - **Display** (400, clamp(3rem, 8.4vw, 8.5rem), 1.04): the marketing hero sentence, max 15ch, balanced wrap.
-- **Display Suggestion** (400, clamp(2.75rem, 9.9vw, 9rem), 1.04): the suggestion page, max 14ch, `text-wrap: pretty`; the last two words are glued on wide screens so no word sits alone, unglued below 600px.
-- **Page Title** (400, clamp(3.15rem, 9.9vw, 6.5rem), 1.04): the H1 of settings and privacy.
+- **Display Suggestion** (400, clamp(min(2.75rem, 14vw), 9.9vw, 9rem), 1.04): the suggestion page, max 14ch, `text-wrap: pretty`; the last two words are glued on wide screens so no word sits alone, unglued below 600px.
+- **Page Title** (400, clamp(min(3.15rem, 17vw), 9.9vw, 6.5rem), 1.04): the H1 of settings. Privacy's and the suggestion list's are the same without the 17vw.
 - **Headline** (400, clamp(2.5rem, 6vw, 5.5rem), 1.04): marketing section headings.
 - **Title** (400, clamp(1.75rem, 3.2vw, 2.75rem), 1.04): marketing step headings.
 - **Title Small** (400, clamp(1.9rem, 4vw, 2.5rem), 1.04): section headings on settings and privacy.
@@ -185,7 +185,7 @@ Both are self-hosted (`src/shared/fonts/fonts.css`), Latin subset. Gloock loads 
 - **Label** (600, clamp(1rem, 1.6vw, 1.25rem), 1.2): buttons, nav links, status.
 - **Strong** (800): every bold run in body copy. The marketing hero's site name uses it too.
 
-In the app, text grows with the device's text size up to iOS's third accessibility size, a little over twice the usual. Gloock is big to begin with, so it stops at the largest ordinary size, about 1.2 times.
+In the app, text grows with the device's text size up to iOS's third accessibility size, a little over twice the usual. Gloock is big to begin with, so it stops at the largest ordinary size, about 1.2 times. When home doesn't fit on the screen, it scrolls. The suggestion page in Safari ignores the device's text size, but grows with Safari's Page Zoom.
 
 Links inherit ink, underline at 0.08em thickness with 0.2em offset (0.06em / 0.1em inside display text).
 
@@ -249,12 +249,12 @@ One choice of a few, such as Auto, Light and Dark under Appearance. A full-width
 The first card on the app's Patterns screen: how many impulses didn't turn into a visit, in Gloock at 120pt, with a 17pt Hanken line under it for the last seven days. The digits roll when the number changes, and it shrinks to stay on one line.
 
 ### Charts
-Under it, each in a glass card, with its key across from the title, or under it when they don't both fit on one line. Impulses are ink at 30% and visits are full ink over them, never stacked, since every visit is also an impulse. Both charts are bars: Averages shows them by hour or weekday, and History shows each day of this week or this month, or over all time each day for the first three weeks, then a daily average for each week, then for each month once there's more than a year of data. All time is never fewer than three bars wide, so the first day sits in the right-hand third. Grid lines are ink at 20%, at whole numbers only. Averages has a dotted line at the average of each kind of bar, in that bar's colour, so it shows only faintly on the bars it crosses (visits are solid, so their line is mixed 10% towards black in dark, and 25% towards white in light). Centred under the chart, in 17pt Hanken, is the share of impulses diverted since Patterns was turned on. Time without data is blank, and nought is drawn as nought. Before there's any data at all, the grid has no numbers and says "No data yet" in the middle, in ink at 60%.
+Under it, each in a glass card, with its key across from the title, or under it when they don't both fit on one line. Impulses are ink at 30% and visits are full ink over them, never stacked, since every visit is also an impulse. Both charts are bars: Averages shows them by hour or weekday, and History shows each day of this week or this month, or over all time each day for the first three weeks, then a daily average for each week, then for each month once there's more than a year of data. All time is never fewer than three bars wide, so the first day sits in the right-hand third. Grid lines are ink at 20%, at whole numbers only. Time without data is blank, and nought is drawn as nought. Before there's any data at all, the grid has no numbers and says "No data yet" in the middle, in ink at 60%.
 
 ### Navigation
 Marketing only: brand (hand mark plus "Instead" in Gloock 1.75rem) on the left, a Hanken 600 "Donate" link on the right, underlined, at every width.
 
-In the app, settings and every sheet have a 56pt Gloock title at the top of the page, which scrolls with it. On home, the patterns button sits beside the cog until there are two diversions, then moves to the top left corner with the number of them in its label. While nothing is set up or a permission is missing, the settings button has the words instead ("Finish setting up" or "Missing permissions", before the cog, with the dot), and the patterns button is just its icon, top left. Settings has a back button in the top left corner, and a sheet has its close button in the top right. Text blurs as it scrolls under either. On the Mac the title bar only has the window’s name, over the gradient, and the buttons sit in a row under it. There, settings and patterns slide in over home from the right edge, or fade with Reduce Motion on, and a pill with a house and “Home” takes the place of the back button. A window wider than the column keeps it in the middle.
+In the app, settings and every sheet have a 56pt Gloock title at the top of the page, which scrolls with it. On home, the patterns button sits beside the cog until the first diversion, then moves to the top left corner with the number of them in its label. While nothing is set up or a permission is missing, the settings button has the words instead ("Finish setting up" or "Missing permissions", before the cog, with the dot), and the patterns button is just its icon, top left. Settings has a back button in the top left corner, and a sheet has its close button in the top right. Text blurs as it scrolls under either. On the Mac the title bar only has the window’s name, over the gradient, and the buttons sit in a row under it. There, settings and patterns slide in over home from the right edge, or fade with Reduce Motion on, and a pill with a house and “Home” takes the place of the back button. A window wider than the column keeps it in the middle.
 
 ### Save Status
 A fixed ink pill in the bottom-right corner, ground-coloured 600 text, with Status lift. While saving it inverts to Plain White with an ink ring.
@@ -263,7 +263,7 @@ A fixed ink pill in the bottom-right corner, ground-coloured 600 text, with Stat
 The marketing hero swaps its "You were about to open …" line and its suggestion every 4.2s with one transition: blur to 6px and fade out over 280ms ease-out, replace, then reverse. On phones the sentence keeps room for four lines and sits at the bottom of it, so the description and buttons below never move as it changes length. The hero section has a fixed accessible name, so the cycling text never renames it. Under reduced motion the hero shows one sentence that never cycles, and smooth scrolling is off.
 
 ### Home Screen Widget
-iPhone and iPad, small, medium and large. The hand, "Instead" in Gloock and a round shuffle button across the top, and the suggestion in Gloock at the bottom left, over the gradient. Shuffling changes the suggestion and the hue, and so do a new day and the night pack starting and ending. It follows the device's light and dark mode. The button is drawn to look like glass (white at 40%, or 15% in dark, with a thin white edge), because the system's glass doesn't draw in widgets. On clear and tinted Home Screens and in StandBy, iOS takes the gradient away and the text is white.
+iPhone, iPad and Mac (on the desktop and in Notification Centre), small, medium and large. The hand, "Instead" in Gloock and a round shuffle button across the top, and the suggestion in Gloock at the bottom left, over the gradient. Shuffling changes the suggestion and the hue, and so do a new day and the night pack starting and ending. It follows the device's light and dark mode. The button is drawn to look like glass (white at 40%, or 15% in dark, with a thin white edge), because the system's glass doesn't draw in widgets. On clear and tinted Home Screens and in StandBy, iOS takes the gradient away and the text is white.
 
 A second widget shows the same suggestion in black and white: black on white in light mode and white on black in dark, with no gradient and no hue. Shuffling either one changes both.
 

@@ -24,7 +24,7 @@ You need Node 22 or later and `zip`. There's nothing to install.
 | `preview` | Serves the extension's pages at [localhost:8001/options.html](http://localhost:8001/options.html?welcome), without redirecting anything |
 | `serve` | Builds the website and serves it at [localhost:8000](http://localhost:8000) |
 | `test` | Runs the unit tests |
-| `lint` | Checks the Firefox build (use Node 24.15 if you're on 24, earlier ones crash) |
+| `lint` | Checks the Firefox build |
 | `e2e` | Tests the extension in [Chrome for Testing](https://developer.chrome.com/blog/chrome-for-testing/), with its path in `CHROME_FOR_TESTING` |
 | `images` | Re-renders the website, store and README images, using Chrome and ffmpeg |
 

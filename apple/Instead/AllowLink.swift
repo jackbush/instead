@@ -17,7 +17,6 @@ struct AllowLink: View {
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .foregroundStyle(palette.ink)
-            .padding(.horizontal, Brand.columnSide)
             .padding(.vertical, 13)
         }
         .disabled(!offered)
@@ -45,7 +44,7 @@ struct UnblockedCountdown: View {
     let range: ClosedRange<Date>
 
     var body: some View {
-        LowerColumn {
+        LowerColumn(shown: "") {
             VStack(alignment: .leading, spacing: 12) {
                 Text(ScreenTime.name(of: blocked).map { "\($0) unblocked for the next" } ?? "Unblocked for the next")
                     .font(Brand.text(19))
@@ -53,7 +52,7 @@ struct UnblockedCountdown: View {
                     .displayText(88)
                     .monospacedDigit()
             }
-        }
+        } footer: {}
     }
 }
 #endif

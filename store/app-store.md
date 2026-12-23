@@ -1,6 +1,6 @@
 # App Store text
 
-Claude's drafts for 1.2.3, for Jack to rewrite. Each block pastes into the field it's named after in App Store Connect. The name is "Instead: Do Something Real".
+Claude's drafts for 1.3.0, for Jack to rewrite. Each block pastes into the field it's named after in App Store Connect. The name is "Instead: Do Something Real".
 
 ## Subtitle (30 characters)
 
@@ -36,7 +36,7 @@ Apps too
 On iPhone and iPad, choose the apps to block, or a whole group like Social. When you open one, a screen says it's blocked and offers to open Instead, which gives you a suggestion. If you still want the app, wait five seconds and allow it for 15 minutes.
 
 On your Home Screen
-Add the widget on iPhone or iPad for a new suggestion each day. The shuffle button gives you another. It comes in colour, or in black and white to go with light and dark mode.
+Add the widget on iPhone, iPad or Mac for a new suggestion each day. The shuffle button gives you another. It comes in colour, or in black and white to go with light and dark mode.
 
 Make it work for you
 • Choose the sites you want to use less. Facebook, Instagram, Reddit, TikTok, YouTube, Twitter/X and LinkedIn to begin with, or any site you add.
@@ -55,7 +55,7 @@ You pay once. There's no subscription and no ads.
 The first App Store release has no "What's New" field, so this is for TestFlight.
 
 ```
-• Home Screen widgets, in colour and in black and white. Try the shuffle button, and light and dark mode.
+• Widgets for the Home Screen and the Mac's desktop, in colour and in black and white. Try the shuffle button, and light and dark mode.
 • Patterns, the button beside the cog. Turn it on, use your phone for a few days, then see when you get interrupted most.
 • The app opens on settings the first time, and on a suggestion after that, with settings behind the cog.
 • If Safari or Screen Time access gets turned off, the cog has a black dot and settings show how to fix it.
@@ -71,7 +71,7 @@ Instead is a Safari extension with an app for its settings. To turn it on:
 
 1. Open the app, tap Connect Safari, then Open Settings.
 2. Turn on the switch at the top of Instead's page.
-3. Under Permissions, set All Websites to Allow.
+3. Under Permissions, set Other Websites to Allow.
 4. Go back to the app and tap "I've done this". Safari opens a page that brings you back to the app.
 
 To see it work, open reddit.com in Safari. Instead's suggestion page shows in its place.

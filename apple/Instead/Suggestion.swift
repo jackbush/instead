@@ -34,22 +34,38 @@ struct SuggestionDeck: Codable {
 }
 
 /// Brand's column, ending a fifth of the way up the screen, as on the redirect
-/// page.
-struct LowerColumn<Content: View>: View {
+/// page. A footer goes in the space below, at the bottom of the screen. When they
+/// don't all fit, the column scrolls.
+struct LowerColumn<Content: View, Footer: View>: View {
     @Environment(\.palette) private var palette
+    @State private var position = ScrollPosition(edge: .top)
+    /// Goes back to the top when this changes.
+    let shown: String
     @ViewBuilder let content: Content
+    @ViewBuilder let footer: Footer
 
     var body: some View {
         GeometryReader { geometry in
-            VStack(alignment: .leading, spacing: 40) {
-                Spacer(minLength: 0)
-                content
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    Spacer(minLength: 24)
+                    VStack(alignment: .leading, spacing: 40) { content }
+                        // Scrolls rather than cutting the suggestion short to fit.
+                        .fixedSize(horizontal: false, vertical: true)
+                    // The stack keeps the space when there's no footer.
+                    ZStack { footer }
+                        .frame(maxWidth: .infinity, minHeight: geometry.size.height * 0.2, alignment: .bottom)
+                }
+                .foregroundStyle(palette.ink)
+                .frame(maxWidth: Brand.columnWidth, alignment: .leading)
+                .padding(.horizontal, Brand.columnSide)
+                .frame(maxWidth: .infinity, minHeight: geometry.size.height)
             }
-            .foregroundStyle(palette.ink)
-            .frame(maxWidth: Brand.columnWidth, alignment: .leading)
-            .padding(.horizontal, Brand.columnSide)
-            .padding(.bottom, geometry.size.height * 0.2)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .scrollPosition($position)
+            .scrollBounceBehavior(.basedOnSize)
+            // The default style can draw a line under the bar.
+            .scrollEdgeEffectStyle(.soft, for: .top)
         }
+        .onChange(of: shown) { withAnimation { position.scrollTo(edge: .top) } }
     }
 }

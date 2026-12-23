@@ -2,8 +2,9 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-/// A suggestion on the Home Screen, with a button that shuffles to another. It
-/// follows the device's light and dark mode, whatever Appearance is set to.
+/// A suggestion on the Home Screen, or the Mac's desktop, with a button that
+/// shuffles to another. It follows the device's light and dark mode, whatever
+/// Appearance is set to.
 struct SuggestionWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "suggestion", provider: SuggestionProvider()) { entry in
@@ -27,8 +28,8 @@ struct MonochromeSuggestionWidget: Widget {
     }
 }
 
-/// What the widgets are showing. It's kept in the App Group because iOS redraws
-/// them whenever it likes, and only a shuffle, a new day, or night
+/// What the widgets are showing. It's kept in the App Group because the system
+/// redraws them whenever it likes, and only a shuffle, a new day, or night
 /// beginning or ending should change it.
 private struct ShownSuggestion: Codable {
     var deck: SuggestionDeck
@@ -72,7 +73,7 @@ struct ShuffleSuggestion: AppIntent {
     func perform() async throws -> some IntentResult {
         var shown = ShownSuggestion.current()
         shown.change { $0.deal() }
-        // iOS only reloads the widget that was tapped.
+        // The system only reloads the widget that was tapped.
         WidgetCenter.shared.reloadAllTimelines()
         return .result()
     }

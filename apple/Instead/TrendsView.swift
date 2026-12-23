@@ -69,8 +69,10 @@ private struct DiversionsCard: View {
                     .tracking(-2.4)
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
-                    // Digits don't use the room Gloock leaves for tails and accents.
-                    .padding(.vertical, -20)
+                    // Digits don't use the room Gloock leaves for tails and accents,
+                    // but the comma in a thousand needs some of it.
+                    .padding(.top, -20)
+                    .padding(.bottom, -12)
                     .contentTransition(.numericText(value: Double(diversions.total)))
                     .animation(.default, value: diversions.total)
                 if let summary { Text(summary).font(Brand.text(17)) }
@@ -81,9 +83,9 @@ private struct DiversionsCard: View {
 
     /// Nothing until the first interruption.
     private var summary: String? {
-        guard diversions.average != nil else { return nil }
+        guard diversions.started else { return nil }
         guard let lastWeek = diversions.lastWeek else { return "No impulses in the last 7 days" }
-        return "\(percent(lastWeek)) success in the last 7 days"
+        return "\(percent(lastWeek)) last 7 days"
     }
 }
 
@@ -99,17 +101,9 @@ private struct AveragesCard: View {
     var body: some View {
         ChartCard(title: "Averages") {
             SegmentedBar(options: [(.daily, "Daily"), (.weekly, "Weekly")], selection: $average)
-            let success = stats.diversions.average
             switch average {
-            case .daily: TrendChart(empty: stats.events.isEmpty, slots: stats.averages(average), averageLines: success != nil, labelEvery: 6, format: .dateTime.hour())
-            case .weekly: TrendChart(empty: stats.events.isEmpty, slots: stats.averages(average), averageLines: success != nil, labelEvery: 1, format: .weekday(at: textSize), spoken: .dateTime.weekday(.wide))
-            }
-            if let success {
-                Text("\(percent(success)) diverted on average")
-                    .font(Brand.text(17))
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityLabel("\(percent(success)) average successful diversions")
+            case .daily: TrendChart(empty: stats.events.isEmpty, slots: stats.averages(average), labelEvery: 6, format: .dateTime.hour())
+            case .weekly: TrendChart(empty: stats.events.isEmpty, slots: stats.averages(average), labelEvery: 1, format: .weekday(at: textSize), spoken: .dateTime.weekday(.wide))
             }
         }
     }
@@ -199,8 +193,6 @@ private struct TrendChart: View {
     /// these slots.
     let empty: Bool
     let slots: [TrendStats.Slot]
-    /// Dotted lines at the average of each kind of bar.
-    var averageLines = false
     /// Labels count on from the first slot, or back from the latest.
     var labelsEndAtLatest = false
     let labelEvery: Int
@@ -217,13 +209,6 @@ private struct TrendChart: View {
             }
             ForEach(slots.indices, id: \.self) { i in
                 if let value = slots[i].allows { bar(i, value, "Visits", palette.ink) }
-            }
-            if averageLines, let impulses = mean(\.interruptions), let visits = mean(\.allows) {
-                averageLine(impulses, "Impulses", palette.ink.opacity(0.3))
-                // Impulses are see-through, so their dots build up over their
-                // bars. Visits are solid, so theirs need a shade of their own,
-                // and more of it in light, where ink is nearly black.
-                averageLine(visits, "Visits", palette.ink.mix(with: palette.plain, by: palette.dark ? 0.1 : 0.25))
             }
             // An axis label only ever starts at its point. This sits
             // under the middle of it.
@@ -254,19 +239,6 @@ private struct TrendChart: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Chart")
         .accessibilityValue(empty ? "No data yet" : slots.filter { $0.interruptions != nil }.map(described).formatted())
-    }
-
-    /// The average of the bars there are.
-    private func mean(_ value: KeyPath<TrendStats.Slot, Double?>) -> Double? {
-        let values = slots.compactMap { $0[keyPath: value] }
-        return values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
-    }
-
-    private func averageLine(_ value: Double, _ name: String, _ colour: Color) -> some ChartContent {
-        RuleMark(y: .value(name, value))
-            .foregroundStyle(colour)
-            // A dash of next to nothing with round ends is a dot.
-            .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0.01, 5]))
     }
 
     /// From nought rather than stacked: the allowed ones are some of the
