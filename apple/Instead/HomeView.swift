@@ -40,13 +40,34 @@ struct HomeView: View {
             // Once the app is let through, or the user is on it, this suggestion
             // has done its job. It changes out of sight, for next time.
             .onChange(of: scenePhase) { _, phase in
-                guard phase == .background, leaving || letThrough != nil else { return }
+                if phase == .active { refreshDeck() }
+                guard phase == .background else { return }
+                guard leaving || letThrough != nil else { return reopenAtNight() }
                 leaving = false
                 letThrough = nil
                 model.closeBlocked()
-                deck.deal()
+                deck.open()
+            }
+            #else
+            // The scene stays active while another app is in front.
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                refreshDeck()
+                reopenAtNight()
             }
             #endif
+    }
+
+    /// Night may have begun or ended while the app was away.
+    private func refreshDeck() {
+        let suggestions = model.data.suggestions(for: model.lists)
+        if suggestions != deck.suggestions { deck = SuggestionDeck(suggestions) }
+    }
+
+    /// At night the app always opens on one of the openers, so if it was left
+    /// on another suggestion, that changes.
+    private func reopenAtNight() {
+        let openers = deck.suggestions.openers
+        if !openers.isEmpty, !openers.contains(deck.current) { deck.open() }
     }
 
     #if os(macOS)

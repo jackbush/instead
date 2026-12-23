@@ -15,13 +15,14 @@ const ext = [globalThis.browser, globalThis.chrome].find((api) => api?.runtime?.
 const framed = top !== self;
 
 // The shared helpers (src/shared/shared.js).
-let shuffle, parsePacks, suggestionsFor, parseLinks;
+let shuffle, parsePacks, suggestionsFor, openersFor, parseLinks;
 const shared = import("./shared.js")
-  .then((m) => ({ shuffle, parsePacks, suggestionsFor, parseLinks } = m));
+  .then((m) => ({ shuffle, parsePacks, suggestionsFor, openersFor, parseLinks } = m));
 
 // The bundled packs less the ones the extension's settings turn off, plus the
 // user's own; on the website, every pack. One line of its own if that fails:
-// the page always has a suggestion.
+// the page always has a suggestion. `openers` are the ones the first two
+// come from, if there are any.
 async function loadSuggestions() {
   let choices = {};
   try {
@@ -33,7 +34,7 @@ async function loadSuggestions() {
     if (response.ok) packs = parsePacks(await response.text());
   } catch {}
   const lines = suggestionsFor(packs, choices);
-  return lines.length ? lines : ["Go for a run"];
+  return { lines: lines.length ? lines : ["Go for a run"], openers: openersFor(packs, choices) };
 }
 
 // The line as text and links (see parseLinks). With `glue`, the last two words
@@ -188,7 +189,11 @@ if (!ext) {
   });
 }
 
-shared.then(loadSuggestions).then((list) => {
-  suggestions = list;
+shared.then(loadSuggestions).then(({ lines, openers }) => {
+  suggestions = lines;
+  if (openers.length) {
+    const first = shuffle([...openers]).slice(0, 2).map((line) => suggestions.indexOf(line));
+    deck = [...first, ...shuffle(suggestions.map((_, i) => i).filter((i) => !first.includes(i)))];
+  }
   show();
 });

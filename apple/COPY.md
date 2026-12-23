@@ -134,6 +134,12 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Above the countdown, once let through | <app or group name> unblocked for the next |
 | The same without a name | Unblocked for the next |
 
+## Every suggestion
+
+| Where | Draft |
+| --- | --- |
+| Under "Sleep better" (`NIGHT` in `src/shared/shared.js`, which the extension's list shows too) | Between 9pm and 5am, the first suggestion always comes from here. |
+
 ## Countdown (Dynamic Island and Lock Screen)
 
 | Where | Draft |

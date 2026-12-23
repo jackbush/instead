@@ -1,13 +1,13 @@
 // list.html: every bundled suggestion, under its pack's label.
 
-import { parsePacks, parseLinks } from "./shared.js";
+import { parsePacks, parseLinks, NIGHT } from "./shared.js";
 
 paintBackground(document.getElementById("bg"));
 
 const el = (tag, props) => Object.assign(document.createElement(tag), props);
 
 const text = await (await fetch("suggestions.txt")).text();
-document.getElementById("packs").replaceChildren(...parsePacks(text).map(({ label, items }) => {
+document.getElementById("packs").replaceChildren(...parsePacks(text).map(({ name, label, items }) => {
   const section = el("section");
   const list = el("ul");
   list.append(...items.map((line) => {
@@ -15,6 +15,8 @@ document.getElementById("packs").replaceChildren(...parsePacks(text).map(({ labe
     li.append(...parseLinks(line).map((s) => typeof s === "string" ? s : el("a", { href: s.href, textContent: s.text })));
     return li;
   }));
-  section.append(el("h2", { textContent: label }), list);
+  section.append(el("h2", { textContent: label }));
+  if (name === NIGHT.pack) section.append(el("p", { textContent: NIGHT.note }));
+  section.append(list);
   return section;
 }));

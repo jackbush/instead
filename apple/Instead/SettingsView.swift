@@ -64,7 +64,10 @@ struct SettingsView: View {
             // Every suggestion under its pack's label, like src/page/list.html.
             InfoSheet(title: "Every suggestion") {
                 ForEach(model.data.packs, id: \.name) { pack in
-                    section(pack.label) { BulletList(pack.items.map(AppData.plainText)) }
+                    section(pack.label) {
+                        if pack.name == model.data.night.pack { HelpText(model.data.night.note) }
+                        BulletList(pack.items.map(AppData.plainText))
+                    }
                 }
             }
         }
