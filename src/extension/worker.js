@@ -5,7 +5,7 @@
 
 import {
   ext, DEFAULT_SITES, loadPacks, getLists, redirectedSites, allowedPages, keepFormerNewsPreset, keepNewPresetsOff,
-  originFor, siteFor, isException, exceptionFilter, siteRegex, sitesWithAccess, syncFromApp,
+  originFor, siteFor, isException, exceptionFilter, siteRegex, sitesWithAccess, syncFromApp, recordInApp,
 } from "./settings.js";
 
 const PAGE = ext.runtime.getURL("demo.html");
@@ -95,6 +95,14 @@ async function bypass(tabId, url) {
   await ext.storage.session.set({ bypasses });
   await armAlarm(bypasses);
   await ext.tabs.update(tabId, { url });
+  await record("allow", url, tabId);
+}
+
+// Leaves private windows out of Trends.
+async function record(kind, url, tabId) {
+  const site = siteFor(url, redirectedSites(await getLists()));
+  if (!site || (await ext.tabs.get(tabId)).incognito) return;
+  await recordInApp(kind, site);
 }
 
 // Drops let-throughs that have expired or whose tab closed, along with any
@@ -149,6 +157,8 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!isHttp(message?.url)) return;
   if (message.type === "bypass" && sender.url?.startsWith(PAGE)) {
     serial(() => bypass(tabId, message.url));
+  } else if (message.type === "interruption" && sender.url?.startsWith(PAGE)) {
+    record("interruption", message.url, tabId).catch((e) => console.error(e));
   } else if (message.type === "check") {
     redirectFor(tabId, message.url).then(sendResponse, () => sendResponse(null));
     return true; // responds asynchronously

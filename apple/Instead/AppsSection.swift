@@ -57,8 +57,7 @@ struct AppsSection: View {
                 .labelStyle(AppLabelStyle(iconScale: iconScale))
             Spacer(minLength: 0)
             Button { withAnimation { remove() } } label: {
-                Image(systemName: "xmark")
-                    .fontWeight(.semibold)
+                Icon(.x)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }

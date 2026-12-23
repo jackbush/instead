@@ -85,6 +85,13 @@
 			remoteGlobalIDString = 0A1B2C3D0000000000000061;
 			remoteInfo = Countdown;
 		};
+		0A1B2C3D00000000000000A0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0A1B2C3D0000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0A1B2C3D0000000000000032;
+			remoteInfo = "Build dist";
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -180,6 +187,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Brand.swift,
+				Icons.xcassets,
 				Suggestion.swift,
 			);
 			target = 0A1B2C3D0000000000000061 /* Countdown */;
@@ -479,6 +487,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				0A1B2C3D00000000000000A1 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				0A1B2C3D0000000000000007 /* Shared */,
@@ -768,6 +777,11 @@
 			target = 0A1B2C3D0000000000000061 /* Countdown */;
 			targetProxy = 0A1B2C3D000000000000006F /* PBXContainerItemProxy */;
 		};
+		0A1B2C3D00000000000000A1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0A1B2C3D0000000000000032 /* Build dist */;
+			targetProxy = 0A1B2C3D00000000000000A0 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -776,10 +790,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Entitlements/ScreenTime.entitlements;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Entitlements/Shared.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Entitlements/App.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Entitlements/AppMac.entitlements;
 				"ENABLE_APP_SANDBOX[sdk=macosx*]" = YES;
 				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
+				"ENABLE_OUTGOING_NETWORK_CONNECTIONS[sdk=macosx*]" = YES;
+				"ENABLE_USER_SELECTED_FILES[sdk=macosx*]" = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Instead/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Instead;
@@ -814,10 +830,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Entitlements/ScreenTime.entitlements;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Entitlements/Shared.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Entitlements/App.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Entitlements/AppMac.entitlements;
 				"ENABLE_APP_SANDBOX[sdk=macosx*]" = YES;
 				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
+				"ENABLE_OUTGOING_NETWORK_CONNECTIONS[sdk=macosx*]" = YES;
+				"ENABLE_USER_SELECTED_FILES[sdk=macosx*]" = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Instead/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Instead;
@@ -1073,7 +1091,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = C95454H6ZU;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -1147,7 +1165,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = C95454H6ZU;
 				ENABLE_NS_ASSERTIONS = NO;

@@ -65,7 +65,7 @@ struct Interstitial<Actions: View>: View {
         Link(destination: AppModel.website.appending(path: "privacy.html")) {
             HStack(spacing: 8) {
                 Text("Read the privacy policy")
-                Image(systemName: "arrow.up.right")
+                Icon(.arrowUpRight)
             }
             .font(Brand.text(17, .semibold, relativeTo: .headline))
             .padding(.vertical, 13)
@@ -77,7 +77,7 @@ struct Interstitial<Actions: View>: View {
         Label {
             Text(step.text)
         } icon: {
-            Image(systemName: step.done ? "checkmark.circle.fill" : "circle")
+            Icon(step.done ? .checkCircle : .circle, size: 24)
         }
         .accessibilityValue(step.done ? "Done" : "Not done")
     }

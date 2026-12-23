@@ -8,10 +8,18 @@ struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Binding var palette: Palette
     @State private var deck: SuggestionDeck
+    @State private var turningOnTrends = false
     #if os(iOS)
     @Environment(\.scenePhase) private var scenePhase
     @State private var letThrough: ClosedRange<Date>?
     @State private var leaving = false
+    #endif
+
+    /// The size of the round button the toolbar makes for the others.
+    #if os(iOS)
+    private static let toolbarButton: CGFloat = 44
+    #else
+    private static let toolbarButton: CGFloat = 36
     #endif
 
     init(lists: Lists, palette: Binding<Palette>) {
@@ -26,26 +34,46 @@ struct HomeView: View {
                 .background { GradientBackground() }
                 .toolbar {
                     ToolbarItem(placement: .primaryAction) {
-                        Button { model.path = [.settings] } label: {
-                            // A Label would lose the dot: a toolbar only
-                            // takes its icon. The frame keeps the button round.
-                            ZStack(alignment: .topTrailing) {
-                                Image(systemName: "gearshape")
-                                    .frame(width: 20, height: 20)
-                                if model.broken { BrokenDot() }
-                            }
+                        Button {
+                            if model.trends.tracking == nil { turningOnTrends = true } else { model.path = [.trends] }
+                        } label: {
+                            Icon(.chartLine, fixed: 22)
                         }
+                        .accessibilityLabel("Trends")
+                    }
+                    // Without a gap the two buttons share one piece of glass.
+                    ToolbarSpacer(.fixed, placement: .primaryAction)
+                    ToolbarItem(placement: .primaryAction) {
+                        Button { model.path = [.settings] } label: {
+                            Icon(.gearSix, fixed: 22)
+                                .frame(width: Self.toolbarButton, height: Self.toolbarButton)
+                                .contentShape(.circle)
+                        }
+                        .buttonStyle(.plain)
+                        .glassEffect(.regular.interactive(), in: .circle)
+                        .overlay(alignment: .topTrailing) { if model.broken { BrokenDot() } }
                         .accessibilityLabel("Settings")
                         .accessibilityValue(model.broken ? "Something isn’t working" : "")
                     }
+                    // The toolbar's own glass clips what's on it to its shape
+                    // as it animates, and the dot sticks out.
+                    .sharedBackgroundVisibility(.hidden)
                 }
                 .navigationDestination(for: AppModel.Screen.self) { screen in
                     switch screen {
                     case .settings:
                         SettingsView()
                             .background { GradientBackground() }
+                    case .trends:
+                        TrendsView()
+                            .background { GradientBackground() }
                     }
                 }
+                .sheet(isPresented: $turningOnTrends) { TurnOnTrendsView() }
+        }
+        // Stopped, here or on another device.
+        .onChange(of: model.trends.tracking == nil) { _, off in
+            if off { model.path.removeAll { $0 == .trends } }
         }
         // The packs may have changed in settings, or on another device.
         .onChange(of: model.data.suggestions(for: model.lists)) { _, suggestions in
@@ -105,7 +133,7 @@ struct HomeView: View {
                 Button(action: leave) {
                     HStack(spacing: 8) {
                         Text("I’m on it")
-                        Image(systemName: "checkmark")
+                        Icon(.check)
                     }
                 }
                 .buttonStyle(CutOutButtonStyle())
@@ -115,7 +143,7 @@ struct HomeView: View {
                 } label: {
                     HStack(spacing: 8) {
                         Text("Suggest something else")
-                        Image(systemName: "shuffle")
+                        Icon(.shuffle)
                     }
                 }
                 .buttonStyle(OutlineButtonStyle())
@@ -146,7 +174,5 @@ private struct BrokenDot: View {
         Circle()
             .fill(palette.ink)
             .frame(width: 12, height: 12)
-            // The corner of the round button, outside its icon.
-            .offset(x: 12, y: -12)
     }
 }

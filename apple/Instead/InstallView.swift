@@ -19,7 +19,7 @@ struct InstallView: View {
             Button { model.askExtensionToReport() } label: {
                 HStack(spacing: 8) {
                     Text("I’ve done this")
-                    Image(systemName: "checkmark")
+                    Icon(.check)
                 }
             }
             .buttonStyle(OutlineButtonStyle())
@@ -62,7 +62,7 @@ struct OpenSettingsButton: View {
                 #else
                 Text("Open Settings")
                 #endif
-                Image(systemName: "gear")
+                Icon(.gearSix)
             }
         }
         .buttonStyle(CutOutButtonStyle())

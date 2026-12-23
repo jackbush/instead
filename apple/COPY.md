@@ -31,6 +31,7 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Where | Draft |
 | --- | --- |
 | Settings button, for VoiceOver | Settings |
+| Trends button, for VoiceOver | Trends |
 | Added to it when the button has its black dot, for VoiceOver | Something isn’t working |
 | Primary button | I’m on it |
 
@@ -41,6 +42,48 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Title | Settings |
 | Last section’s title | Appearance |
 | Its options | Auto, Light, Dark |
+
+## Turn on trends (opened by the Trends button until Trends is on)
+
+| Where | Draft |
+| --- | --- |
+| Title | Turn on trends |
+| Intro | Instead is completely private, but you can opt in to tracking your own data. It’ll be stored in your iCloud, you’re in control of it, and we’ll never see it. |
+| Primary button | Track my trends |
+| Link at the bottom (the same as on Connect Safari) | Read the privacy policy |
+
+## Trends
+
+| Where | Draft |
+| --- | --- |
+| Title | Trends |
+| First card, and its choices | Averages: Daily, Weekly |
+| Second card, and its choices | History: Week, Month, All |
+| Key beside each title | Impulses, Visits |
+| Each chart, for VoiceOver | Chart |
+| Each point, for VoiceOver | <time>: impulses <number>, visits <number> |
+| Last section’s title | Manage data |
+| Its text | You’re in control of this data. It’s all stored in your iCloud, and we never see it. |
+| Round (i) button, for VoiceOver | How your data works |
+| Buttons | Export and Reset side by side, then Stop tracking usage |
+| The exported file | Instead trends 26-12-23.csv, with the day’s date |
+| Its columns | time, event (interruption or allow), type (site or app), name, device |
+| Reset alert | Reset all data? This deletes all your data, on every device, and starts again from now. It can’t be undone. |
+| Its buttons | Reset, Cancel |
+| Stop alert | Stop tracking usage? This deletes all your data, on every device. It can’t be undone. |
+| Its buttons | Stop and delete, Cancel |
+
+## Your data (opened by the round (i) beside Manage data)
+
+| Where | Draft |
+| --- | --- |
+| Title | Your data |
+| What’s saved | The site or app, and when you tried to open it / Whether you went there anyway / Which kind of device you were on |
+| Under that | It never saves which page you were going to. |
+| What’s counted | Sites in Safari / Apps you’ve blocked on iPhone and iPad / Every device that’s signed in to your iCloud and has Instead |
+| What isn’t | Instead in Chrome, Firefox or any other browser / Private windows in Safari / Anything from before you turned on trends |
+| Where it’s kept | On your devices and in your own iCloud, where we can’t see it. If you’re not signed in to iCloud, it stays on this device. |
+| Under that | Each device sends its data when you open Instead on it, so the others can be a bit behind. |
 
 ## Sites to use less, when Safari isn’t connected
 

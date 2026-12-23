@@ -108,12 +108,12 @@ struct AddButton: View {
 
     var body: some View {
         Button(action: action) {
-            Label(title, systemImage: "plus")
-                .font(Brand.text(17, .semibold, relativeTo: .headline))
-                .frame(maxWidth: .infinity)
+            HStack(spacing: 8) {
+                Icon(.plus)
+                Text(title)
+            }
         }
-        .controlSize(.large)
-        .buttonStyle(.glass)
+        .buttonStyle(GlassPillButtonStyle())
     }
 }
 
@@ -127,10 +127,10 @@ struct BrokenButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Image(systemName: "exclamationmark.circle")
+                Icon(.warningCircle)
                 Text(title)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
+                Icon(.caretRight)
             }
         }
         .buttonStyle(CutOutButtonStyle())

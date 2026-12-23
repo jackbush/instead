@@ -425,12 +425,12 @@ describe("saveLists / getLists with a stub storage", () => {
     assert.deepEqual(await getLists(), DEFAULT_LISTS);
     assert.deepEqual(DEFAULT_LISTS, {
       sites: DEFAULT_SITES, otherSitesOn: false, exceptions: [], exceptionsOn: false, allowMessages: false,
-      packsOff: [], customOn: false, custom: [], appearance: "light",
+      packsOff: [], customOn: false, custom: [], appearance: "auto",
     });
   });
-  test("an appearance it doesn't know is light", async () => {
+  test("an appearance it doesn't know is auto", async () => {
     const { getLists, saveLists } = await load();
-    for (const [given, kept] of [["auto", "auto"], ["dark", "dark"], ["light", "light"], ["sepia", "light"]]) {
+    for (const [given, kept] of [["auto", "auto"], ["dark", "dark"], ["light", "light"], ["sepia", "auto"]]) {
       await saveLists({ appearance: given });
       assert.equal((await getLists()).appearance, kept);
     }
@@ -527,6 +527,14 @@ describe("syncFromApp with a stub extension", () => {
     const { syncFromApp, writes } = await load({ reply: { lists }, saved: lists });
     assert.equal(await syncFromApp(), true);
     assert.equal(writes(), 0);
+  });
+  test("tells the app about an interruption, only where there is one", async () => {
+    const safari = await load();
+    await safari.recordInApp("interruption", "reddit.com");
+    assert.deepEqual(safari.sent, [{ type: "event", kind: "interruption", site: "reddit.com" }]);
+    const chrome = await load({ permissions: ["storage"] });
+    await chrome.recordInApp("allow", "reddit.com");
+    assert.equal(chrome.sent.length, 0);
   });
   test("an app with nothing to say changes nothing", async () => {
     const { syncFromApp, writes } = await load({ reply: {} });

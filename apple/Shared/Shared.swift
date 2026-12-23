@@ -104,7 +104,7 @@ nonisolated struct Lists: Codable, Equatable {
     var packsOff: [String] = []
     var customOn = false
     var custom: [String] = []
-    var appearance = Appearance.light
+    var appearance = Appearance.auto
 
     init(sites: [String]) { self.sites = sites }
 
@@ -119,7 +119,7 @@ nonisolated struct Lists: Codable, Equatable {
         packsOff = try c.decodeIfPresent([String].self, forKey: .packsOff) ?? []
         customOn = try c.decodeIfPresent(Bool.self, forKey: .customOn) ?? false
         custom = try c.decodeIfPresent([String].self, forKey: .custom) ?? []
-        appearance = (try? c.decodeIfPresent(Appearance.self, forKey: .appearance)) ?? .light
+        if let saved = try? c.decodeIfPresent(Appearance.self, forKey: .appearance) { appearance = saved }
     }
 }
 

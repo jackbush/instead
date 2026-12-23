@@ -22,7 +22,7 @@ struct AppsAccessView: View {
             Button { Task { await ask() } } label: {
                 HStack(spacing: 8) {
                     Text("Allow access")
-                    Image(systemName: "checkmark")
+                    Icon(.check)
                 }
             }
             .buttonStyle(CutOutButtonStyle())

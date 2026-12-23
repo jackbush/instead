@@ -142,8 +142,7 @@ private struct SuggestionWidgetView: View {
                     .minimumScaleFactor(0.6)
                 Spacer(minLength: 0)
                 Button(intent: ShuffleSuggestion()) {
-                    Image(systemName: "shuffle")
-                        .font(.system(size: 13, weight: .semibold))
+                    Icon(.shuffle, fixed: 16)
                         .frame(width: 32, height: 32)
                         .background { glass }
                         .contentShape(Circle())

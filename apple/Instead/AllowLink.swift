@@ -14,7 +14,7 @@ struct AllowLink: View {
         Button(action: allow) {
             HStack(spacing: 8) {
                 Text("Allow \(ScreenTime.name(of: blocked) ?? "it") for \(ScreenTime.letThroughMinutes) minutes")
-                Image(systemName: "arrow.right")
+                Icon(.arrowRight)
             }
             .font(Brand.text(17, .semibold, relativeTo: .headline))
             .lineLimit(1)
@@ -36,6 +36,7 @@ struct AllowLink: View {
         let start = Date.now
         let end = start.addingTimeInterval(TimeInterval(ScreenTime.letThroughMinutes * 60))
         guard ScreenTime.letThrough(blocked) else { return }
+        Trends.record(.allow, .app, name: ScreenTime.app(of: blocked))
         Countdown.start(until: end, primaryRGB: palette.colours.primaryRGB, inkRGB: palette.colours.inkRGB)
         onAllowed(start...end)
     }

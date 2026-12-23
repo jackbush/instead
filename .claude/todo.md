@@ -1,6 +1,6 @@
 # Todo
 
-1.2.0 is live on Chrome and Firefox. The next release is 1.2.2 for every store, Apple included, with the new gradients and the Home Screen widgets.
+1.2.0 is live on Chrome and Firefox. The next release is 1.2.3 for every store, Apple included, with the new gradients, the Home Screen widgets and Trends.
 
 - [ ] **Block framing in the manifest** in 1.3.0. `frame-ancestors 'none'` in `content_security_policy.extension_pages` was tested in Chrome 157 and Firefox 160: it blocks framed copies and the redirect still works. `use_dynamic_url` breaks the redirect as the rules are built today, so leave it off.
 - [ ] **Regenerate `.impeccable/design.json`**, which is older than DESIGN.md.
@@ -58,10 +58,22 @@ Decided with Jack on 2026-12-04: a native SwiftUI app; iOS 26.5 minimum; iPhone 
 - [ ] **Check the widgets on the iPhone:** the first build has to add the App Group and iCloud to the Countdown App ID (automatic signing should). Then StandBy, a new suggestion each morning, and a pack turned off in settings. Built, and works in the simulator (iOS 26.3 and 27.2).
 - [ ] **"I'm on it" uses `suspend`**, which isn't public API, to go to the Home Screen. If App Review rejects it, take the button off home (`leave()` in `HomeView.swift`).
 - [ ] **Look at the new settings screen** with very large text and on the Mac: the blur under the bar on scroll, the apps list and "Every suggestion".
-- [x] **Dark mode:** Appearance at the bottom of settings (Auto, Light, Dark; Light to start with), in the app and the extension. It syncs with the other settings, and the suggestion page follows it. Both widgets follow the device. Checked in the iOS 27.2 simulator and the preview pages.
+- [x] **Dark mode:** Appearance at the bottom of settings (Auto, Light, Dark; Auto to start with), in the app and the extension. It syncs with the other settings, and the suggestion page follows it. Both widgets follow the device. Checked in the iOS 27.2 simulator and the preview pages.
 - [ ] **Check dark mode** in the Mac app (built, not opened), in the real extension in Chrome, Firefox and Safari, and on the "Unblocked for the next" countdown on the iPhone. With Dark chosen on a light iPhone, iOS still shows a white launch screen first.
 - [x] **Family Controls (Distribution):** granted on 2026-12-04 and ticked on all four App IDs. The `SCREEN_TIME` flag is gone; Screen Time is built for iOS only, by platform.
 - [ ] **Jack rewrites the app's new copy.** Every new string is listed in `apple/COPY.md`.
+
+### Trends
+
+Decided with Jack on 2026-12-23. Off until the user turns it on. Each interruption and allow is one event in a log, with its time, site or app, and device, so a chart by site or app can come later. The extensions leave events in the App Group's inbox (`Trends.record`), the app collects them and swaps them with the user's private CloudKit database (`TrendLog`), and `TrendStats` does the sums. Whether it's on, and which log is current, is in iCloud key-value storage with the settings.
+
+- [x] The screen, the permission sheet, both charts, export, reset, stop and the (i) sheet. Checked in the iPhone 18 Pro simulator (iOS 27.2) in light and dark, with made-up data.
+- [ ] **Safari:** open a site on the list, reload the page, then use "Take me to". That should be one interruption and one allow. The worker's side is tested against a stub; it hasn't been run in Safari.
+- [ ] **Block screen, on the iPhone:** check it can save the interruption, that closing and reopening a blocked app counts each time, and that an app blocked through a group is saved under its own name. If the block screen can't save, count its buttons in `ShieldActionExtension` instead.
+- [ ] **iCloud, on two devices:** events from one show on the other, a reset or stop on one clears the other, and one that was offline during a reset doesn't bring old events back.
+- [ ] **Deploy the CloudKit schema** to production in the CloudKit console. TestFlight builds use the live database, so until then their events stay on the device and the app tries again. A debug build has to have saved an event first, so the `TrendEvent` type exists. Live fields can be added to but not renamed or removed.
+- [x] **privacy.html** describes Trends.
+- [ ] **Look at Trends** on the Mac (built, not opened) and with very large text.
 
 ### Mac version and iCloud settings sync
 

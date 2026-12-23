@@ -134,7 +134,7 @@ The same system runs on the marketing site, the suggestion page the extension op
 A soft, low-chroma two-stop gradient and a near-black ink, all spun from one hue that is different every time. In dark mode the gradient is near-black and the ink is pale.
 
 ### Light and Dark
-Appearance, the last section in settings, is Auto (the device's), Light or Dark, and starts on Light. The extension's pages and the app follow it. The Home Screen widgets always follow the device, and the website is always light. Dark changes four of the params (`DARK` in `params.js`) and keeps the hue, the offsets and the cap:
+Appearance, the last section in settings, is Auto (the device's), Light or Dark, and starts on Auto. The extension's pages and the app follow it. The Home Screen widgets always follow the device, and the website is always light. Dark changes four of the params (`DARK` in `params.js`) and keeps the hue, the offsets and the cap:
 
 | | Light | Dark |
 | --- | --- | --- |
@@ -224,6 +224,7 @@ Two pills of the same size, one cut out and one drawn, and a link. All are defin
 - **Shape:** full pill (999px), at least 2.75rem tall, 0.6em × 1.4em padding, label then a Phosphor bold icon at 1.1em, 0.4em apart.
 - **Cut-out (primary):** an ink pill with the label and icon masked out, so the live gradient shows through the letters (`cutout.js` draws an SVG mask over the real, invisible label, which keeps the accessible name and size). One per group: the visitor's own browser's install link, "I'm on it", the settings page's "Done".
 - **Outline (secondary):** transparent, 1.5px inset ink ring, ink label. "Suggest something else", the other browser, "Reset to defaults".
+- **Glass (the app only):** the same pill in the system's glass, for actions with no order of importance. "Connect Safari", and everything under Manage data.
 - **Link (tertiary):** no pill or padding, just the label then its icon. Hover underlines the label at 0.08em with 0.2em offset. "Take me to …".
 - **Hover:** the outline fills with a 12% ink tint; the cut-out darkens its pill (`brightness(0.7)`).
 - **Focus:** 2px ink outline, 4px offset.
@@ -240,7 +241,10 @@ Two pills of the same size, one cut out and one drawn, and a link. All are defin
 A drawn 1.5rem box in the same glass as the segmented bar, with the same thin edge and a 0.45rem radius. Checked, it fills with ink and shows a Phosphor bold check in the ground colour. The real input sits invisibly over the box.
 
 ### Segmented Bar
-One choice of a few: Auto, Light and Dark under Appearance. A full-width glass pill with a 1px line of ink at 25% between its segments, and centred 600 labels. The chosen segment fills with ink. The app uses the system's glass. The extension draws it: white at 40% with a thin white edge, 12% in dark, and a real radio button sits invisibly over each segment.
+One choice of a few, such as Auto, Light and Dark under Appearance. A full-width glass pill with a 1px line of ink at 25% between its segments, and centred 600 labels. The chosen segment fills with ink. The app uses the system's glass. The extension draws it: white at 40% with a thin white edge, 12% in dark, and a real radio button sits invisibly over each segment.
+
+### Charts
+On the app's Trends screen, each in a glass card, with its key across from the title. Impulses are ink at 30% and visits are full ink over them, never stacked, since every visit is also an impulse. Both charts are bars: Averages shows them by hour or weekday, and History shows each day of this week or this month, or over all time a daily average for each week, then for each month once there's more than a year of data. Grid lines are ink at 20%, at whole numbers only. Time without data is blank, and nought is drawn as nought.
 
 ### Navigation
 Marketing only: brand (hand mark plus "Instead" in Gloock 1.75rem) on the left, a Hanken 600 "Donate" link on the right, underlined, at every width.
@@ -269,7 +273,7 @@ On both widgets the hand's outline is the colour of the word "Instead" beside it
 - **Do** set display text in Gloock 400 at line-height 1.04 and −0.02em tracking.
 - **Do** make exactly one action per group the cut-out pill; the others are 1.5px outlined pills of the same size, or a tertiary text link.
 - **Do** draw pill outlines as an inset box-shadow so outlined and cut-out pills match exactly.
-- **Do** use Phosphor bold icons, inlined as SVG, coloured with `currentColor`.
+- **Do** use Phosphor bold icons, inlined as SVG, coloured with `currentColor`. In the app they're in `Icons.xcassets`, and only the back, close and (i) buttons are Apple's own.
 - **Do** limit motion to the 280ms blur-and-fade swap and the 400ms fade, and drop both under reduced motion.
 
 ### Don't:

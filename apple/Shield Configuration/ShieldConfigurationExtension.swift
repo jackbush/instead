@@ -7,12 +7,12 @@ import UIKit
 class ShieldConfigurationExtension: ShieldConfigurationDataSource {
 
     override func configuration(shielding application: Application) -> ShieldConfiguration {
-        remember(application.token.map(ScreenTime.Blocked.app), application.localizedDisplayName)
+        remember(application.token.map(ScreenTime.Blocked.app), application.localizedDisplayName, app: application.localizedDisplayName)
         return shield(for: application.localizedDisplayName, canOpenInstead: true)
     }
 
     override func configuration(shielding application: Application, in category: ActivityCategory) -> ShieldConfiguration {
-        remember(category.token.map(ScreenTime.Blocked.category), category.localizedDisplayName)
+        remember(category.token.map(ScreenTime.Blocked.category), category.localizedDisplayName, app: application.localizedDisplayName)
         return shield(for: application.localizedDisplayName, canOpenInstead: true)
     }
 
@@ -25,9 +25,14 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     }
 
     /// Only a block screen is told the name of what it's blocking, so it
-    /// leaves it for the app to use if "Open Instead" is tapped.
-    private func remember(_ blocked: ScreenTime.Blocked?, _ name: String?) {
-        ScreenTime.lastShown = blocked.flatMap { blocked in name.map { .init(blocked: blocked, name: $0) } }
+    /// leaves it for the app to use if "Open Instead" is tapped. It's also the
+    /// interruption Trends counts. iOS can ask for the same screen more than
+    /// once, so the same app within ten seconds is one interruption.
+    private func remember(_ blocked: ScreenTime.Blocked?, _ name: String?, app: String?) {
+        let last = ScreenTime.lastShown
+        let again = last?.blocked == blocked && last?.app == app && last?.at.map { $0 > .now.addingTimeInterval(-10) } == true
+        if !again { Trends.record(.interruption, .app, name: app) }
+        ScreenTime.lastShown = blocked.map { .init(blocked: $0, name: name, app: app, at: again ? last?.at : .now) }
     }
 
     /// iOS tints coloured buttons and their labels, and draws a bright glass

@@ -92,7 +92,7 @@ export async function loadPacks() {
 
 export const DEFAULT_LISTS = {
   sites: DEFAULT_SITES, otherSitesOn: false, exceptions: [], exceptionsOn: false, allowMessages: false,
-  packsOff: [], customOn: false, custom: [], appearance: "light",
+  packsOff: [], customOn: false, custom: [], appearance: "auto",
 };
 
 // The saved settings, with the defaults for any that were never saved.
@@ -134,6 +134,13 @@ export async function syncFromApp() {
     await ext.storage.sync.set(clean);
   }
   return true;
+}
+
+// Tells the Instead app about an interruption or an allow, for Trends. The app
+// drops it unless the user has turned Trends on. Only Safari has the app.
+export async function recordInApp(kind, site) {
+  if (!ext.runtime.getManifest().permissions?.includes("nativeMessaging")) return;
+  await ext.runtime.sendNativeMessage("application.id", { type: "event", kind, site });
 }
 
 function cleanLists(lists) {

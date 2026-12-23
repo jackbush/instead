@@ -43,11 +43,14 @@ enum ScreenTime {
         set { save(newValue, requestKey) }
     }
 
-    /// What the last block screen was for, and its name. Only the last one is
-    /// kept, so the app never builds up a list of names.
+    /// What the last block screen was for, its name, and the name of the app it
+    /// covered, which differs when the app is blocked through its group. Only
+    /// the last one is kept here; Trends has its own log, if it's on.
     struct Shown: Codable {
         var blocked: Blocked
-        var name: String
+        var name: String?
+        var app: String?
+        var at: Date?
     }
 
     static var lastShown: Shown? {
@@ -59,6 +62,11 @@ enum ScreenTime {
     /// label for a token can't be measured, so it can't sit in a line of text.
     static func name(of blocked: Blocked) -> String? {
         lastShown.flatMap { $0.blocked == blocked ? $0.name : nil }
+    }
+
+    /// The name of the app a block screen last covered.
+    static func app(of blocked: Blocked) -> String? {
+        lastShown.flatMap { $0.blocked == blocked ? $0.app : nil }
     }
 
     /// Apps and groups let through for now, by the Device Activity that ends it.

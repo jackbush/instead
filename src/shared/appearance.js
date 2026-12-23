@@ -7,10 +7,11 @@
 
 const setAppearance = (() => {
   const KEY = "appearance";
+  const DEFAULT = "auto";
   const LIGHT = Object.fromEntries(Object.keys(DARK).map((key) => [key, params[key]]));
   const deviceDark = matchMedia("(prefers-color-scheme: dark)");
   const root = document.documentElement;
-  let appearance;
+  let appearance = DEFAULT;
 
   function apply() {
     const dark = appearance === "dark" || (appearance === "auto" && deviceDark.matches);
@@ -30,13 +31,13 @@ const setAppearance = (() => {
   const ext = [globalThis.browser, globalThis.chrome].find((api) => api?.runtime?.id);
   if (ext) {
     // The extension's storage only answers after the first paint, which would
-    // flash light, so the page starts from the last value it saw.
-    try { appearance = localStorage.getItem(KEY); } catch {}
+    // flash the wrong colours, so the page starts from the last value it saw.
+    try { appearance = localStorage.getItem(KEY) ?? DEFAULT; } catch {}
     apply();
     deviceDark.addEventListener("change", apply);
-    ext.storage.sync.get(KEY).then((saved) => set(saved[KEY] ?? "light"), () => {});
+    ext.storage.sync.get(KEY).then((saved) => set(saved[KEY] ?? DEFAULT), () => {});
     ext.storage.onChanged?.addListener((changes, area) => {
-      if (area === "sync" && changes[KEY]) set(changes[KEY].newValue ?? "light");
+      if (area === "sync" && changes[KEY]) set(changes[KEY].newValue ?? DEFAULT);
     });
   }
   return set;

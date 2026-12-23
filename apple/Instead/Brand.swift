@@ -172,6 +172,39 @@ struct Arc: Codable {
 
 // MARK: Controls
 
+/// A Phosphor icon from Icons.xcassets, in the colour of the text around it.
+/// It says nothing to VoiceOver, so a button with only an icon needs a label.
+struct Icon: View {
+    private let image: ImageResource
+    private let fixed: CGFloat?
+    @ScaledMetric private var scaled: CGFloat
+
+    /// Grows with the text size.
+    init(_ image: ImageResource, size: CGFloat = 19) {
+        self.image = image
+        fixed = nil
+        _scaled = ScaledMetric(wrappedValue: size)
+    }
+
+    /// Stays the same, for a box that does too.
+    init(_ image: ImageResource, fixed: CGFloat) {
+        self.image = image
+        self.fixed = fixed
+        _scaled = ScaledMetric(wrappedValue: fixed)
+    }
+
+    var body: some View {
+        let size = fixed ?? scaled
+        Image(image)
+            .resizable()
+            .frame(width: size, height: size)
+            // Sits on a line of text with its middle at the middle of the
+            // capitals.
+            .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + size * 0.3 }
+            .accessibilityHidden(true)
+    }
+}
+
 /// The checkbox's square, which app icons and text fields share, and the app
 /// icons' ink border.
 enum Box {
@@ -219,6 +252,22 @@ struct OutlineButtonStyle: ButtonStyle {
     }
 }
 
+/// One of a list of actions that are all as important as each other: the same
+/// pill in the system's glass.
+struct GlassPillButtonStyle: PrimitiveButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button(role: configuration.role, action: configuration.trigger) {
+            configuration.label
+                .font(Brand.text(17, .semibold, relativeTo: .headline))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity)
+        }
+        .controlSize(.large)
+        .buttonStyle(.glass)
+    }
+}
+
 /// The drawn checkbox from options.css, in glass, and filled with ink and a
 /// white tick (black in dark) when on.
 struct CheckStyle: ToggleStyle {
@@ -230,7 +279,7 @@ struct CheckStyle: ToggleStyle {
                 ZStack {
                     Box.shape.fill(configuration.isOn ? palette.ink : .clear)
                     if configuration.isOn {
-                        Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(palette.plain)
+                        Icon(.check, fixed: 16).foregroundStyle(palette.plain)
                     }
                 }
                 .frame(width: Box.size, height: Box.size)
@@ -262,11 +311,11 @@ struct SegmentedBar<Value: Hashable>: View {
                 let chosen = option.value == selection
                 Button { selection = option.value } label: {
                     Text(option.title)
-                        .font(Brand.text(17, .semibold, relativeTo: .headline))
+                        .font(Brand.text(16, .semibold, relativeTo: .headline))
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .foregroundStyle(chosen ? palette.plain : palette.ink)
-                        .padding(.horizontal, 12)
+                        .padding(.horizontal, 4)
                         .padding(.vertical, 13)
                         .frame(maxWidth: .infinity)
                         .background(chosen ? palette.ink : .clear)

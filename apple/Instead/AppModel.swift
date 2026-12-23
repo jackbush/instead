@@ -12,6 +12,7 @@ final class AppModel {
     static let website = URL(string: "https://jackbush.github.io/instead/")!
 
     let data = AppData.bundled
+    let trends = TrendStore()
 
     /// The saved settings, or the defaults. The defaults aren't saved until
     /// the user changes something, so settings already made in Safari can
@@ -30,7 +31,10 @@ final class AppModel {
         lists = Shared.lists ?? AppData.bundled.defaultLists
         // Settings saved on another device arrive while the app is open.
         NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: Shared.cloud, queue: .main) { _ in
-            Task { @MainActor in self.syncLists() }
+            Task { @MainActor in
+                self.syncLists()
+                self.trends.refresh()
+            }
         }
         #if os(iOS)
         Task {
@@ -39,7 +43,7 @@ final class AppModel {
         #endif
     }
 
-    enum Screen { case settings }
+    enum Screen { case settings, trends }
 
     /// The screens open on top of home.
     var path: [Screen] = []
@@ -120,6 +124,7 @@ final class AppModel {
 
     func refresh() async {
         syncLists()
+        trends.refresh()
         #if os(iOS)
         Task { await checkScreenTime() }
         #endif

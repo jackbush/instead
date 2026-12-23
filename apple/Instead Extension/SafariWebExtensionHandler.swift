@@ -10,6 +10,9 @@ import AppKit
 // other devices, and answers with the settings the app keeps. Until there are
 // any here or in iCloud, it adopts the extension's own, so settings made in
 // Safari before the app owned them aren't lost.
+//
+// It also sends { type: "event", kind, site } for each interruption and allow,
+// which Trends keeps if it's on.
 class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
 
     func beginRequest(with context: NSExtensionContext) {
@@ -35,6 +38,11 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             if let lists = Shared.lists, let object = Self.encode(lists) {
                 reply["lists"] = object
             }
+        }
+
+        if message?["type"] as? String == "event",
+           let kind = (message?["kind"] as? String).flatMap(TrendEvent.Kind.init) {
+            Trends.record(kind, .site, name: message?["site"] as? String)
         }
 
         let response = NSExtensionItem()
