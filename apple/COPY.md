@@ -34,6 +34,7 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Trends button, for VoiceOver | Trends |
 | Added to it when the button has its black dot, for VoiceOver | Something isn’t working |
 | Primary button | I’m on it |
+| Button back to it from settings and trends, Mac | Home |
 
 ## Settings
 

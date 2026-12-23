@@ -50,6 +50,17 @@ extension Appearance {
         case .dark: .dark
         }
     }
+
+    #if os(macOS)
+    /// The same for the whole app on the Mac.
+    var nsAppearance: NSAppearance? {
+        switch self {
+        case .auto: nil
+        case .light: NSAppearance(named: .aqua)
+        case .dark: NSAppearance(named: .darkAqua)
+        }
+    }
+    #endif
 }
 
 private struct PaletteKey: EnvironmentKey {
@@ -74,12 +85,22 @@ enum Brand {
         }
     }
 
-    /// Every screen is one column, left-aligned like the pages. On the Mac it
-    /// keeps the width of the window it opens in, however big the window gets.
     #if os(macOS)
-    static let columnWidth: CGFloat = 392
+    /// The narrowest the window goes, and the width it opens at.
+    static let windowWidth: CGFloat = 528
+    /// Narrower than the window, which shows either side of a sheet.
+    static let sheetSize = CGSize(width: 440, height: 600)
+    #endif
+
+    /// Every screen is one column, left-aligned like the pages. On the Mac it
+    /// keeps the width of the window it opens in, and stays in the middle of a
+    /// bigger one.
+    #if os(macOS)
+    static let columnWidth = windowWidth - 2 * columnSide
+    static let columnAlignment = Alignment.center
     #else
     static let columnWidth: CGFloat = 640
+    static let columnAlignment = Alignment.leading
     #endif
     static let columnSide: CGFloat = 24
     static let columnTop: CGFloat = 64
@@ -97,7 +118,7 @@ extension View {
             .padding(.horizontal, Brand.columnSide)
             .padding(.top, top)
             .padding(.bottom, Brand.columnTop)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: Brand.columnAlignment)
     }
 }
 
@@ -169,6 +190,24 @@ struct Arc: Codable {
         }
     }
 }
+
+// MARK: Bars
+
+#if os(macOS)
+extension View {
+    /// A row of buttons at the top of a page or sheet, over text that blurs as
+    /// it scrolls under. A toolbar would put them in the window's title bar, or
+    /// in a grey strip along the bottom of a sheet.
+    func pageBar(top: CGFloat = 12, bottom: CGFloat = 12, @ViewBuilder _ buttons: () -> some View) -> some View {
+        safeAreaBar(edge: .top) {
+            HStack(spacing: 8, content: buttons)
+                .padding(.horizontal, Brand.columnSide)
+                .padding(.top, top)
+                .padding(.bottom, bottom)
+        }
+    }
+}
+#endif
 
 // MARK: Controls
 
@@ -265,6 +304,27 @@ struct GlassPillButtonStyle: PrimitiveButtonStyle {
         }
         .controlSize(.large)
         .buttonStyle(.glass)
+    }
+}
+
+/// A round glass button, the size of the ones the toolbar makes, or a pill as
+/// tall when its label is wide.
+struct RoundButtonStyle: PrimitiveButtonStyle {
+    #if os(iOS)
+    private static let size: CGFloat = 44
+    #else
+    private static let size: CGFloat = 36
+    #endif
+
+    func makeBody(configuration: Configuration) -> some View {
+        Button(role: configuration.role, action: configuration.trigger) {
+            configuration.label
+                .frame(minWidth: Self.size)
+                .frame(height: Self.size)
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .capsule)
     }
 }
 

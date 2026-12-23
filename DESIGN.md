@@ -249,7 +249,7 @@ On the app's Trends screen, each in a glass card, with its key across from the t
 ### Navigation
 Marketing only: brand (hand mark plus "Instead" in Gloock 1.75rem) on the left, a Hanken 600 "Donate" link on the right, underlined, at every width.
 
-In the app, settings and every sheet have a 56pt Gloock title at the top of the page, which scrolls with it. Settings has a back button in the top left corner, and a sheet has its close button in the top right. Text blurs as it scrolls under either.
+In the app, settings and every sheet have a 56pt Gloock title at the top of the page, which scrolls with it. Settings has a back button in the top left corner, and a sheet has its close button in the top right. Text blurs as it scrolls under either. On the Mac the title bar only has the window’s name, over the gradient, and the buttons sit in a row under it. There, settings and trends slide in over home from the right edge, or fade with Reduce Motion on, and a pill with a house and “Home” takes the place of the back button. A window wider than the column keeps it in the middle.
 
 ### Save Status
 A fixed ink pill in the bottom-right corner, ground-coloured 600 text, with Status lift. While saving it inverts to Plain White with an ink ring.

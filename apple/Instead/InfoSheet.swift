@@ -37,7 +37,7 @@ struct InfoSheet<Content: View>: View {
             .sheetBar(dismiss: dismiss)
         }
         #if os(macOS)
-        .frame(width: 440, height: 600)
+        .frame(width: Brand.sheetSize.width, height: Brand.sheetSize.height)
         #endif
     }
 }
@@ -58,21 +58,27 @@ struct PageTitle: View {
 
 extension View {
     /// A sheet's bar: a close button in the top right corner, over text that
-    /// blurs as it scrolls under. The Mac puts the button with the sheet's
-    /// others, where Escape presses it.
+    /// blurs as it scrolls under.
     func sheetBar(dismiss: DismissAction) -> some View {
-        #if os(iOS)
-        let placement = ToolbarItemPlacement.topBarTrailing
-        #else
-        let placement = ToolbarItemPlacement.cancellationAction
-        #endif
         // The default style can draw a line under the bar.
-        return scrollEdgeEffectStyle(.soft, for: .top)
+        scrollEdgeEffectStyle(.soft, for: .top)
+            #if os(macOS)
+            // As far from the top as from the right.
+            .pageBar(top: Brand.columnSide, bottom: 0) {
+                Spacer()
+                Button("Close", systemImage: "xmark", role: .close) { dismiss() }
+                    .labelStyle(.iconOnly)
+                    .font(.system(size: 16, weight: .semibold))
+                    .buttonStyle(RoundButtonStyle())
+                    .keyboardShortcut(.cancelAction)
+            }
+            #else
             .toolbar {
-                ToolbarItem(placement: placement) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .close) { dismiss() }
                 }
             }
+            #endif
     }
 }
 

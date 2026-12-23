@@ -60,7 +60,7 @@ Decided with Jack on 2026-12-04: a native SwiftUI app; iOS 26.5 minimum; iPhone 
 - [ ] **"I'm on it" uses `suspend`**, which isn't public API, to go to the Home Screen. If App Review rejects it, take the button off home (`leave()` in `HomeView.swift`).
 - [ ] **Look at the new settings screen** with very large text and on the Mac: the blur under the bar on scroll, the apps list and "Every suggestion".
 - [x] **Dark mode:** Appearance at the bottom of settings (Auto, Light, Dark; Auto to start with), in the app and the extension. It syncs with the other settings, and the suggestion page follows it. Both widgets follow the device. Checked in the iOS 27.2 simulator and the preview pages.
-- [ ] **Check dark mode** in the Mac app (built, not opened), in the real extension in Chrome, Firefox and Safari, and on the "Unblocked for the next" countdown on the iPhone. With Dark chosen on a light iPhone, iOS still shows a white launch screen first.
+- [ ] **Check dark mode** in the real extension in Chrome, Firefox and Safari, and on the "Unblocked for the next" countdown on the iPhone. With Dark chosen on a light iPhone, iOS still shows a white launch screen first.
 - [x] **Family Controls (Distribution):** granted on 2026-12-04 and ticked on all four App IDs. The `SCREEN_TIME` flag is gone; Screen Time is built for iOS only, by platform.
 - [ ] **Jack rewrites the app's new copy.** Every new string is listed in `apple/COPY.md`.
 

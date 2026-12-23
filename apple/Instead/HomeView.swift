@@ -13,13 +13,10 @@ struct HomeView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var letThrough: ClosedRange<Date>?
     @State private var leaving = false
-    #endif
-
-    /// The size of the round button the toolbar makes for the others.
-    #if os(iOS)
-    private static let toolbarButton: CGFloat = 44
     #else
-    private static let toolbarButton: CGFloat = 36
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Light or dark as it's shown, which the binding isn't.
+    @Environment(\.palette) private var shown
     #endif
 
     init(lists: Lists, palette: Binding<Palette>) {
@@ -28,69 +25,115 @@ struct HomeView: View {
     }
 
     var body: some View {
+        screens
+            .sheet(isPresented: $turningOnTrends) { TurnOnTrendsView() }
+            // Stopped, here or on another device.
+            .onChange(of: model.trends.tracking == nil) { _, off in
+                if off { model.path.removeAll { $0 == .trends } }
+            }
+            // The packs may have changed in settings, or on another device.
+            .onChange(of: model.data.suggestions(for: model.lists)) { _, suggestions in
+                deck = SuggestionDeck(suggestions)
+            }
+            #if os(iOS)
+            .onChange(of: model.blocked?.at) { letThrough = nil }
+            // Once the app is let through, or the user is on it, this suggestion
+            // has done its job. It changes out of sight, for next time.
+            .onChange(of: scenePhase) { _, phase in
+                guard phase == .background, leaving || letThrough != nil else { return }
+                leaving = false
+                letThrough = nil
+                model.closeBlocked()
+                deck.deal()
+            }
+            #endif
+    }
+
+    #if os(macOS)
+    /// NavigationStack swaps its screens without animating on the Mac, so this
+    /// slides them over home from the right edge.
+    private var screens: some View {
+        ZStack {
+            content
+                .background { GradientBackground() }
+                .pageBar {
+                    Spacer()
+                    trendsButton.buttonStyle(RoundButtonStyle())
+                    settingsButton
+                }
+                .disabled(!model.path.isEmpty)
+                .accessibilityHidden(!model.path.isEmpty)
+            ForEach(model.path, id: \.self) { screen in
+                page(screen)
+                    .pageBar {
+                        homeButton
+                        Spacer()
+                    }
+                    .transition(reduceMotion ? .opacity : .move(edge: .trailing))
+                    // Without it, a screen drops behind home as it leaves.
+                    .zIndex(1)
+            }
+        }
+        .animation(.smooth(duration: 0.35), value: model.path)
+    }
+
+    private var homeButton: some View {
+        Button { model.path = [] } label: {
+            HStack(spacing: 8) {
+                Icon(.house, fixed: 20)
+                Text("Home").font(Brand.text(16, .semibold, relativeTo: .headline))
+            }
+            .foregroundStyle(shown.ink)
+            .padding(.horizontal, 14)
+        }
+        .buttonStyle(RoundButtonStyle())
+        .keyboardShortcut("[", modifiers: .command)
+    }
+    #else
+    private var screens: some View {
         @Bindable var model = model
-        NavigationStack(path: $model.path) {
+        return NavigationStack(path: $model.path) {
             content
                 .background { GradientBackground() }
                 .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button {
-                            if model.trends.tracking == nil { turningOnTrends = true } else { model.path = [.trends] }
-                        } label: {
-                            Icon(.chartLine, fixed: 22)
-                        }
-                        .accessibilityLabel("Trends")
-                    }
+                    ToolbarItem(placement: .primaryAction) { trendsButton }
                     // Without a gap the two buttons share one piece of glass.
                     ToolbarSpacer(.fixed, placement: .primaryAction)
-                    ToolbarItem(placement: .primaryAction) {
-                        Button { model.path = [.settings] } label: {
-                            Icon(.gearSix, fixed: 22)
-                                .frame(width: Self.toolbarButton, height: Self.toolbarButton)
-                                .contentShape(.circle)
-                        }
-                        .buttonStyle(.plain)
-                        .glassEffect(.regular.interactive(), in: .circle)
-                        .overlay(alignment: .topTrailing) { if model.broken { BrokenDot() } }
-                        .accessibilityLabel("Settings")
-                        .accessibilityValue(model.broken ? "Something isn’t working" : "")
-                    }
-                    // The toolbar's own glass clips what's on it to its shape
-                    // as it animates, and the dot sticks out.
-                    .sharedBackgroundVisibility(.hidden)
+                    ToolbarItem(placement: .primaryAction) { settingsButton }
+                        // The toolbar's own glass clips what's on it to its shape
+                        // as it animates, and the dot sticks out.
+                        .sharedBackgroundVisibility(.hidden)
                 }
-                .navigationDestination(for: AppModel.Screen.self) { screen in
-                    switch screen {
-                    case .settings:
-                        SettingsView()
-                            .background { GradientBackground() }
-                    case .trends:
-                        TrendsView()
-                            .background { GradientBackground() }
-                    }
-                }
-                .sheet(isPresented: $turningOnTrends) { TurnOnTrendsView() }
+                .navigationDestination(for: AppModel.Screen.self) { page($0) }
         }
-        // Stopped, here or on another device.
-        .onChange(of: model.trends.tracking == nil) { _, off in
-            if off { model.path.removeAll { $0 == .trends } }
+    }
+    #endif
+
+    private func page(_ screen: AppModel.Screen) -> some View {
+        Group {
+            switch screen {
+            case .settings: SettingsView()
+            case .trends: TrendsView()
+            }
         }
-        // The packs may have changed in settings, or on another device.
-        .onChange(of: model.data.suggestions(for: model.lists)) { _, suggestions in
-            deck = SuggestionDeck(suggestions)
+        .background { GradientBackground() }
+    }
+
+    private var trendsButton: some View {
+        Button {
+            if model.trends.tracking == nil { turningOnTrends = true } else { model.path = [.trends] }
+        } label: {
+            Icon(.chartLine, fixed: 22)
         }
-        #if os(iOS)
-        .onChange(of: model.blocked?.at) { letThrough = nil }
-        // Once the app is let through, or the user is on it, this suggestion
-        // has done its job. It changes out of sight, for next time.
-        .onChange(of: scenePhase) { _, phase in
-            guard phase == .background, leaving || letThrough != nil else { return }
-            leaving = false
-            letThrough = nil
-            model.closeBlocked()
-            deck.deal()
-        }
-        #endif
+        .accessibilityLabel("Trends")
+    }
+
+    private var settingsButton: some View {
+        Button { model.path = [.settings] } label: { Icon(.gearSix, fixed: 22) }
+            .buttonStyle(RoundButtonStyle())
+            .overlay(alignment: .topTrailing) { if model.broken { BrokenDot() } }
+            .accessibilityLabel("Settings")
+            .accessibilityValue(model.broken ? "Something isn’t working" : "")
     }
 
     @ViewBuilder private var content: some View {

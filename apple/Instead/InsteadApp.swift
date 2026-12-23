@@ -14,10 +14,9 @@ struct InsteadApp: App {
     var body: some Scene {
         #if os(macOS)
         // One window, not a group, so a link from Safari comes to it instead
-        // of opening another. It opens as wide as a phone, and can be made as
-        // big as the screen.
+        // of opening another. It can be made as big as the screen.
         Window("Instead", id: "main") { content }
-            .defaultSize(width: 440, height: 760)
+            .defaultSize(width: Brand.windowWidth, height: 760)
             .windowResizability(.contentMinSize)
         #else
         WindowGroup { content }
@@ -33,7 +32,15 @@ struct InsteadApp: App {
         }
         .environment(model)
         .modifier(PaletteInScheme(palette: palette, appearance: model.lists.appearance))
+        #if os(macOS)
+        // preferredColorScheme leaves SwiftUI on the last scheme it was given
+        // when it goes back to Auto.
+        .onChange(of: model.lists.appearance, initial: true) { _, appearance in
+            NSApplication.shared.appearance = appearance.nsAppearance
+        }
+        #else
         .preferredColorScheme(model.lists.appearance.colorScheme)
+        #endif
         // instead://settings, from the extension's settings page and the
         // website's connect page.
         .onOpenURL { url in
@@ -53,7 +60,9 @@ struct InsteadApp: App {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             Task { await model.refresh() }
         }
-        .frame(minWidth: 440, minHeight: 600)
+        // The gradient runs up behind the title.
+        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+        .frame(minWidth: Brand.windowWidth, minHeight: 600)
         #endif
     }
 }
