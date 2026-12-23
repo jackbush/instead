@@ -16,6 +16,7 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Primary button, iPhone and iPad | Open Settings |
 | Primary button, Mac | Open Safari Settings |
 | Secondary button (opens jackbush.github.io/instead/connect in Safari, which comes back to the app) | I’ve done this |
+| The same, other names Voice Control takes | I have done this, Done this |
 | Link at the bottom (opens jackbush.github.io/instead/privacy.html) | Read the privacy policy |
 
 ## Connect page (website/connect.html, opened by "I’ve done this")
@@ -33,9 +34,11 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Settings button, for VoiceOver | Settings |
 | Patterns button, from 2 diversions up | <number> better things to do |
 | The same, for VoiceOver | Patterns |
+| The same, another name Voice Control takes | Better things done |
 | Settings button, with its dot, until Safari or an app is set up | Finish setting up |
 | Settings button, with its dot, when Safari or Screen Time access is lost | Missing permissions |
 | Primary button | I’m on it |
+| The same, other names Voice Control takes | I am on it, On it |
 | Button back to it from settings and patterns, Mac | Home |
 
 ## Settings

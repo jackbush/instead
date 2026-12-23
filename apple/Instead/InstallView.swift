@@ -23,6 +23,8 @@ struct InstallView: View {
                 }
             }
             .buttonStyle(OutlineButtonStyle())
+            // Easier to say, as for "I'm on it" on home.
+            .accessibilityInputLabels(["I’ve done this", "I've done this", "I have done this", "Done this"])
         }
         .onChange(of: model.safari) { _, safari in
             if safari == .connected { dismiss() }

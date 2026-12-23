@@ -178,6 +178,13 @@ struct HomeView: View {
         return "\(total.formatted()) better things to do"
     }
 
+    /// What Voice Control can call the patterns button. It goes by the label,
+    /// so it also needs the words shown.
+    private var trendsNames: [String] {
+        guard toFix == nil, let betterThings else { return ["Patterns"] }
+        return [betterThings, "Better things done", "Patterns"]
+    }
+
     private var trendsButton: some View {
         Button {
             if model.trends.tracking == nil { turningOnTrends = true } else { model.path = [.trends] }
@@ -190,6 +197,7 @@ struct HomeView: View {
         }
         .accessibilityLabel("Patterns")
         .accessibilityValue(betterThings ?? "")
+        .accessibilityInputLabels(trendsNames)
     }
 
     private var settingsButton: some View {
@@ -204,6 +212,7 @@ struct HomeView: View {
         .overlay(alignment: .topTrailing) { if toFix != nil { BrokenDot() } }
         .accessibilityLabel("Settings")
         .accessibilityValue(toFix.map { Text($0) } ?? Text(verbatim: ""))
+        .accessibilityInputLabels([toFix, "Settings"].compactMap { $0 })
     }
 
     private func barText(_ text: Text) -> some View {
@@ -259,6 +268,8 @@ struct HomeView: View {
                     }
                 }
                 .buttonStyle(CutOutButtonStyle())
+                // Voice Control can mishear "I'm", so it takes easier names too.
+                .accessibilityInputLabels(["I’m on it", "I'm on it", "I am on it", "On it"])
                 Button {
                     deck.deal()
                     withAnimation(.easeOut(duration: 0.4)) { palette = palette.next() }
