@@ -37,6 +37,7 @@ struct CountdownWidget: Widget {
             .padding(18)
             .activityBackgroundTint(Color(rgb: context.attributes.primaryRGB))
             .activitySystemActionForegroundColor(Color(rgb: context.attributes.inkRGB))
+            .widgetURL(Countdown.link)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -60,6 +61,7 @@ struct CountdownWidget: Widget {
                 HandIcon(size: 22)
             }
             .keylineTint(Color(rgb: context.attributes.primaryRGB))
+            .widgetURL(Countdown.link)
         }
     }
 }

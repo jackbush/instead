@@ -30,10 +30,10 @@ The feed is built like a slot machine. Instagram, Facebook and YouTube borrow he
 You already know what feels good. It's probably a walk, or a chat with a friend, or making something with your hands.
 
 How it works
-Open a site on your list in Safari and you land on Instead before it loads. You get one big suggestion of something fun, free and fulfilling, like "Find a leaf and draw it". If you don't fancy it, ask for another. "I'm on it" closes the tab. Or wait five seconds, and "Take me to …" lets that tab through for 15 minutes.
+Open a site on your list in Safari and you land on Instead before it loads. You get one big suggestion of something fun, free and fulfilling, like "Find a leaf and draw it". If you don't fancy it, ask for another. "I'm on it" closes the tab. Or wait five seconds, and "Take me to …" lets that tab through for 10 minutes.
 
 Apps too
-On iPhone and iPad, choose the apps to block, or a whole group like Social. When you open one, a screen says it's blocked and offers to open Instead, which gives you a suggestion. If you still want the app, wait five seconds and allow it for 15 minutes.
+On iPhone and iPad, choose the apps to block, or a whole group like Social. When you open one, a screen says it's blocked and offers to open Instead, which gives you a suggestion. If you still want the app, wait five seconds and allow it for 10 minutes.
 
 On your Home Screen
 Add the widget on iPhone, iPad or Mac for a new suggestion each day. The shuffle button gives you another. It comes in colour, or in black and white to go with light and dark mode.
@@ -60,9 +60,10 @@ The first App Store release has no "What's New" field, so this is for TestFlight
 • The app opens on settings the first time, and on a suggestion after that, with settings behind the cog.
 • If Safari or Screen Time access gets turned off, the cog has a black dot and settings show how to fix it.
 • "I'm on it" takes you to the Home Screen.
-• Open a blocked app or site. Over the suggestion it says what you're there instead of, and after five seconds you can allow it for 15 minutes.
+• Open a blocked app or site. Over the suggestion it says what you're there instead of, and after five seconds you can allow it for 10 minutes.
+• After you allow an app, Instead shows a countdown. Tap it in the Dynamic Island to go back to it, and "I'm finished" to block the app again. Allowing another app blocks the first one again. Check the app is blocked after 10 minutes.
 • The Patterns and Settings buttons at the top of the page in Safari open the app.
-• Close Safari fully, then tap a link to a blocked site in Messages. You should get a suggestion, where the last build gave you an empty page.
+• Close Safari fully, then tap a link to a blocked site in Messages. You should get a suggestion, not an empty page.
 • The block screen says which app is blocked. Its "Open Instead" button opens the app straight away.
 • Connecting Safari brings you back to the app when you're done.
 ```

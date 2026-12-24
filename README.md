@@ -4,7 +4,7 @@
 
 Fun, free and fulfilling activities to do instead of falling into a screen.
 
-A free browser extension that swaps time-hole websites for one thing to do instead. It isn't a blocker, just a few seconds to consider something that might make you feel better. If you still want the site, wait five seconds and it lets you through for 15 minutes.
+A free browser extension that swaps time-hole websites for one thing to do instead. It isn't a blocker, just a few seconds to consider something that might make you feel better. If you still want the site, wait five seconds and it lets you through for 10 minutes.
 
 Get it for [Chrome](https://chromewebstore.google.com/detail/pjlabllieiaoigjcolbkjafijbgomeoh) or [Firefox](https://addons.mozilla.org/firefox/addon/instead-do-this/), or try it on the [website](https://jackbush.github.io/instead/). I'm working on an iPhone, iPad and Mac app, which is in `apple/`.
 

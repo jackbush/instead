@@ -63,7 +63,7 @@ const IMAGES = [
   },
   ...SITE_SHOTS,
   { out: "website/shots/settings.jpg", page: "options.html", width: 1480, height: 1110, scale: 1, hue: 150, seed: 63, probe: true },
-  // The page as the extension shows it after a redirect: "Allow for 15 minutes"
+  // The page as the extension shows it after a redirect: "Allow for 10 minutes"
   // fades in five seconds after load.
   {
     out: "website/shots/take-me-to.jpg", page: "demo.html?from=https://www.reddit.com/", width: 1280, height: 800, scale: 1,

@@ -61,7 +61,9 @@ final class AppModel {
     #if os(iOS)
     /// The app or group whose block screen's "Open Instead" brought the user
     /// here, while home can let it through.
-    var blocked: ScreenTime.Request?
+    private(set) var blocked: ScreenTime.Request?
+    /// What's let through for now, which home counts down.
+    private(set) var letThrough = ScreenTime.currentLetThrough
 
     /// The apps and groups to block.
     var apps = ScreenTime.selection {
@@ -82,13 +84,39 @@ final class AppModel {
     /// Shows home for an app or group whose block screen sent the user here in
     /// the last five minutes.
     func checkBlocked() {
-        Countdown.endFinished()
+        checkLetThrough()
         guard let request = ScreenTime.request else { return }
         ScreenTime.request = nil
         if request.at > .now.addingTimeInterval(-5 * 60) {
             blocked = request
             path = []
         }
+    }
+
+    /// Takes the countdown down once its time is up.
+    func checkLetThrough() {
+        Countdown.endFinished()
+        letThrough = ScreenTime.currentLetThrough
+    }
+
+    /// Home counts down what's just been let through.
+    func allowed(_ letThrough: ScreenTime.LetThrough) {
+        self.letThrough = letThrough
+        closeBlocked()
+    }
+
+    /// Shows the countdown, if there's still time on it.
+    func openCountdown() {
+        checkLetThrough()
+        turningOnTrends = false
+        closeBlocked()
+    }
+
+    /// Blocks what's let through again before its time is up.
+    func endCountdown() {
+        if let letThrough { ScreenTime.endLetThrough(letThrough.activity) }
+        Countdown.endAll()
+        letThrough = nil
     }
 
     /// Leaves home showing, even if settings were open before.

@@ -131,20 +131,19 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | --- | --- |
 | Title | <app name> is blocked |
 | Title, if iOS doesn’t give a name | This app is blocked |
-| Subtitle | Open Instead to turn the app on for 15 minutes. |
-| Primary button | Close <app name> |
-| Primary button, if iOS doesn’t give a name | Close the app |
+| Subtitle | Open Instead to turn the app on for 10 minutes. |
+| Primary button | Close |
 | Secondary button | Open Instead |
 
 ## Home, for a blocked app (opened by "Open Instead")
 
 | Where | Draft |
 | --- | --- |
-| Over the suggestion, after the hand | Instead of <app name> |
-| The link, for VoiceOver | Allow <app or group name> for 15 minutes |
-| Link, after five seconds | Allow for 15 minutes |
-| Above the countdown, once let through | <app or group name> unblocked for the next |
-| The same without a name | Unblocked for the next |
+| Over the suggestion, after the hand | Instead of <app name>, or the group’s if iOS only gives that |
+| The link, for VoiceOver | Allow <app or group name> for 10 minutes |
+| Link, after five seconds | Allow for 10 minutes |
+| Over the countdown, after the hand, while something is let through | Instead is off |
+| Button under the countdown, which ends it and blocks the app again | I’m finished |
 
 ## Every suggestion
 
@@ -172,8 +171,8 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | Where | Draft |
 | --- | --- |
 | Over the suggestion, after the hand (in every browser) | Instead of <site name>, or Instead |
-| Link, after five seconds (in every browser) | Allow for 15 minutes |
-| The same, for VoiceOver | Allow for 15 minutes, <site name> |
+| Link, after five seconds (in every browser) | Allow for 10 minutes |
+| The same, for VoiceOver | Allow for 10 minutes, <site name> |
 | Round buttons at the top, for VoiceOver (only Settings in other browsers) | Patterns, Settings |
 | Patterns button, after a diversion | The same words as on Home |
 | The same, for VoiceOver | Patterns, <number> better things done |

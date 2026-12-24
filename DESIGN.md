@@ -198,7 +198,7 @@ Links inherit ink, underline at 0.08em thickness with 0.2em offset (0.06em / 0.1
 
 One column, left-aligned, held off the edges by a single fluid page padding (clamp(1.5rem, 6vw, 6rem)). Text measures are capped in `ch` for display (14–18ch) and `rem` for body (34–44rem). Pages never centre their content.
 
-- **Suggestion page:** the hand and "Instead" over the suggestion, or "Instead of …" with the name of the site it came from, then the button row, 20dvh from the bottom. The suggestion's space is as tall as the longest one, so shuffling never moves its top or the buttons. "I'm on it" (cut-out) and "Shuffle" (glass) sit side by side, and the "Allow for 15 minutes" link appears out of flow at the right edge of the row. Under 600px the three are stacked at the bottom of the page, as on the app's sheets, with space kept for the link when there'll be one, so the buttons never move. There the suggestion starts a quarter of the way down, or higher if the longest one needs it. The app's home has the same layout, and names a blocked app. A row at the top has the settings button on the right, which opens the settings in another tab. In Safari it opens the app, and there's a patterns button too. They sit as they do on the app's home: side by side on the right, then in opposite corners once patterns has a number.
+- **Suggestion page:** the hand and "Instead" over the suggestion, or "Instead of …" with the name of the site it came from, then the button row, 20dvh from the bottom. The suggestion's space is as tall as the longest one, so shuffling never moves its top or the buttons. "I'm on it" (cut-out) and "Shuffle" (glass) sit side by side, and the "Allow for 10 minutes" link appears out of flow at the right edge of the row. Under 600px the three are stacked at the bottom of the page, as on the app's sheets, with space kept for the link when there'll be one, so the buttons never move. There the suggestion starts a quarter of the way down, or higher if the longest one needs it. The app's home has the same layout, and names a blocked app. A row at the top has the settings button on the right, which opens the settings in another tab. In Safari it opens the app, and there's a patterns button too. They sit as they do on the app's home: side by side on the right, then in opposite corners once patterns has a number.
 - **Marketing:** a full-viewport hero aligned to the bottom (18svh bottom padding), then sections separated by clamp(5rem, 12vw, 10rem). Two-column text/image splits collapse to one column at 720px, where the install pills go full width. Screenshots run in a horizontal scroll-snap strip that bleeds to the viewport edges.
 - **Settings and privacy:** a single text column (44rem / 38rem), sections spaced clamp(2.25rem, 5vw, 3.25rem). A subsection sits 1.75rem below the controls above it, on the same left edge, and is always shown.
 
@@ -230,11 +230,11 @@ Two pills of the same size, one cut out and one drawn, and a link. All are defin
 - **Outline (secondary, on the website):** transparent, 1.5px inset ink ring, ink label. The other browser.
 - **Glass list (the app only):** a slightly taller glass pill, for actions with no order of importance. "Connect Safari", and everything under Manage data.
 - **Round glass:** a 2.75rem circle of glass with a 1.375rem icon, or a pill when it has words, for patterns and settings. The app uses the system's glass. The suggestion page in Safari draws it, like the segmented bar.
-- **Link (tertiary):** no pill or padding, just the label then its icon. Hover underlines the label at 0.08em with 0.2em offset. "Allow for 15 minutes".
+- **Link (tertiary):** no pill or padding, just the label then its icon. Hover underlines the label at 0.08em with 0.2em offset. "Allow for 10 minutes".
 - **Hover (mouse and trackpad only):** the outline and drawn glass get a 12% ink tint; the cut-out darkens its pill (`brightness(0.7)`).
 - **Focus:** 2px ink outline, 4px offset.
 - **Disabled:** 40% opacity.
-- **Motion:** the "Allow for 15 minutes" link fades in over 400ms ease-out five seconds after load; no transition under reduced motion.
+- **Motion:** the "Allow for 10 minutes" link fades in over 400ms ease-out five seconds after load; no transition under reduced motion.
 
 ### Inputs / Fields
 - **Style:** the same glass as the segmented bar, with the same thin edge, 1.1rem radius, 0.85rem × 1.1rem padding, body type at 1.6 leading, auto-growing with no resize handle.

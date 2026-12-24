@@ -29,7 +29,7 @@ globalThis.PARAMS = [
 globalThis.DARK = { s: 60, l: 15, ts: 50, tl: 90 };
 
 // How long the page's "Allow" link lets a tab through for.
-globalThis.LET_THROUGH_MINUTES = 15;
+globalThis.LET_THROUGH_MINUTES = 10;
 
 // One-click groups of sites for the settings page. The default ones are on
 // the list from install, and manifest.json grants host access to their sites

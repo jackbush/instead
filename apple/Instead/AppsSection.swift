@@ -90,20 +90,33 @@ private struct AppLabelStyle: LabelStyle {
                 .frame(width: Box.size, height: Box.size)
                 .clipShape(Box.shape)
                 .overlay(Box.shape.strokeBorder(palette.ink, lineWidth: Box.border))
-            configuration.title
-                .lineLimit(1)
-                .fixedSize(horizontal: false, vertical: true)
-                // The box stays 25pt high at every text size but the name in it
-                // grows, so only the height above follows the text size.
-                .dynamicTypeSize(.large)
-                .modifier(ScaledToHeight(height: line, anchor: .leading))
-                // Screen Time ignores a colour or weight too. Its text is white
-                // in dark mode, which multiplies to ink, and a hard shadow
-                // thickens it to about the medium weight of the other labels.
-                .environment(\.colorScheme, .dark)
-                .colorMultiply(palette.ink)
-                .shadow(color: palette.ink, radius: 0, x: 0.35)
+            // About the medium weight of the other labels.
+            configuration.title.modifier(ScreenTimeName(height: line, weight: 0.35))
         }
+    }
+}
+
+/// A name drawn by Screen Time, in ink and at our size.
+struct ScreenTimeName: ViewModifier {
+    @Environment(\.palette) private var palette
+    /// The height the name's box is scaled to.
+    let height: CGFloat
+    /// How far a hard shadow thickens it.
+    let weight: CGFloat
+
+    func body(content: Content) -> some View {
+        content
+            .lineLimit(1)
+            .fixedSize(horizontal: false, vertical: true)
+            // The box stays 25pt high at every text size but the name in it
+            // grows, so only the height it's scaled to follows the text size.
+            .dynamicTypeSize(.large)
+            .modifier(ScaledToHeight(height: height, anchor: .leading))
+            // Screen Time ignores a colour or weight too. Its text is white
+            // in dark mode, which multiplies to ink.
+            .environment(\.colorScheme, .dark)
+            .colorMultiply(palette.ink)
+            .shadow(color: palette.ink, radius: 0, x: weight)
     }
 }
 

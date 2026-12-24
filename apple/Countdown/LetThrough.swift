@@ -17,9 +17,12 @@ nonisolated struct LetThroughAttributes: ActivityAttributes {
 }
 
 nonisolated enum Countdown {
-    static func start(until end: Date, primaryRGB: [Double], inkRGB: [Double]) {
+    /// Opens the app on the countdown.
+    static let link = URL(string: "instead://countdown")!
+
+    static func start(from start: Date, until end: Date, primaryRGB: [Double], inkRGB: [Double]) {
         endAll()
-        let attributes = LetThroughAttributes(start: .now, end: end, primaryRGB: primaryRGB, inkRGB: inkRGB)
+        let attributes = LetThroughAttributes(start: start, end: end, primaryRGB: primaryRGB, inkRGB: inkRGB)
         _ = try? Activity.request(attributes: attributes, content: .init(state: .init(), staleDate: end))
     }
 
@@ -32,7 +35,7 @@ nonisolated enum Countdown {
         }
     }
 
-    private static func endAll() {
+    static func endAll() {
         for activity in Activity<LetThroughAttributes>.activities {
             Task { await activity.end(nil, dismissalPolicy: .immediate) }
         }

@@ -3,14 +3,14 @@ import SwiftUI
 /// The redirect page as the app's home, and its first screen once Safari or an
 /// app is set up: a suggestion, "I'm on it", "Shuffle", and the
 /// way to settings. The block screen's "Open Instead" leads here too, with a
-/// link that lets the app through.
+/// link that lets the app through. While it's let through, home counts down the
+/// time left instead of suggesting anything.
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Binding var palette: Palette
     @State private var deck: SuggestionDeck
     #if os(iOS)
     @Environment(\.scenePhase) private var scenePhase
-    @State private var letThrough: ClosedRange<Date>?
     @State private var leaving = false
     #else
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -41,16 +41,15 @@ struct HomeView: View {
                 deck = SuggestionDeck(suggestions)
             }
             #if os(iOS)
-            .onChange(of: model.blocked?.at) { letThrough = nil }
-            // Once the app is let through, or the user is on it, this suggestion
-            // has done its job. It changes out of sight, for next time.
+            // Leaving answers a block screen, whether or not anything was
+            // tapped. Once the user is on it, the suggestion has done its job
+            // too, and it changes out of sight for next time.
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { refreshDeck() }
                 guard phase == .background else { return }
-                guard leaving || letThrough != nil else { return reopenAtNight() }
+                if model.blocked != nil { model.closeBlocked() }
+                guard leaving else { return reopenAtNight() }
                 leaving = false
-                letThrough = nil
-                model.closeBlocked()
                 deck.open()
             }
             #else
@@ -219,74 +218,121 @@ struct HomeView: View {
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
-    @ViewBuilder private var content: some View {
-        #if os(iOS)
-        if let blocked = model.blocked, let letThrough {
-            UnblockedCountdown(blocked: blocked.blocked, range: letThrough)
-        } else {
-            suggestion
+    private var content: some View {
+        LowerColumn(shown: deck.current) {
+            VStack(alignment: .leading, spacing: 12) {
+                InsteadOf { eyebrow }
+                #if os(iOS)
+                if let countdown { timer(countdown) } else { suggestion }
+                #else
+                suggestion
+                #endif
+            }
+            Spacer(minLength: 40)
+            #if os(iOS)
+            if countdown != nil { finishedButton } else { buttons }
+            #else
+            buttons
+            #endif
         }
-        #else
-        suggestion
-        #endif
     }
 
     private var suggestion: some View {
-        LowerColumn(shown: deck.current) {
-            VStack(alignment: .leading, spacing: 12) {
-                eyebrow
-                SuggestionText(shown: deck.current, all: deck.suggestions.all)
-                    // At the gradient's pace, the change of ink fades the text
-                    // out and back in.
-                    .animation(nil, value: palette)
+        SuggestionText(shown: deck.current, all: deck.suggestions.all)
+            // At the gradient's pace, the change of ink fades the text out and
+            // back in.
+            .animation(nil, value: palette)
+    }
+
+    private var buttons: some View {
+        VStack(spacing: 12) {
+            Button(action: leave) {
+                HStack(spacing: 8) {
+                    Text("I’m on it")
+                    Icon(.check)
+                }
             }
-            Spacer(minLength: 40)
-            VStack(spacing: 12) {
-                Button(action: leave) {
-                    HStack(spacing: 8) {
-                        Text("I’m on it")
-                        Icon(.check)
-                    }
+            .buttonStyle(ActionButtonStyle(.primary))
+            // Voice Control can mishear "I'm", so it takes easier names too.
+            .accessibilityInputLabels(["I’m on it", "I'm on it", "I am on it", "On it"])
+            Button {
+                deck.deal()
+                withAnimation(.easeOut(duration: 0.4)) { palette = palette.next() }
+            } label: {
+                HStack(spacing: 8) {
+                    Text("Shuffle")
+                    Icon(.shuffle)
                 }
-                .buttonStyle(ActionButtonStyle(.primary))
-                // Voice Control can mishear "I'm", so it takes easier names too.
-                .accessibilityInputLabels(["I’m on it", "I'm on it", "I am on it", "On it"])
-                Button {
-                    deck.deal()
-                    withAnimation(.easeOut(duration: 0.4)) { palette = palette.next() }
-                } label: {
-                    HStack(spacing: 8) {
-                        Text("Shuffle")
-                        Icon(.shuffle)
-                    }
-                }
-                .buttonStyle(ActionButtonStyle(.secondary))
-                #if os(iOS)
-                if let blocked = model.blocked {
-                    AllowLink(blocked: blocked.blocked) { range in
-                        withAnimation { letThrough = range }
-                    }
-                    .id(blocked.at)
-                }
-                #endif
             }
+            .buttonStyle(ActionButtonStyle(.secondary))
+            #if os(iOS)
+            if let blocked = model.blocked {
+                AllowLink(blocked: blocked.blocked) { letThrough in
+                    withAnimation { model.allowed(letThrough) }
+                    // For when the time is up.
+                    deck.open()
+                }
+                .id(blocked.at)
+            }
+            #endif
         }
     }
 
-    private var eyebrow: some View {
-        #if os(iOS)
-        // The app's own name, even when it's blocked through its group.
-        InsteadOf(name: model.blocked.flatMap { ScreenTime.app(of: $0.blocked) ?? ScreenTime.name(of: $0.blocked) })
-        #else
-        InsteadOf(name: nil)
-        #endif
+    #if os(iOS)
+    /// What home counts down. Another app's block screen comes first, so it can
+    /// be let through instead.
+    private var countdown: ScreenTime.LetThrough? { model.blocked == nil ? model.letThrough : nil }
+
+    private func timer(_ letThrough: ScreenTime.LetThrough) -> some View {
+        Text(timerInterval: letThrough.start...letThrough.end, countsDown: true)
+            .displayText(88)
+            .monospacedDigit()
+            .task(id: letThrough.activity) {
+                try? await Task.sleep(for: .seconds(letThrough.end.timeIntervalSinceNow))
+                if !Task.isCancelled { withAnimation { model.checkLetThrough() } }
+            }
     }
+
+    private var finishedButton: some View {
+        Button { withAnimation { model.endCountdown() } } label: {
+            HStack(spacing: 8) {
+                Text("I’m finished")
+                Icon(.check)
+            }
+        }
+        .buttonStyle(ActionButtonStyle(.secondary))
+        .accessibilityInputLabels(["I’m finished", "I'm finished", "I am finished", "Finished"])
+    }
+
+    @ViewBuilder private var eyebrow: some View {
+        if countdown != nil {
+            Text("Instead is off")
+        } else if let blocked = model.blocked?.blocked {
+            // The app's own name, even when it's blocked through its group.
+            if let name = ScreenTime.app(of: blocked) ?? ScreenTime.name(of: blocked) {
+                Text("Instead of \(name)")
+            } else {
+                HStack(spacing: 5) {
+                    Text("Instead of").fixedSize()
+                    BlockedName(blocked: blocked)
+                }
+            }
+        } else {
+            Text("Instead")
+        }
+    }
+    #else
+    private var eyebrow: some View { Text("Instead") }
+    #endif
 
     /// Goes to the Home Screen, or hides the app on the Mac. iOS has no public
     /// call for it, so this asks for the one it suspends an app with. If that
     /// ever goes, the button only takes the "Allow" link away.
     private func leave() {
         #if os(iOS)
+        // Something else may still be let through, if another app's block
+        // screen led here. Being on it is the end of that too.
+        model.endCountdown()
         let suspend = NSSelectorFromString("suspend")
         guard UIApplication.shared.responds(to: suspend) else { return model.closeBlocked() }
         leaving = true
@@ -327,11 +373,11 @@ private struct SwipeBack: UIViewControllerRepresentable {
 }
 #endif
 
-/// The hand, outlined in ink, and "Instead", with the name of what the block
-/// screen was for if there was one.
-private struct InsteadOf: View {
+/// The line over the suggestion or the countdown: the hand, outlined in ink, and
+/// what it says.
+private struct InsteadOf<Words: View>: View {
     @Environment(\.palette) private var palette
-    let name: String?
+    @ViewBuilder let words: Words
 
     var body: some View {
         HStack(spacing: 6) {
@@ -339,8 +385,10 @@ private struct InsteadOf: View {
             HandIcon(size: 32, ink: palette.dark ? nil : palette.ink)
                 // Turns the white outline to ink and leaves the black alone.
                 .colorMultiply(palette.dark ? palette.ink : .white)
+                // Shuffling would fade it out and back in, like the suggestion.
+                .animation(nil, value: palette)
                 .padding(-5)
-            Text(name.map { "Instead of \($0)" } ?? "Instead").font(Brand.text(19, .semibold))
+            words.font(Brand.text(19, .semibold))
         }
         .accessibilityElement(children: .combine)
     }

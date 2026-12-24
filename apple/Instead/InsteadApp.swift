@@ -43,8 +43,11 @@ struct InsteadApp: App {
         .preferredColorScheme(model.lists.appearance.colorScheme)
         #endif
         // instead://settings and instead://trends, from the extension's pages
-        // and the website's connect page.
+        // and the website's connect page, and the countdown's own link.
         .onOpenURL { url in
+            #if os(iOS)
+            if url == Countdown.link { return model.openCountdown() }
+            #endif
             if let screen = url.host().flatMap(AppModel.Screen.init) { model.open(screen) }
         }
         // Settings change in Safari's Settings while the app is away.

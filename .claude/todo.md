@@ -2,14 +2,14 @@
 
 1.2.0 is live on Chrome and Firefox. The next release is 1.3.0 for every store, Apple included, with the new gradients, the Home Screen widgets and Patterns. The iPhone app is on TestFlight.
 
-- [ ] **Jack: the copy that quotes “Take me to …”** in `website/index.html` (two places, and a screenshot's description), `website/privacy.html` (two), `store/description.txt` and `store/app-store.md`. The link says “Allow for 15 minutes” from 1.3.0. The screenshots with it need taking again (`npm run images`).
+- [ ] **Jack: the copy that quotes “Take me to …”** in `website/index.html` (two places, and a screenshot's description), `website/privacy.html` (two), `store/description.txt` and `store/app-store.md`. The link says “Allow for 10 minutes” from 1.3.0. The screenshots with it need taking again (`npm run images`).
 - [ ] **Regenerate `.impeccable/design.json`**, which is older than DESIGN.md.
 
 ## iOS Safari version
 
 Built and tested in the iPhone 17 simulator (iOS 26.3): redirect, exceptions, leaving an exception page by in-page navigation, "Allow" in its own tab only, "I'm on it" closing the tab, the first-run welcome, settings from Safari's page menu, and the Allow prompt for site access.
 
-- [ ] **Check the 15-minute let-through expiry** on Safari (`alarms`, `storage.session`). Not waited out in the simulator.
+- [ ] **Check the 10-minute let-through expiry** on Safari (`alarms`, `storage.session`). Not waited out in the simulator.
 
 ### App Store listing
 
@@ -53,10 +53,10 @@ Decided with Jack on 2026-12-04: a native SwiftUI app; iOS 26.5 minimum; iPhone 
 - [x] **"All Websites" is called "Other Websites"** in Settings, because Safari lists `jackbush.github.io` by itself for the connect page. Allowing Other Websites allows both.
 - [x] **Settings in the app:** sites, always allowed, suggestions, and apps (iPhone and iPad). They're kept in an App Group. The extension fetches them through its native handler whenever it wakes and copies them into `storage.sync`, so the rest of the extension doesn't change.
 - [ ] **Safari's settings page on iOS** shows the access banner and Allow button and links to the app for everything else. Built, not yet seen in Safari.
-- [ ] **Screen Time:** Connect Screen Time, which explains the Screen Time prompt before the first apps are chosen (check it on the iPhone: the simulator run stopped at the passcode prompt), the Family Controls picker for apps, a dark iOS-style block screen with the hand, and 15 minutes let through by "Open Instead". The block screen saves the name that the timer shows: check on the iPhone that it can, since without it the timer says "Unblocked for the next". Built, and in Release builds on iPhone and iPad (the Mac never embeds it). Jack is testing it on his iPhone for at least a week before release. Check there: an app or a group is blocked again when its 15 minutes end. Up to there, a group works in the simulator.
+- [ ] **Screen Time:** Connect Screen Time, which explains the Screen Time prompt before the first apps are chosen (check it on the iPhone: the simulator run stopped at the passcode prompt), the Family Controls picker for apps, a dark iOS-style block screen with the hand, and 10 minutes let through by "Open Instead". The block screen probably can't save the app's name on an iPhone, so without one home has Screen Time draw the name. Built, and in Release builds on iPhone and iPad (the Mac never embeds it). Jack is testing it on his iPhone for at least a week before release. Check there: an app or a group is blocked again when its 10 minutes end, not 15 (Device Activity has a 15-minute minimum, so it's the warning five minutes before the end that blocks it). Up to there, a group works in the simulator.
 - [ ] **Turn Screen Time access off and on again on the iPhone:** settings should show "Missing permissions", and the chosen apps should be blocked again once it's back.
-- [ ] **Check on the iPhone:** "Open Instead" opens the app straight from the block screen, the block screen's button names the app, and a single app's icon fills its box in settings. The simulator lists no single apps.
-- [ ] **Look at home from a real block screen on the iPhone:** "Instead of <app>" over the suggestion, and the countdown after "Allow for 15 minutes", which starts a sixth of the way down. The first was checked in the simulator with a made-up app.
+- [ ] **Check on the iPhone:** "Open Instead" opens the app straight from the block screen, and a single app's icon fills its box in settings. The simulator lists no single apps.
+- [ ] **Look at home from a real block screen on the iPhone:** "Instead of <app>" over the suggestion, with the name in line with the words before it and as heavy, and the countdown after "Allow for 10 minutes", which starts a sixth of the way down. Tapping the Dynamic Island goes back to the countdown, which home shows however it's opened until the time is up, and "I’m finished" ends it and blocks the app again. Allowing a second app blocks the first one again, and so does "I’m on it" on the second one's suggestion. Leaving a suggestion without tapping anything drops the "Allow" link, and goes back to the countdown if there is one. Checked in the simulator with a made-up app, except for the name Screen Time draws.
 - [ ] **Check the widgets on the iPhone:** the first build has to add the App Group and iCloud to the Countdown App ID (automatic signing should). Then StandBy, a new suggestion each morning, and a pack turned off in settings. Built, and works in the simulator (iOS 26.3 and 27.2).
 - [ ] **Check the widgets on the Mac:** the first signed build has to add macOS to the Countdown App ID's profile (automatic signing should). Then add both from the desktop's Edit Widgets, try Shuffle, which should change both, turn a pack off in settings, and look at them faded behind a window. Built, and both draw in the Mac's WidgetKit Simulator in light and dark, which doesn't run the button.
 - [ ] **"I'm on it" uses `suspend`**, which isn't public API, to go to the Home Screen. If App Review rejects it, take the button off home (`leave()` in `HomeView.swift`).
@@ -66,7 +66,7 @@ Decided with Jack on 2026-12-04: a native SwiftUI app; iOS 26.5 minimum; iPhone 
 - [x] **Sleep better:** a pack that's only suggested between 9pm and 5am, when the first two suggestions always come from it. On for everyone. Checked on the web pages and in the iOS 27.2 simulator, by night and by day.
 - [ ] **Check the widgets at night** on the iPhone: they should change to a "Sleep better" suggestion around 9pm and to another kind around 5am. Built, not seen.
 - [x] **Dark mode:** Appearance at the bottom of settings (Auto, Light, Dark; Auto to start with), in the app and the extension. It syncs with the other settings, and the suggestion page follows it. Both widgets follow the device. Checked in the iOS 27.2 simulator and the preview pages.
-- [ ] **Check dark mode** in the real extension in Chrome, Firefox and Safari, and on the "Unblocked for the next" countdown on the iPhone. With Dark chosen on a light iPhone, iOS still shows a white launch screen first.
+- [ ] **Check dark mode** in the real extension in Chrome, Firefox and Safari, and on the "Instead is off" countdown on the iPhone. With Dark chosen on a light iPhone, iOS still shows a white launch screen first.
 - [x] **Family Controls (Distribution):** granted on 2026-12-04 and ticked on all four App IDs. The `SCREEN_TIME` flag is gone; Screen Time is built for iOS only, by platform.
 - [ ] **Jack rewrites the app's new copy.** Every new string is listed in `apple/COPY.md`.
 
@@ -76,7 +76,7 @@ Called Trends in the code (see AGENTS.md). Decided with Jack on 2026-12-23. Off 
 
 - [x] The screen, the permission sheet, both charts, export, reset, stop and the (i) sheet. Checked in the iPhone 18 Pro simulator (iOS 27.2) in light and dark, with made-up data.
 - [x] Diversions, the big number at the top.
-- [ ] **Safari:** open a site on the list, reload the page, then use "Allow for 15 minutes". That should be one interruption and one allow. The worker's side is tested against a stub; it hasn't been run in Safari.
+- [ ] **Safari:** open a site on the list, reload the page, then use "Allow for 10 minutes". That should be one interruption and one allow. The worker's side is tested against a stub; it hasn't been run in Safari.
 - [ ] **Block screen, on the iPhone:** check it can save the interruption, that closing and reopening a blocked app counts each time, and that an app blocked through a group is saved under its own name. If the block screen can't save, count its buttons in `ShieldActionExtension` instead.
 - [ ] **iCloud, on two devices:** events from one show on the other, a reset or stop on one clears the other, and one that was offline during a reset doesn't bring old events back.
 - [ ] **Deploy the CloudKit schema** to production in the CloudKit console. TestFlight builds use the live database, so until then their events stay on the device and the app tries again. A debug build has to have saved an event first, so the `TrendEvent` type exists. Live fields can be added to but not renamed or removed.

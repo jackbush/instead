@@ -3,7 +3,7 @@
 //   1. a listed site lands on demo.html?from=<url>, and the site gets no request
 //   2. an always-allowed page (a direct-message page, once that setting is on) loads
 //   3. a pushState move from that page to a redirected one is caught
-//   4. "Allow for 15 minutes" lets its tab through while another tab is still redirected
+//   4. "Allow for 10 minutes" lets its tab through while another tab is still redirected
 //   5. the settings button opens the settings in another tab
 //   6. closing the let-through tab removes its rule
 // The listed sites resolve to a local server (--host-resolver-rules), so
@@ -215,8 +215,8 @@ try {
   if (requests.includes(LISTED)) throw new Error(`${LISTED} was requested after the pushState move`);
   pass("a pushState move from an allowed page to a redirected one is caught");
 
-  await waitFor('"Allow for 15 minutes" to appear', () => tabA.evaluate(
-    `document.querySelector("#from.visible")?.textContent === "Allow for 15 minutes"`), 15000);
+  await waitFor('"Allow for 10 minutes" to appear', () => tabA.evaluate(
+    `document.querySelector("#from.visible")?.textContent === "Allow for 10 minutes"`), 15000);
   await tabA.click("#from");
   await waitFor(`tab A to go through to ${LISTED}`, async () => (await tabA.url()) === LISTED
     && (await tabA.evaluate(`document.getElementById("stub")?.textContent === "/r/popular"`)));
@@ -224,7 +224,7 @@ try {
   await tabC.navigate(LISTED);
   await waitFor(`another tab to ${LISTED} to be redirected`, async () => (await tabC.url()) === pageFor(LISTED));
   if (requests.filter((r) => r === LISTED).length !== 1) throw new Error(`${LISTED} was requested other than once`);
-  pass('"Allow for 15 minutes" lets its tab through while another tab is still redirected');
+  pass('"Allow for 10 minutes" lets its tab through while another tab is still redirected');
 
   await waitFor("the settings button to show", () => tabC.evaluate(`!document.getElementById("top-links").hidden`));
   await tabC.click("#settings");
