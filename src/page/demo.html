@@ -105,9 +105,9 @@
 
     /* "I'm on it" (cut-out), then "Shuffle" (glass;
        buttons are in brand.css), then "Allow for 10 minutes" as a link at the right
-       edge of the row. On phones all three are stacked at the bottom of the page,
-       as on the app's sheets. The link is out of the layout, in space of its
-       own, so the buttons stay put when it appears. */
+       edge of the row. On phones the buttons are stacked at the bottom of the page,
+       as on the app's sheets, with the link over them. The link is out of the
+       layout, in space of its own, so nothing moves when it appears. */
     #actions { position: relative; justify-self: stretch; display: flex; gap: 0.75rem; }
     #from {
       position: absolute;
@@ -162,10 +162,9 @@
       #idea { min-height: calc(75dvh - 2rem - 6.25rem - var(--link, 0rem) - var(--pad)); }
       main:has(.offers) { --link: 3.5rem; }
       main { padding-bottom: var(--pad); }
-      #actions { width: 100%; flex-direction: column; padding-bottom: var(--link, 0rem); }
+      #actions { width: 100%; flex-direction: column; padding-top: var(--link, 0rem); }
       #from {
-        top: auto;
-        bottom: 0;
+        top: 0;
         right: auto;
         left: 50%;
         translate: -50% 0;

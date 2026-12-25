@@ -246,6 +246,16 @@ struct HomeView: View {
 
     private var buttons: some View {
         VStack(spacing: 12) {
+            #if os(iOS)
+            if let blocked = model.blocked {
+                AllowLink(blocked: blocked.blocked) { letThrough in
+                    withAnimation { model.allowed(letThrough) }
+                    // For when the time is up.
+                    deck.open()
+                }
+                .id(blocked.at)
+            }
+            #endif
             Button(action: leave) {
                 HStack(spacing: 8) {
                     Text("I’m on it")
@@ -265,16 +275,6 @@ struct HomeView: View {
                 }
             }
             .buttonStyle(ActionButtonStyle(.secondary))
-            #if os(iOS)
-            if let blocked = model.blocked {
-                AllowLink(blocked: blocked.blocked) { letThrough in
-                    withAnimation { model.allowed(letThrough) }
-                    // For when the time is up.
-                    deck.open()
-                }
-                .id(blocked.at)
-            }
-            #endif
         }
     }
 

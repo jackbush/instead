@@ -2,8 +2,8 @@
 import FamilyControls
 import SwiftUI
 
-/// The way into a blocked app, or its whole group, for a few minutes, at
-/// the bottom of home. It shows after five seconds, in space it had all along.
+/// The way into a blocked app, or its whole group, for a few minutes, over
+/// the buttons on home. It shows after five seconds, in space it had all along.
 struct AllowLink: View {
     let blocked: ScreenTime.Blocked
     let onAllowed: (ScreenTime.LetThrough) -> Void
