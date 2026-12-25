@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The redirect page as the app's home, and its first screen once Safari or an
-/// app is set up: a suggestion, "I'm on it", "Shuffle", and the
+/// app is set up: a suggestion, "I'll do this", "Shuffle", and the
 /// way to settings. The block screen's "Open Instead" leads here too, with a
 /// link that lets the app through. While it's let through, home counts down the
 /// time left instead of suggesting anything.
@@ -258,13 +258,13 @@ struct HomeView: View {
             #endif
             Button(action: leave) {
                 HStack(spacing: 8) {
-                    Text("I’m on it")
+                    Text("I’ll do this")
                     Icon(.check)
                 }
             }
             .buttonStyle(ActionButtonStyle(.primary))
-            // Voice Control can mishear "I'm", so it takes easier names too.
-            .accessibilityInputLabels(["I’m on it", "I'm on it", "I am on it", "On it"])
+            // Voice Control can mishear "I'll", so it takes easier names too.
+            .accessibilityInputLabels(["I’ll do this", "I'll do this", "I will do this", "Do this"])
             Button {
                 deck.deal()
                 withAnimation(.easeOut(duration: 0.4)) { palette = palette.next() }

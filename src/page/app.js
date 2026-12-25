@@ -82,7 +82,7 @@ addEventListener("resize", () => { if (current >= 0 && glues() !== glued) paint(
 
 cutOut(done);
 
-// "I'm on it" closes the tab. Pages can only close tabs a script opened, so the
+// "I'll do this" closes the tab. Pages can only close tabs a script opened, so the
 // extension closes it through its API (but not from a frame, where that tab is
 // the embedding site's); the website goes to its home page.
 done.addEventListener("click", async () => {

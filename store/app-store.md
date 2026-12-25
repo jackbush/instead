@@ -59,7 +59,7 @@ The first App Store release has no "What's New" field, so this is for TestFlight
 • Patterns, the button beside the cog. Turn it on, use your phone for a few days, then see when you get interrupted most.
 • The app opens on settings the first time, and on a suggestion after that, with settings behind the cog.
 • If Safari or Screen Time access gets turned off, the cog has a black dot and settings show how to fix it.
-• "I'm on it" takes you to the Home Screen.
+• "I'll do this" takes you to the Home Screen.
 • Open a blocked app or site. Over the suggestion it says what you're there instead of, and after five seconds you can allow it for 10 minutes.
 • After you allow an app, Instead shows a countdown. Tap it in the Dynamic Island to go back to it, and "I'm finished" to block the app again. Allowing another app blocks the first one again. Check the app is blocked after 10 minutes.
 • The Patterns and Settings buttons at the top of the page in Safari open the app.

@@ -39,8 +39,8 @@ Claude's drafts of every new string in the app, for Jack to rewrite. Strings the
 | The same, another name Voice Control takes | Better things done |
 | Settings button, with its dot, until Safari or an app is set up | Finish setting up |
 | Settings button, with its dot, when Safari or Screen Time access is lost | Missing permissions |
-| Primary button | I’m on it |
-| The same, other names Voice Control takes | I am on it, On it |
+| Primary button | I’ll do this |
+| The same, other names Voice Control takes | I will do this, Do this |
 | Button back to it from settings and patterns, Mac | Home |
 
 ## Settings

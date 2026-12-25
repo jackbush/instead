@@ -12,7 +12,7 @@ People who reflexively open social feeds (Facebook, Instagram, Reddit, TikTok) o
 
 ## Product Purpose
 
-Instead is an extension for Chrome, Firefox and Safari on iPhone. Opening a site on the user's list lands them on a page with one large suggestion of something fun, free and fulfilling to do instead. "I'm on it" closes the tab, another suggestion is a click away, and after five seconds an "Allow for 10 minutes" link lets that tab through for 10 minutes. Success is the user choosing the suggestion more often than the feed.
+Instead is an extension for Chrome, Firefox and Safari on iPhone. Opening a site on the user's list lands them on a page with one large suggestion of something fun, free and fulfilling to do instead. "I'll do this" closes the tab, another suggestion is a click away, and after five seconds an "Allow for 10 minutes" link lets that tab through for 10 minutes. Success is the user choosing the suggestion more often than the feed.
 
 ## Positioning
 
