@@ -22,3 +22,6 @@
 
 ## App icon
 - Jack is happy with Default and Dark as they are: a white hand on one and a black hand on the other, their colours, and a gradient angle each. Don't suggest making them match. Clear/Tint is the one he's still changing.
+
+## Copy that's gone out of date
+- When a line of copy is wrong because the product changed (a price, a button name, a feature), fix it and say so. Don't hand it to Jack as something to check.
