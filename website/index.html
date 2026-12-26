@@ -103,6 +103,7 @@
     .swap { transition: opacity 280ms ease-out, filter 280ms ease-out; }
     .swap.out { opacity: 0; filter: blur(6px); }
 
+    .install [hidden] { display: none; }
     .install { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
     .install .note { flex-basis: 100%; margin: 0.4rem 0 0; font-size: 0.95rem; }
 
@@ -269,6 +270,7 @@
       <div class="install" data-install>
         <a class="btn" data-store="chrome" href="https://chromewebstore.google.com/detail/pjlabllieiaoigjcolbkjafijbgomeoh"><span>Add to Chrome</span><svg class="icon" aria-hidden="true" viewBox="0 0 256 256"><path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z"/></svg></a>
         <a class="btn" data-store="firefox" href="https://addons.mozilla.org/firefox/addon/instead-do-this/"><span>Add to Firefox</span><svg class="icon" aria-hidden="true" viewBox="0 0 256 256"><path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z"/></svg></a>
+        <a class="btn" data-store="testflight" href="https://testflight.apple.com/join/W7sqpHFn" hidden><span>Get it on TestFlight</span><svg class="icon" aria-hidden="true" viewBox="0 0 256 256"><path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z"/></svg></a>
       </div>
     </section>
 
@@ -330,8 +332,8 @@
           <details><summary>Why would a few seconds make a difference?</summary><p>We all know these products don’t actually make us feel good, and often only a tiny break is needed to break the pattern. A few seconds is enough to consider doing something that might make you feel better.</p></details>
           <details><summary>Can I get past it?</summary><p>Yes, on purpose. Wait five seconds, click “Allow for 10 minutes”, and that tab is let through.</p></details>
           <details><summary>What can it see?</summary><p>Only that you opened a site on your list. Nothing is sent anywhere.</p></details>
-          <details><summary>Does it work on my phone?</summary><p>Not yet. It’s Chrome and Firefox on a computer for now.</p></details>
-          <details><summary>What about my data?</summary><p>Instead runs entirely in your browser and only asks for access to the sites on your list. There’s no account and no analytics. The code is <a href="https://github.com/jackbush/instead">open source</a> under the MIT licence. <a href="privacy.html">Read the privacy policy</a></p></details>
+          <details><summary>Does it work on my phone?</summary><p>Yes, in Safari on iPhone, iPad and Mac, through <a href="https://testflight.apple.com/join/W7sqpHFn">TestFlight</a> for now.</p></details>
+          <details><summary>What about my data?</summary><p>Instead runs entirely on your device. In Chrome and Firefox it only asks for access to the sites on your list, and in Safari it has to ask for every website, but it still only acts on the sites on your list. There’s no account and no analytics. The code is <a href="https://github.com/jackbush/instead">open source</a> under the MIT licence. <a href="privacy.html">Read the privacy policy</a></p></details>
           <details><summary>Can I support you?</summary><p>Instead’s browser extensions are free and private, but you can express gratitude by <a href="https://ko-fi.com/jjjack">buying me a coffee</a>.</p></details>
           <details><summary>Where can I read more?</summary><p>The Center for Humane Technology, <cite>Stolen Focus</cite> by Johann Hari and <cite>Scarcity Brain</cite> by Michael Easter.</p></details>
         </section>
@@ -341,6 +343,7 @@
           <div class="install" data-install>
             <a class="btn" data-store="chrome" href="https://chromewebstore.google.com/detail/pjlabllieiaoigjcolbkjafijbgomeoh"><span>Add to Chrome</span><svg class="icon" aria-hidden="true" viewBox="0 0 256 256"><path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z"/></svg></a>
             <a class="btn" data-store="firefox" href="https://addons.mozilla.org/firefox/addon/instead-do-this/"><span>Add to Firefox</span><svg class="icon" aria-hidden="true" viewBox="0 0 256 256"><path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z"/></svg></a>
+            <a class="btn" data-store="testflight" href="https://testflight.apple.com/join/W7sqpHFn" hidden><span>Get it on TestFlight</span><svg class="icon" aria-hidden="true" viewBox="0 0 256 256"><path d="M204,64V168a12,12,0,0,1-24,0V93L72.49,200.49a12,12,0,0,1-17-17L163,76H88a12,12,0,0,1,0-24H192A12,12,0,0,1,204,64Z"/></svg></a>
           </div>
         </section>
       </div>
