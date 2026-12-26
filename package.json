@@ -9,11 +9,12 @@
   },
   "scripts": {
     "build": "sh scripts/build.sh",
-    "serve": "npm run build && python3 -m http.server --directory dist/site 8000",
-    "preview": "node scripts/preview.mjs",
+    "dev": "node scripts/dev.mjs",
     "test": "node --test",
     "lint": "npm run build && npx --yes -p node@22 -p web-ext@10.8.0 web-ext lint --source-dir dist/firefox --warnings-as-errors",
     "e2e": "node scripts/e2e-extension.mjs",
+    "check": "npm test && npm run lint && npm run e2e",
+    "icon": "node scripts/app-icon.mjs",
     "images": "node scripts/capture-images.mjs"
   }
 }

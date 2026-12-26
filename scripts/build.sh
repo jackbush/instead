@@ -7,7 +7,7 @@
 #                              version.xcconfig, zipped as dist/instead-<browser>.zip
 #   dist/safari                the same for Safari, unzipped: the Xcode project
 #                              in apple/ builds the iOS and Mac app from it
-#   dist/site                  the website: src/shared, src/page and website
+#   dist/site                  the website, with /design (site.mjs)
 #   dist/app.json              what the app shares with the pages
 set -eu
 
@@ -63,7 +63,7 @@ for browser in chrome firefox safari; do
   [ "$browser" = safari ] || (cd "$out" && zip -q -r -X "../instead-$browser.zip" .)
 done
 
-assemble dist/site src/shared src/page website
+node scripts/site.mjs dist/site
 node scripts/app-data.mjs dist/app.json
 
 echo "Built dist/chrome and dist/firefox (zipped beside them), dist/safari, dist/site and dist/app.json"

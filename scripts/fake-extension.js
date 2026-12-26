@@ -1,7 +1,7 @@
 // A stand-in for the extension API, so the extension's pages run as plain
 // web pages: storage.sync lives in this origin's localStorage, every
 // permission is granted, and the tab actions do nothing. Used by
-// scripts/preview.mjs and scripts/capture-images.mjs.
+// the website's /design previews (scripts/site.mjs) and scripts/capture-images.mjs.
 (() => {
   const KEY = "instead-fake-sync";
   const read = () => {
@@ -9,7 +9,7 @@
   };
   const listeners = { addListener() {} };
   globalThis.browser = {
-    runtime: { id: "fake", getURL: (path) => `/${path}`, sendMessage: async () => {}, onMessage: listeners },
+    runtime: { id: "fake", getURL: (path) => path, sendMessage: async () => {}, onMessage: listeners },
     storage: { sync: {
       get: async (keys) => {
         const saved = read();

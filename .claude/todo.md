@@ -4,6 +4,7 @@
 
 - [ ] **Jack: the copy that quotes “Take me to …”** in `website/index.html` (two places, and a screenshot's description), `website/privacy.html` (two), `store/description.txt` and `store/app-store.md`. The link says “Allow for 10 minutes” from 1.3.0. The screenshots with it need taking again (`npm run images`).
 - [ ] **Jack: the copy that quotes “I’m on it”** in `website/index.html` (once, and in a screenshot's description), `store/description.txt` and `store/app-store.md`. The button says “I’ll do this” from 1.3.0, and the README's cover shows the old one.
+- [ ] **Jack: the new app icon**, with its own dark and tinted versions, in `/design/icons` (`npm run dev`). AGENTS.md says where its JSON goes. Alternates 1 to 5 can be pinned there, but the app needs a setting before it can use them.
 - [ ] **Regenerate `.impeccable/design.json`**, which is older than DESIGN.md.
 
 ## iOS Safari version

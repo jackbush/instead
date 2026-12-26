@@ -276,6 +276,16 @@ export async function sitesWithAccess(sites) {
   return sites.filter((_, i) => granted[i]);
 }
 
+// The origins the extension still needs access to. When the app keeps the
+// settings that's every website, so sites added there later need no prompt of
+// their own. Otherwise it's the redirected sites without access.
+export async function missingOrigins(lists, appOwnsSettings) {
+  if (appOwnsSettings) return await ext.permissions.contains({ origins: [EVERY_SITE] }) ? [] : [EVERY_SITE];
+  const sites = redirectedSites(lists);
+  const granted = await sitesWithAccess(sites);
+  return sites.filter((s) => !granted.includes(s)).map(originFor);
+}
+
 // Asks for host access to the given sites. Browsers only show the prompt
 // during a user gesture, and Firefox ends the gesture at the first await, so
 // call this synchronously at the top of a click handler, before awaiting

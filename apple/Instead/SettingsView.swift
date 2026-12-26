@@ -60,7 +60,7 @@ struct SettingsView: View {
         .scrollEdgeEffectStyle(.soft, for: .top)
         .sheet(isPresented: $connectingSafari) { InstallView() }
         .sheet(isPresented: $showingPacks) {
-            // Every suggestion under its pack's label, like src/page/list.html.
+            // Every suggestion under its pack's label, like the sheet in src/extension/choices.js.
             InfoSheet(title: "Every suggestion") {
                 ForEach(model.data.packs, id: \.name) { pack in
                     section(pack.label, help: pack.name == model.data.night.pack ? model.data.night.note : nil) {

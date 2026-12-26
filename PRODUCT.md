@@ -20,8 +20,9 @@ Blockers say no. Instead suggests something better and leaves the choice with yo
 
 ## Operating Context
 
-- The suggestion page (`demo.html`) is shared by the extension and the website, where it runs as a live demo.
-- Settings open from the toolbar button: sites to redirect (one-click presets, plus Custom for any others), always-allowed pages (direct messages, plus specific pages), and suggestions (packs, plus Custom for the user's own), each extra field behind its own checkbox, saved as you go. The first install opens them with a welcome.
+- The suggestion page (`suggestion.html`) is shared by the extension and the website, where `/design/gradients` shows it in a frame and `/design/home` runs it as the extension does.
+- The toolbar button opens a suggestion, or the settings when the extension still needs access to a site.
+- Settings open from the cog on the suggestion page, in the same tab, with a back button: sites to redirect (one-click presets, plus Custom for any others), always-allowed pages (direct messages, plus specific pages), and suggestions (packs, plus Custom for the user's own), each extra field behind its own checkbox, saved as you go. The first install opens a welcome page with the same choices and a Done button.
 - The website is a static GitHub Pages site at jackbush.github.io/instead/.
 
 ## Capabilities and Constraints
@@ -40,7 +41,7 @@ Blockers say no. Instead suggests something better and leaves the choice with yo
 
 ## Evidence on Hand
 
-- The product itself, live (`demo.html`), and its renders from `scripts/capture-images.mjs`.
+- The product itself, live (`suggestion.html`), and its renders from `scripts/capture-images.mjs`.
 - No user counts, reviews, testimonials or research results exist; none may be invented.
 
 ## Product Principles

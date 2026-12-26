@@ -58,7 +58,7 @@ function show() {
   paint();
 }
 
-// Phones turn the glue off (demo.html sets --glue to 0): two long words
+// Phones turn the glue off (suggestion.html sets --glue to 0): two long words
 // together can be wider than the screen. Repaint when that changes.
 let glued;
 const glues = () => getComputedStyle(suggestion).getPropertyValue("--glue").trim() !== "0";
@@ -91,7 +91,7 @@ done.addEventListener("click", async () => {
 });
 
 // Every suggestion (page load or button) gets a new primary hue from the
-// hue slider's range. A button press also moves at least 30° round the
+// range in params.js. A button press also moves at least 30° round the
 // wheel from the current hue, either way.
 const MIN_HUE_STEP = 30;
 const { min: HUE_MIN, max: HUE_MAX } = PARAMS.find((p) => p.key === "h");
@@ -105,9 +105,8 @@ const nextHue = (h) => pick(HUES.filter((x) => {
 
 next.addEventListener("click", () => {
   show();
-  const hue = document.querySelector('#params [name="h"]');
-  hue.value = nextHue(params.h);
-  hue.dispatchEvent(new Event("input")); // updates params, readout and colours
+  params.h = nextHue(params.h);
+  recolour();
 });
 
 // Names whose capitals aren't just the first letter.
@@ -184,11 +183,11 @@ async function count() {
   await ext.runtime.sendMessage({ type: "interruption", url: from }).catch(() => {});
 }
 
-// The settings button, which opens the app's in Safari and the extension's in
-// other browsers, in a tab of their own so the suggestion is still here after.
-// Safari also has the app's patterns button. As in the app, it says how many
-// better things have been done and moves to the left once there are some. This visit is one of them, so it's counted first. Patterns may be
-// reset or turned off in the app, so coming back to the page asks again.
+// The settings button, a link to the extension's settings that opens the app's
+// in Safari. Safari also has the app's patterns button. As in the app, it says how many
+// better things have been done and moves to the left once there are some. This
+// visit is one of them, so it's counted first. Patterns may be reset or turned
+// off in the app, so coming back to the page asks again.
 async function showTopLinks() {
   const { hasApp, linkToApp, betterThings } = await import("./settings.js");
   const links = document.getElementById("top-links");
@@ -196,10 +195,9 @@ async function showTopLinks() {
   const settings = document.getElementById("settings");
   links.hidden = false;
   if (!hasApp()) {
-    settings.addEventListener("click", (e) => {
-      e.preventDefault();
-      ext.runtime.openOptionsPage();
-    });
+    // Coming back from the settings, the browser can show the page as it was
+    // left, without what's changed.
+    addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
     return () => {};
   }
   settings.href = "instead://settings";
@@ -224,35 +222,18 @@ if (ext && !framed) {
   document.addEventListener("visibilitychange", seen);
 }
 
-// Background and its params sidebar (background.js).
+// The gradient (background.js).
 const background = createBackground(document.getElementById("bg"));
 let frame = 0;
 const redraw = () => {
   if (!background || frame) return;
   frame = requestAnimationFrame(() => { frame = 0; background.draw(); });
 };
-const panel = document.getElementById("params");
 params.h = randomHue();
 const recolour = () => { applyColours(); tintBarsToEdges(background); redraw(); };
-buildSidebar(panel, recolour);
-if (background) {
-  const newCurve = document.createElement("button");
-  newCurve.type = "button";
-  newCurve.textContent = "New curve";
-  newCurve.addEventListener("click", () => { background.newArc(); tintBarsToEdges(background); });
-  panel.querySelector('[name="guide"]').closest("label").after(newCurve);
-}
 recolour();
 addEventListener("resize", () => { tintBarsToEdges(background); redraw(); });
 addEventListener("appearance", recolour);
-
-// On the website, \ shows and hides the settings. A bare key would be a
-// single-character shortcut that can't be turned off, so the extension has none.
-if (!ext) {
-  addEventListener("keydown", (e) => {
-    if (e.key === "\\" && !e.repeat) panel.hidden = !panel.hidden;
-  });
-}
 
 shared.then(loadSuggestions).then(({ lines, openers }) => {
   suggestions = lines;

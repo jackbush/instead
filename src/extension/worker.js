@@ -4,11 +4,11 @@
 // can stop it at any time, so all state lives in storage and DNR rules.
 
 import {
-  ext, DEFAULT_SITES, loadPacks, getLists, redirectedSites, allowedPages, keepFormerNewsPreset, keepNewPresetsOff,
+  ext, DEFAULT_SITES, loadPacks, getLists, redirectedSites, allowedPages, missingOrigins, hasApp, keepFormerNewsPreset, keepNewPresetsOff,
   originFor, siteFor, isException, exceptionFilter, siteRegex, sitesWithAccess, syncFromApp, recordInApp,
 } from "./settings.js";
 
-const PAGE = ext.runtime.getURL("demo.html");
+const PAGE = ext.runtime.getURL("suggestion.html");
 const BYPASS_MS = LET_THROUGH_MINUTES * 60 * 1000;
 const WATCHER = "watch-url";
 
@@ -166,7 +166,8 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 });
 
-// A first install opens the settings, to choose the sites and packs.
+// A first install opens the welcome page, to choose the sites and packs. In
+// Safari they're chosen in the app, which the settings page links to.
 ext.runtime.onInstalled.addListener(({ reason, previousVersion }) => serial(async () => {
   const saved = await ext.storage.sync.get(["sites", "suggestions"]);
   if (!saved.sites) await ext.storage.sync.set({ sites: DEFAULT_SITES });
@@ -181,7 +182,7 @@ ext.runtime.onInstalled.addListener(({ reason, previousVersion }) => serial(asyn
   if (reason === "update" && previousVersion) await keepNewPresetsOff(previousVersion);
   await rebuild();
   await expire();
-  if (reason === "install") await ext.tabs.create({ url: ext.runtime.getURL("options.html?welcome") });
+  if (reason === "install") await ext.tabs.create({ url: ext.runtime.getURL(hasApp() ? "options.html" : "welcome.html") });
 }));
 
 ext.runtime.onStartup.addListener(() => serial(async () => {
@@ -204,7 +205,12 @@ ext.alarms.onAlarm.addListener((alarm) => {
 });
 ext.tabs.onRemoved.addListener((tabId) => serial(() => expire(tabId)));
 
-ext.action.onClicked.addListener(() => ext.runtime.openOptionsPage());
+// The extension's button opens the home page, or the settings when access is
+// missing, since that's where it's asked for.
+ext.action.onClicked.addListener(async () => {
+  if ((await missingOrigins(await getLists(), hasApp())).length) await ext.runtime.openOptionsPage();
+  else await ext.tabs.create({ url: PAGE });
+});
 
 // Safari gives the extension a new address each time it launches, but keeps the
 // redirect rules with the old one in them, so a blocked link that opens Safari

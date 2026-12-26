@@ -1,3 +1,5 @@
+/* For the settings and welcome pages. */
+
 /* Buttons and the fields grid set their own display, which would beat it. */
 [hidden] { display: none !important; }
 
@@ -6,6 +8,7 @@
   --pad: clamp(1.5rem, 6vw, 6rem);
   --plain: #fff;
   --shadow: var(--ink);
+  --section-gap: clamp(2.25rem, 5vw, 3.25rem); /* above every section */
   --check-gap: 0.85rem; /* between checkboxes, in a grid or stacked */
   --font: "Hanken Grotesk", system-ui, sans-serif;
 }
@@ -14,13 +17,37 @@
 
 * { box-sizing: border-box; }
 
-/* A column, so the support line can sit at the bottom of a short page. */
+/* The space above the title, and the bar at the top of the window. The bar has
+   the back button in it, and isn't there when the app keeps the settings. */
+body { --top: var(--pad); --bar: var(--pad); }
+body:has(> #back:not([hidden])) { --top: max(var(--pad), 5.5rem); --bar: 5.5rem; }
+/* Tabbing to a field doesn't leave it under the bar. */
+html { scroll-padding-top: 5.5rem; }
+
+#back {
+  position: fixed;
+  z-index: 3;
+  top: 1.375rem;
+  left: var(--pad);
+  backdrop-filter: blur(12px);
+}
+/* A copy of the page's gradient, for the text to fade into (options.js). */
+#top-fade {
+  position: fixed;
+  z-index: 1;
+  inset: 0 0 auto;
+  width: 100%;
+  height: var(--bar);
+  background: var(--primary);
+  mask: linear-gradient(#000 1.375rem, transparent);
+  opacity: var(--fade, 0);
+  pointer-events: none;
+}
+
 body {
-  display: flex;
-  flex-direction: column;
   margin: 0;
   min-height: 100dvh;
-  padding: var(--pad);
+  padding: var(--top) var(--pad) var(--pad);
   background: var(--behind);
   color: var(--ink);
   font: 500 1rem/1.5 var(--font);
@@ -36,7 +63,7 @@ body {
   z-index: -1;
 }
 
-main { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 44rem; }
+main { max-width: 44rem; }
 
 h1, h2, h3 {
   margin: 0;
@@ -58,18 +85,17 @@ h2 {
 
 h3 { font-size: 1.5rem; line-height: 1.04; }
 
-section + section { margin-top: clamp(2.25rem, 5vw, 3.25rem); }
+.fields > section + section { margin-top: var(--section-gap); }
 /* Closer than a new section, since it belongs to the one it's in. */
 .subsection { margin-top: 1.75rem; }
-/* As far from the bottom as the page's first line is from the top. */
-.help.support { margin: auto 0 0; padding-top: clamp(2.25rem, 5vw, 3.25rem); }
 
 .help {
   max-width: 38rem;
   margin: 0.6rem 0 1rem;
   text-wrap: pretty;
 }
-.help a { color: inherit; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
+.lede a, .help button, #every a { color: inherit; text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
+.help button { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
 
 /* A drawn checkbox, in glass: the real input sits invisibly over the box. */
 .check {
@@ -116,8 +142,10 @@ section + section { margin-top: clamp(2.25rem, 5vw, 3.25rem); }
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(max(var(--column), 50% - 1rem), 1fr));
   gap: var(--check-gap) 1.5rem;
-  margin: 1rem 0 1.75rem;
+  margin: 1rem 0 0;
 }
+/* The Custom field has the gap, so there's none left over when it's hidden. */
+.presets + div { margin-top: 1.75rem; }
 /* The packs have longer labels than the sites. */
 #packs { --column: 12rem; }
 .presets .check { margin: 0; }
@@ -213,21 +241,21 @@ b, .note code { font-weight: 800; }
 .note code { font-family: inherit; font-size: inherit; overflow-wrap: anywhere; }
 
 /* The access banner: an ink pill with a button inset at its end,
-   centred in the page's top padding so the heading doesn't move. It sticks
-   there, so it's seen wherever ticking a site brought it up. On a phone the
-   pill is taller than the padding, and the padding grows to fit it. */
+   centred in the bar beside the back button, so the heading doesn't move. It
+   sticks there, so it's seen wherever ticking a site brought it up. */
 .banner {
   position: sticky;
   top: 0;
   z-index: 2;
   display: flex;
   align-items: center;
-  min-height: var(--pad);
-  margin: calc(-1 * var(--pad)) 0 0;
+  min-height: var(--bar);
+  margin: calc(-1 * var(--top)) 0 calc(var(--top) - var(--bar));
   padding: 0.25rem 0;
   list-style: none;
 }
 .banner:empty { display: none; }
+#back:not([hidden]) ~ .banner { margin-left: 3.5rem; }
 .banner li {
   flex: 1;
   display: flex;
@@ -251,15 +279,65 @@ b, .note code { font-weight: 800; }
    text, and the banner scrolls away because it's tall enough to cover the page. */
 @media (max-width: 18rem) {
   .banner { position: static; }
+  #back:not([hidden]) ~ .banner { margin: 0 0 1rem; }
   .banner li { flex-direction: column; align-items: flex-start; gap: 0.75rem; padding: 1rem 1.2rem; border-radius: 1.5rem; }
   .intro-actions .btn { padding-inline: 1em; }
 }
 
 
-.intro { margin-bottom: clamp(2.5rem, 6vw, 3.75rem); }
+.intro { margin-bottom: var(--section-gap); }
 .lede { max-width: 36rem; margin: 0 0 1.5rem; font-size: 1.125rem; text-wrap: pretty; }
 
+.reset { margin-top: var(--section-gap); }
+
+.intro > .btn { display: flex; width: fit-content; }
 .intro-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* Every suggestion, in a sheet as wide as a phone. Its text scrolls out under a
+   fade, with the close button over it. */
+:root:has(#every[open]) { overflow: hidden; scrollbar-gutter: stable; }
+#every {
+  --inset: 1rem;
+  width: min(24.375rem, 100vw - 2rem);
+  max-height: 80dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 2rem;
+  overflow: hidden;
+  background: var(--primary);
+  color: var(--ink);
+  box-shadow: 0 24px 64px -16px rgb(0 0 0 / 0.5);
+}
+#every[open] { display: flex; }
+#every::backdrop { background: rgb(0 0 0 / 0.5); }
+#every-bg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+#close-every { position: absolute; z-index: 2; top: var(--inset); right: var(--inset); backdrop-filter: blur(12px); }
+#every-scroll {
+  flex: 1;
+  min-width: 0;
+  padding: 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* --fade goes from 0 to 1 as the text starts to scroll. */
+  mask: linear-gradient(rgb(0 0 0 / calc(1 - var(--fade, 0))) 1.5rem, #000 calc(2 * var(--inset) + 2.75rem));
+}
+#every-scroll:focus-visible { outline-offset: -4px; border-radius: 2rem; }
+/* The type and spacing of the app's sheet (InfoSheet.swift). The title is too
+   wide for one line, and only its first word is beside the close button. */
+#every h2 { margin: 0 0 2.5rem; font-size: min(3.5rem, 17vw); }
+#every h3 { font: 700 1.625rem/1.2 var(--font); letter-spacing: normal; }
+#every section + section { margin-top: 2.5rem; }
+#every p { margin: 0.25rem 0 0; }
+#every ul { margin: 0.875rem 0 0; padding-left: 1.1rem; font-size: 1.0625rem; line-height: 1.35; }
+#every li + li { margin-top: 0.5rem; }
+/* Balanced, because pretty leaves a long word alone on the last line. */
+#every :is(h2, h3, p, li) { text-wrap: balance; }
+@media (prefers-reduced-motion: no-preference) {
+  #every[open] { animation: rise 250ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  #every[open]::backdrop { animation: appear 250ms ease-out; }
+  @keyframes rise { from { opacity: 0; translate: 0 1.5rem; } }
+  @keyframes appear { from { opacity: 0; } }
+}
 
 /* Fixed in the corner so it's in view wherever you're editing. */
 .status {

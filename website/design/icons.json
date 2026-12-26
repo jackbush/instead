@@ -1,0 +1,8 @@
+{
+  "design": "icons",
+  "icons": [
+    { "id": "default", "name": "Default", "pin": "default", "kind": "colour", "cap": 0.07, "h": 249, "s": 100, "l": 85, "dh": 120, "ds": 0, "dl": 0 },
+    { "id": "dark", "name": "Dark", "pin": "dark", "kind": "colour", "cap": 0.07, "h": 249, "s": 60, "l": 15, "dh": 120, "ds": 0, "dl": 0, "oh": -120, "os": -10, "ol": 75 },
+    { "id": "tinted", "name": "Tinted", "pin": "tinted", "kind": "tinted", "topShade": 20, "bottomShade": 5, "fillShade": 100, "outlineShade": 0 }
+  ]
+}

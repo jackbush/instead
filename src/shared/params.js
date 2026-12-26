@@ -3,8 +3,8 @@
 // globals, so pages load it with a <script> tag and modules import it; the
 // build writes the same values to JSON for the app (scripts/app-data.mjs).
 
-// The background's params: each slider's range and starting value. The
-// sidebar on the suggestion page edits them live.
+// The background's params: each one's range and starting value. The
+// website's /design/gradients edits them, and copies them out as JSON.
 globalThis.PARAMS = [
   { group: "All colours" },
   { key: "cap", label: "Max chroma", min: 0, max: 0.32, step: 0.01, value: 0.07 },

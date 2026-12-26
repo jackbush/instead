@@ -20,13 +20,20 @@ You need Node 22 or later and `zip`. There's nothing to install.
 
 | `npm run` | What it does |
 | --- | --- |
+| `dev` | Serves the website and everything below at [localhost:8000](http://localhost:8000). Reload to see an edit |
+| `check` | Runs `test`, `lint` and `e2e` |
 | `build` | Builds the extension and website into `dist/` |
-| `preview` | Serves the extension's pages at [localhost:8001/options.html](http://localhost:8001/options.html?welcome), without redirecting anything |
-| `serve` | Builds the website and serves it at [localhost:8000](http://localhost:8000) |
+| `icon` | Writes the app icon from `website/design/icons.json` |
 | `test` | Runs the unit tests |
 | `lint` | Checks the Firefox build |
 | `e2e` | Tests the extension in [Chrome for Testing](https://developer.chrome.com/blog/chrome-for-testing/), with its path in `CHROME_FOR_TESTING` |
 | `images` | Re-renders the website, store and README images, using Chrome and ffmpeg |
+
+These pages are on the website too, but nothing links to them:
+
+- `/design` links to the ones below.
+- `/design/welcome`, `/design/home`, `/design/settings` and `/design/interruption` are the extension's screens, without redirecting anything. The interruption is home after a redirect.
+- `/design/icons` and `/design/gradients` are for designing the app icon and the gradient. Changes stay in your browser until you copy them out as JSON. The icons go in `website/design/icons.json`, and the gradient's numbers in `src/shared/params.js`.
 
 To try your own build:
 

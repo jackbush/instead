@@ -43,7 +43,7 @@
   "optional_host_permissions": ["*://*/*"],
   "web_accessible_resources": [
     {
-      "resources": ["demo.html"],
+      "resources": ["suggestion.html"],
       "matches": ["*://*/*"]
     }
   ],

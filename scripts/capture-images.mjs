@@ -44,21 +44,21 @@ const SITE_SHOTS = [
   ["Ride your bike", 235, 54],
   ["Practise a loving kindness meditation", 340, 3],
 ].map(([suggestion, hue, seed], i) => ({
-  out: `website/shots/demo-${i + 1}.jpg`, page: "demo.html", width: 1280, height: 800, scale: 1, suggestion, hue, seed,
+  out: `website/shots/demo-${i + 1}.jpg`, page: "suggestion.html", width: 1280, height: 800, scale: 1, suggestion, hue, seed,
 }));
 const SUPERSAMPLE = 3;
 
 const IMAGES = [
-  { out: "website/og-image.jpg", page: "demo.html", width: 1200, height: 630, scale: 2, hideLabel: true },
-  { out: ".github/cover.jpg", page: "demo.html", width: 1200, height: 800, scale: 2 },
-  { out: "store/main.png", page: "demo.html", width: 1280, height: 800, scale: 1 },
+  { out: "website/og-image.jpg", page: "suggestion.html", width: 1200, height: 630, scale: 2, hideLabel: true },
+  { out: ".github/cover.jpg", page: "suggestion.html", width: 1200, height: 800, scale: 2 },
+  { out: "store/main.png", page: "suggestion.html", width: 1280, height: 800, scale: 1 },
   { out: "store/settings.png", page: "options.html", width: 1280, height: 800, scale: 1 },
   {
-    out: "store/tile.png", page: "demo.html", width: 440, height: 280, scale: 1,
+    out: "store/tile.png", page: "suggestion.html", width: 440, height: 280, scale: 1,
     tile: { text: "Find a leaf and draw it", textSize: 56, nameSize: 76, pad: 32, gap: 10 },
   },
   {
-    out: "store/marquee-tile.png", page: "demo.html", width: 1400, height: 560, scale: 1,
+    out: "store/marquee-tile.png", page: "suggestion.html", width: 1400, height: 560, scale: 1,
     tile: { text: SUGGESTION, textSize: 112, nameSize: 44, pad: 80, gap: 20 },
   },
   ...SITE_SHOTS,
@@ -66,7 +66,7 @@ const IMAGES = [
   // The page as the extension shows it after a redirect: "Allow for 10 minutes"
   // fades in five seconds after load.
   {
-    out: "website/shots/take-me-to.jpg", page: "demo.html?from=https://www.reddit.com/", width: 1280, height: 800, scale: 1,
+    out: "website/shots/take-me-to.jpg", page: "suggestion.html?from=https://www.reddit.com/", width: 1280, height: 800, scale: 1,
     suggestion: "Look at a tree, from leaf to root", hue: 330, seed: 44, waitMs: 5800, probe: true,
   },
 ];
@@ -122,8 +122,7 @@ const tileCss = ({ textSize, nameSize, pad, gap }) => `
   .tile-name img { height: 0.95em; }
 `;
 
-// The Instead page: the suggestion, the hue (through its slider, as a visitor
-// would set it) and the curve. A tile also gets the tile layout.
+// The Instead page: the suggestion, the hue and the curve. A tile also gets the tile layout.
 const setUpMain = (image) => { const { hideLabel, tile, suggestion = SUGGESTION, hue = HUE } = image; return `(async () => {
   while (suggestions.length < 2) await new Promise((r) => setTimeout(r, 50));
   ${tile ? `
@@ -136,11 +135,10 @@ const setUpMain = (image) => { const { hideLabel, tile, suggestion = SUGGESTION,
   deck = [];
   current = -1;
   show();
-  const hue = document.querySelector('#params [name="h"]');
-  hue.value = ${hue};
-  hue.dispatchEvent(new Event("input"));
+  params.h = ${hue};
+  recolour();
   ${seededRandom(image)}
-  Math.random(); // the hue's turn; the page's hue comes from the slider
+  Math.random(); // the hue's turn; the page's hue is set above
   background.newArc();
   ${hideLabel ? `document.querySelectorAll("#done mask text, #done mask path, #next").forEach((e) => e.remove());` : ""}
 })()`; };
@@ -158,7 +156,7 @@ function serve() {
   const server = createServer((req, res) => {
     const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^\/+/, "");
     try {
-      const body = readFileSync(join(SITE, path || "demo.html"));
+      const body = readFileSync(join(SITE, path || "suggestion.html"));
       res.writeHead(200, { "content-type": TYPES[extname(path)] ?? "application/octet-stream" });
       res.end(body);
     } catch {
@@ -307,7 +305,7 @@ async function renderVideo({ send, next }, origin) {
   const { width, height, scale, fps, hold, scenes } = VIDEO;
   await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: scale * 2, mobile: false });
   const loaded = next("Page.loadEventFired");
-  await send("Page.navigate", { url: `${origin}/demo.html` });
+  await send("Page.navigate", { url: `${origin}/suggestion.html` });
   await loaded;
   await send("Runtime.evaluate", {
     expression: `(async () => {

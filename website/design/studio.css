@@ -1,0 +1,113 @@
+/* The design tools: the settings on the left, what's being designed on the right. */
+body { --text: #1d1d1f; --control: #fff; --control-edge: #c9c9ce; }
+/* What's around a design is dark. */
+#panel, .bar, dialog {
+  --text: #f5f5f7;
+  --control: #2c2c2e;
+  --control-edge: #545458;
+  color-scheme: dark;
+  color: var(--text);
+  accent-color: var(--text);
+  background: #1c1c1e;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: 20rem minmax(0, 1fr);
+  background: #f1f2f3;
+  color: var(--text);
+  font: 500 14px/1.35 "Hanken Grotesk", system-ui, sans-serif;
+}
+main { min-width: 0; min-height: 0; overflow: auto; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+button, select, input[type="text"], textarea, :is(#panel nav, .bar) a {
+  font: inherit;
+  color: inherit;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--control-edge);
+  border-radius: 6px;
+  background: var(--control);
+}
+button { cursor: pointer; }
+:is(#panel nav, .bar) a { display: inline-block; text-decoration: none; }
+@media (hover: hover) { :is(#panel nav, .bar) a:hover { border-color: var(--text); } }
+button:disabled { opacity: 0.5; cursor: default; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+#panel { display: flex; flex-direction: column; min-height: 0; }
+#panel nav, .bar { padding: 0.75rem 1rem; border-bottom: 1px solid #3a3a3c; }
+#panel form { flex: 1; min-height: 0; overflow: auto; padding: 1rem; }
+#panel h2 { margin: 1.5rem 0 0.6rem; font-size: 14px; font-weight: 700; }
+#panel label { margin-bottom: 0.7rem; }
+#panel label { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.4rem; }
+#panel label > :is(select, input[type="text"]) { flex: 1 0 100%; width: 100%; }
+#panel label input { margin: 0; }
+#panel :is(.range, .select) .dot { margin-left: auto; }
+#panel output { font-variant-numeric: tabular-nums; }
+#panel :is(.dot, .mark) { visibility: hidden; background: var(--text); }
+#panel .changed :is(.dot, .mark) { visibility: visible; }
+.dot { width: 7px; height: 7px; border-radius: 50%; }
+
+/* Drawn here and not by the browser, so the thumb's size is known and the mark
+   lines up with it. */
+.track { --thumb: 16px; position: relative; flex: 1 0 100%; height: 20px; }
+.track input { appearance: none; display: block; width: 100%; height: 100%; background: linear-gradient(var(--control-edge), var(--control-edge)) center / 100% 4px no-repeat; cursor: pointer; }
+.track input::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: var(--thumb); border: 0; border-radius: 50%; background: var(--text); }
+.track input::-moz-range-thumb { width: var(--thumb); height: var(--thumb); border: 0; border-radius: 50%; background: var(--text); }
+.mark { position: absolute; top: 0; left: calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb)) - 1px); width: 2px; height: 100%; pointer-events: none; }
+#panel .selected { display: block; width: 6rem; margin: 0 auto 1rem; }
+#panel footer { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.75rem 1rem; border-top: 1px solid #3a3a3c; }
+#panel footer p { flex: 1 0 100%; margin: 0; }
+#panel footer p:empty { display: none; }
+
+dialog { width: min(34rem, calc(100vw - 2rem)); padding: 1rem; border: 0; border-radius: 12px; }
+dialog::backdrop { background: rgb(0 0 0 / 0.35); }
+dialog textarea { display: block; width: 100%; height: 14rem; margin: 0.4rem 0 0; font: 12px/1.4 ui-monospace, monospace; }
+dialog p { color: #ff9a90; }
+dialog p:empty { display: none; }
+dialog div { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+
+main:has(#page) { overflow: hidden; }
+#page { display: block; width: 100%; height: 100%; border: 0; }
+
+#icons { display: flex; flex-direction: column; gap: 2rem; padding: 1.5rem; }
+#group { display: grid; align-items: start; grid-template-columns: repeat(auto-fill, 7rem); gap: 1.25rem; }
+#group button { padding: 0; border: 0; background: none; border-radius: 12px; text-align: center; overflow-wrap: anywhere; }
+#group img, #group .add { display: grid; place-items: center; width: 100%; aspect-ratio: 1; margin-bottom: 0.4rem; border-radius: 22.5%; }
+#group [aria-pressed="true"] img { outline: 2px solid #1d1d1f; outline-offset: 3px; }
+#group .add { border: 1.5px dashed #85858c; font-size: 2rem; font-weight: 400; }
+#group small { display: block; color: #5c5c62; font-size: 12px; }
+#preview { flex: 1 0 auto; min-height: 18rem; display: grid; place-items: center; padding: 2rem; background: #fff; border-radius: 16px; }
+#preview img { width: min(28rem, 100%, 60dvh); }
+#apple p { margin: 0.5rem 0; }
+#apple p:empty { display: none; }
+#renders { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 9rem)); gap: 1rem; margin-top: 1rem; }
+#renders figure { margin: 0; text-align: center; }
+#renders img { display: block; width: 100%; margin-bottom: 0.3rem; }
+
+/* One of the extension's screens, under its name. */
+.screen { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+.bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.bar a { justify-self: start; }
+.bar h1 { margin: 0; font-size: 1rem; font-weight: 700; }
+
+/* The list of tools and screens, on the page's gradient. */
+.index { height: auto; min-height: 100dvh; grid-template-columns: minmax(0, 30rem); place-content: center; padding: 3rem 1.5rem; background: var(--behind); color: var(--ink); }
+.index #bg { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; background: var(--primary); }
+.index main { overflow: visible; }
+.index :is(h1, h2) { font-family: Gloock, Georgia, serif; font-weight: 400; line-height: 1.04; letter-spacing: -0.02em; }
+.index h1 { margin: 0; font-size: clamp(4rem, 14vw, 6.5rem); }
+.index h2 { margin: 2.5rem 0 1rem; font-size: 1.9rem; }
+.index ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.index .btn { display: flex; }
+
+@media (max-width: 700px) {
+  body:has(#panel) { grid-template-columns: none; grid-template-rows: 50dvh minmax(0, 1fr); }
+  #panel { order: 1; }
+  #icons { padding: 1rem; }
+  #preview { min-height: 14rem; padding: 1rem; }
+}
