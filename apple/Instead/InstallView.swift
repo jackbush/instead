@@ -22,7 +22,9 @@ struct InstallView: View {
                     Icon(.check)
                 }
             }
-            .buttonStyle(OutlineButtonStyle())
+            .buttonStyle(ActionButtonStyle(.secondary))
+            // Easier to say, as for "I'll do this" on home.
+            .accessibilityInputLabels(["I’ve done this", "I've done this", "I have done this", "Done this"])
         }
         .onChange(of: model.safari) { _, safari in
             if safari == .connected { dismiss() }
@@ -45,7 +47,7 @@ struct InstallView: View {
     #else
     private static let intro: LocalizedStringKey = "To set up Instead, turn on its extension in Settings."
     private static let turnOn: LocalizedStringKey = "Turn on the switch at the top of Instead’s page."
-    private static let allow: LocalizedStringKey = "Under Permissions, set All Websites to Allow, so Instead can see which sites you open."
+    private static let allow: LocalizedStringKey = "Under Permissions, set Other Websites to Allow, so Instead can see which sites you open."
     #endif
 }
 
@@ -65,6 +67,6 @@ struct OpenSettingsButton: View {
                 Icon(.gearSix)
             }
         }
-        .buttonStyle(CutOutButtonStyle())
+        .buttonStyle(ActionButtonStyle(.primary))
     }
 }

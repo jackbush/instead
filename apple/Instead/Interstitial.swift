@@ -23,7 +23,7 @@ struct Interstitial<Actions: View>: View {
                 .sheetBar(dismiss: dismiss)
         }
         #if os(macOS)
-        .frame(width: 440, height: 600)
+        .frame(width: Brand.sheetSize.width, height: Brand.sheetSize.height)
         #endif
     }
 
@@ -43,6 +43,8 @@ struct Interstitial<Actions: View>: View {
                         }
                     }
                     .font(Brand.text(19))
+                    // Scrolls rather than cutting lines short to fit.
+                    .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 28)
                     VStack(spacing: 12) {
                         actions
@@ -67,8 +69,7 @@ struct Interstitial<Actions: View>: View {
                 Text("Read the privacy policy")
                 Icon(.arrowUpRight)
             }
-            .font(Brand.text(17, .semibold, relativeTo: .headline))
-            .padding(.vertical, 13)
+            .modifier(ActionLabel())
         }
         .buttonStyle(.plain)
     }

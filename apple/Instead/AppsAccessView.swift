@@ -25,7 +25,7 @@ struct AppsAccessView: View {
                     Icon(.check)
                 }
             }
-            .buttonStyle(CutOutButtonStyle())
+            .buttonStyle(ActionButtonStyle(.primary))
             .disabled(asking)
         }
     }

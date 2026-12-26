@@ -44,7 +44,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             icon: Bundle.main.path(forResource: "icon-128", ofType: "png").flatMap(UIImage.init(contentsOfFile:)),
             title: .init(text: "\(name ?? "This app") is blocked", color: .white),
             subtitle: canOpenInstead ? .init(text: "Open Instead to turn the app on for \(ScreenTime.letThroughMinutes) minutes.", color: .white.withAlphaComponent(0.7)) : nil,
-            primaryButtonLabel: .init(text: "Close \(name ?? "the app")", color: .black),
+            primaryButtonLabel: .init(text: "Close", color: .black),
             primaryButtonBackgroundColor: .white,
             secondaryButtonLabel: canOpenInstead ? .init(text: "Open Instead", color: .white) : nil
         )

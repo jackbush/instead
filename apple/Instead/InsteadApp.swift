@@ -6,18 +6,20 @@ struct InsteadApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
     #endif
     @State private var model = AppModel()
-    @State private var palette = Palette.random(from: .bundled)
+    @State private var palette = Stage.current.map { Palette(degree: $0.hue) } ?? .random(from: .bundled)
     @Environment(\.scenePhase) private var scenePhase
 
-    init() { Brand.registerFonts() }
+    init() {
+        Brand.registerFonts()
+        Arc.fixed = Stage.current?.arc
+    }
 
     var body: some Scene {
         #if os(macOS)
         // One window, not a group, so a link from Safari comes to it instead
-        // of opening another. It opens as wide as a phone, and can be made as
-        // big as the screen.
+        // of opening another. It can be made as big as the screen.
         Window("Instead", id: "main") { content }
-            .defaultSize(width: 440, height: 760)
+            .defaultSize(width: Brand.windowWidth, height: 760)
             .windowResizability(.contentMinSize)
         #else
         WindowGroup { content }
@@ -32,12 +34,25 @@ struct InsteadApp: App {
             }
         }
         .environment(model)
+        .task { await Stage.current?.present() }
+        .cappedTextSize()
         .modifier(PaletteInScheme(palette: palette, appearance: model.lists.appearance))
+        #if os(macOS)
+        // preferredColorScheme leaves SwiftUI on the last scheme it was given
+        // when it goes back to Auto.
+        .onChange(of: model.lists.appearance, initial: true) { _, appearance in
+            NSApplication.shared.appearance = appearance.nsAppearance
+        }
+        #else
         .preferredColorScheme(model.lists.appearance.colorScheme)
-        // instead://settings, from the extension's settings page and the
-        // website's connect page.
+        #endif
+        // instead://settings and instead://trends, from the extension's pages
+        // and the website's connect page, and the countdown's own link.
         .onOpenURL { url in
-            if url.host() == "settings" { model.path = [.settings] }
+            #if os(iOS)
+            if url == Countdown.link { return model.openCountdown() }
+            #endif
+            if let screen = url.host().flatMap(AppModel.Screen.init) { model.open(screen) }
         }
         // Settings change in Safari's Settings while the app is away.
         .onChange(of: scenePhase, initial: true) { _, phase in
@@ -53,7 +68,9 @@ struct InsteadApp: App {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             Task { await model.refresh() }
         }
-        .frame(minWidth: 440, minHeight: 600)
+        // The gradient runs up behind the title.
+        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+        .frame(minWidth: Brand.windowWidth, minHeight: 600)
         #endif
     }
 }

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The numbers behind the Trends charts. Times are the clock on the wall where
+/// The numbers behind Trends. For the charts, times are the clock on the wall where
 /// each event happened, written as if it were UTC, so every calendar here is
 /// in UTC too.
 nonisolated struct TrendStats {
@@ -15,9 +15,12 @@ nonisolated struct TrendStats {
     enum Average { case daily, weekly }
     enum Range { case week, month, all }
 
+    /// Oldest first.
     let events: [TrendEvent]
     let since: Date
     let now: Date
+    /// `now` before it's moved to the clock on the wall, to compare with events.
+    private let realNow: Date
     private let calendar: Calendar
 
     /// `since` and `now` are real times, read on this device's clock.
@@ -28,8 +31,11 @@ nonisolated struct TrendStats {
         self.calendar = calendar
         self.events = events
         self.since = since.addingTimeInterval(TimeInterval(zone.secondsFromGMT(for: since)))
+        realNow = now
         self.now = now.addingTimeInterval(TimeInterval(zone.secondsFromGMT(for: now)))
     }
+
+    var diversions: Diversions { Diversions(events, now: realNow) }
 
     /// The average for each hour of the day, or each day of the week, over the
     /// times that hour or day has come round since Trends was turned on.
@@ -51,25 +57,31 @@ nonisolated struct TrendStats {
         }
     }
 
-    /// The slots a range is drawn in. All goes from weeks to months once it's
-    /// too long to draw by the week.
+    /// The slots a range is drawn in. All goes by the day until there are
+    /// enough weeks to draw, and by the month once there are too many.
     func unit(of range: Range) -> Calendar.Component {
         switch range {
         case .week, .month: .day
-        case .all: calendar.date(byAdding: .year, value: 1, to: since)! < now ? .month : .weekOfYear
+        case .all:
+            if calendar.date(byAdding: .year, value: 1, to: since)! < now { .month }
+            else if calendar.date(byAdding: .weekOfYear, value: 3, to: since)! < now { .weekOfYear }
+            else { .day }
         }
     }
 
     /// The totals for each day of this week or this month, with the days still
-    /// to come left empty. Over all time it's a day's average for each week or
-    /// month, so the one that isn't over yet doesn't look low.
+    /// to come left empty. Over all time it's each day at first, then a day's
+    /// average for each week or month, so the one that isn't over yet doesn't
+    /// look low.
     func history(_ range: Range) -> [Slot] {
         let unit = unit(of: range)
         let span = switch range {
         case .week: calendar.dateInterval(of: .weekOfYear, for: now)!
         case .month: calendar.dateInterval(of: .month, for: now)!
-        // Another device whose clock is ahead can have started it in the future.
-        case .all: DateInterval(start: since, end: max(since, now))
+        // At least three slots, so the first day isn't one bar as wide as the
+        // chart. Another device whose clock is ahead can have started it in the
+        // future.
+        case .all: DateInterval(start: min(since, calendar.date(byAdding: unit, value: -2, to: now)!), end: max(since, now))
         }
         let averaged = unit != .day
         let counts = counted(by: unit)

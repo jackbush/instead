@@ -9,3 +9,16 @@
 - A new site in `PRESETS` starts unticked, always: no `default: true`, and nothing added to `host_permissions`. New host access makes Chrome turn the extension off for existing users until they accept it.
 - Check who already has the site on their list with Custom off. Making it a preset would start redirecting it, so an update has to take it off (`keepNewPresetsOff`).
 - Every list of checkboxes in settings is two columns at most. The sites have Custom last and on the left, so keep the number of sites even.
+
+## Spelling
+- UK spelling everywhere people read: suggestions, pack labels, the app, the website, store text and docs. Jack tried US spelling and hated it, so don't suggest it. "Practise" is the verb and "practice" the noun.
+
+## Safari's address for the extension
+- Safari gives the extension a new address (`safari-web-extension://…`) each time it launches, so nothing saved can hold it. Saved redirect rules do, and `worker.js` rewrites them at launch. `extensionPath` in a rule avoids the address but escapes the `?`, so it can't carry the link.
+- Test blocked links with Safari closed as well as open: `xcrun simctl terminate <device> com.apple.mobilesafari`, then `openurl`.
+
+## Hover on touch screens
+- iOS keeps a tapped button in its `:hover` style until the next tap somewhere else, which shows when someone comes back from the app. Every `:hover` style goes inside `@media (hover: hover)`. Test a button that leaves the page by coming back to it.
+
+## App icon
+- Jack is happy with Default and Dark as they are: a white hand on one and a black hand on the other, their colours, and a gradient angle each. Don't suggest making them match. Clear/Tint is the one he's still changing.

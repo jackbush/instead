@@ -15,8 +15,6 @@ actor TrendLog {
     private var known: Set<UUID> = []
     private var loaded = false
 
-    private let mineFile = Trends.folder.appending(path: "mine.jsonl")
-    private let othersFile = Trends.folder.appending(path: "others.jsonl")
     private lazy var database = CKContainer(identifier: "iCloud.io.github.jackbush.instead").privateCloudDatabase
 
     var events: [TrendEvent] { (mine + others).sorted { $0.at < $1.at } }
@@ -28,8 +26,8 @@ actor TrendLog {
     func update(device: String) throws {
         try FileManager.default.createDirectory(at: Trends.inbox, withIntermediateDirectories: true)
         if !loaded {
-            mine = Self.read(mineFile)
-            others = Self.read(othersFile)
+            mine = Trends.read(Trends.mineFile)
+            others = Trends.read(Trends.othersFile)
             known = Set((mine + others).map(\.id))
             loaded = true
         }
@@ -37,17 +35,16 @@ actor TrendLog {
         if progress.log != tracking?.id {
             // What this device saw after the new log started belongs in it.
             let kept = tracking.map { t in mine.filter { $0.at >= t.since } } ?? []
-            try Self.write(kept, to: mineFile)
-            try Self.write([], to: othersFile)
+            try Self.write(kept, to: Trends.mineFile)
+            try Self.write([], to: Trends.othersFile)
             mine = kept
             others = []
             known = Set(kept.map(\.id))
             progress = Progress(log: tracking?.id, oldZones: progress.oldZones + (progress.log.map { [Self.zone($0).zoneName] } ?? []))
         }
 
-        let files = try FileManager.default.contentsOfDirectory(at: Trends.inbox, includingPropertiesForKeys: nil)
-            .filter { $0.pathExtension == "json" }
-        let new = files.compactMap { file in (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(TrendEvent.self, from: $0) } }
+        let files = Trends.inboxFiles
+        let new = files.compactMap(Trends.event)
             .filter { event in !known.contains(event.id) && tracking.map { event.at >= $0.since } ?? false }
             .sorted { $0.at < $1.at }
             .map { event in
@@ -55,7 +52,7 @@ actor TrendLog {
                 event.device = device
                 return event
             }
-        try Self.append(new, to: mineFile)
+        try Self.append(new, to: Trends.mineFile)
         mine += new
         known.formUnion(new.map(\.id))
         for file in files { try? FileManager.default.removeItem(at: file) }
@@ -104,7 +101,7 @@ actor TrendLog {
             let new = changes.modificationResultsByID.values
                 .compactMap { (try? $0.get()).flatMap { TrendEvent($0.record) } }
                 .filter { !known.contains($0.id) }
-            try Self.append(new, to: othersFile)
+            try Self.append(new, to: Trends.othersFile)
             others += new
             known.formUnion(new.map(\.id))
             progress.token = try NSKeyedArchiver.archivedData(withRootObject: changes.changeToken, requiringSecureCoding: true)
@@ -130,12 +127,6 @@ actor TrendLog {
     }
 
     // MARK: Files, one event per line
-
-    private static func read(_ file: URL) -> [TrendEvent] {
-        guard let data = try? Data(contentsOf: file) else { return [] }
-        let decoder = JSONDecoder()
-        return data.split(separator: UInt8(ascii: "\n")).compactMap { try? decoder.decode(TrendEvent.self, from: $0) }
-    }
 
     private static func lines(_ events: [TrendEvent]) throws -> Data {
         let encoder = JSONEncoder()

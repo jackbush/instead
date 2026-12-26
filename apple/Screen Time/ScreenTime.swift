@@ -9,9 +9,10 @@ import ManagedSettings
 /// can't read, so they're stored and applied as they are.
 enum ScreenTime {
     static let store = ManagedSettingsStore(named: .init("instead"))
-    /// How long "Allow" lets an app or a group through. Also the shortest
-    /// schedule Device Activity allows.
-    static let letThroughMinutes = 15
+    /// How long "Allow" lets an app or a group through.
+    static let letThroughMinutes = 10
+    /// The shortest schedule Device Activity allows.
+    private static let shortestSchedule = 15
 
     private static let selectionKey = "apps"
     private static let requestKey = "request"
@@ -69,17 +70,32 @@ enum ScreenTime {
         lastShown.flatMap { $0.blocked == blocked ? $0.app : nil }
     }
 
-    /// Apps and groups let through for now, by the Device Activity that ends it.
-    private static var letThrough: [String: Blocked] {
-        get { load(letThroughKey) ?? [:] }
-        set { save(newValue, letThroughKey) }
+    /// An app or a group that's let through for now.
+    struct LetThrough: Codable {
+        var blocked: Blocked
+        /// The Device Activity that ends it.
+        var activity: String
+        var start: Date
+        var end: Date
     }
 
-    /// Shields the chosen apps and categories, except those let through.
+    /// What's let through, while there's time left on it.
+    static var currentLetThrough: LetThrough? {
+        letThrough.flatMap { $0.end > .now ? $0 : nil }
+    }
+
+    /// Only one app or group at a time, so what's on the countdown is all
+    /// that's let through.
+    private static var letThrough: LetThrough? {
+        get { load(letThroughKey) }
+        set { save(newValue, letThroughKey); apply() }
+    }
+
+    /// Shields the chosen apps and categories, except what's let through.
     static func apply() {
         var apps = Set<ApplicationToken>(), groups = Set<ActivityCategoryToken>()
-        for blocked in letThrough.values {
-            switch blocked {
+        if let letThrough {
+            switch letThrough.blocked {
             case .app(let token): apps.insert(token)
             case .category(let token): groups.insert(token)
             }
@@ -90,35 +106,46 @@ enum ScreenTime {
         store.shield.applicationCategories = categories.isEmpty ? nil : .specific(categories, except: apps)
     }
 
-    /// Lets an app or a group through, and starts a Device Activity whose end
-    /// shields it again (ActivityMonitorExtension). Returns whether it did.
-    static func letThrough(_ blocked: Blocked) -> Bool {
-        let name = DeviceActivityName("let-through-\(UUID().uuidString)")
-        let now = Date.now
-        let end = now.addingTimeInterval(TimeInterval(letThroughMinutes * 60))
+    /// Lets an app or a group through, and starts a Device Activity that
+    /// shields it again (ActivityMonitorExtension). The schedule has to be
+    /// longer than the time let through, so it's the warning before its end
+    /// that does it. Whatever was let through before is shielded again. Returns
+    /// nil if it couldn't.
+    static func letThrough(_ blocked: Blocked) -> LetThrough? {
+        // A schedule only goes down to the second, so the countdown does too.
+        let start = Date(timeIntervalSinceReferenceDate: Date.now.timeIntervalSinceReferenceDate.rounded(.down))
+        let pass = LetThrough(
+            blocked: blocked,
+            activity: "let-through-\(UUID().uuidString)",
+            start: start,
+            end: start.addingTimeInterval(TimeInterval(letThroughMinutes * 60))
+        )
+        let scheduleEnd = start.addingTimeInterval(TimeInterval(shortestSchedule * 60))
         let parts: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]
         let schedule = DeviceActivitySchedule(
-            intervalStart: Calendar.current.dateComponents(parts, from: now),
-            intervalEnd: Calendar.current.dateComponents(parts, from: end),
-            repeats: false
+            intervalStart: Calendar.current.dateComponents(parts, from: start),
+            intervalEnd: Calendar.current.dateComponents(parts, from: scheduleEnd),
+            repeats: false,
+            warningTime: DateComponents(minute: shortestSchedule - letThroughMinutes)
         )
-        letThrough[name.rawValue] = blocked
-        apply()
+        let last = letThrough
+        letThrough = pass
         do {
-            try DeviceActivityCenter().startMonitoring(name, during: schedule)
-            return true
+            try DeviceActivityCenter().startMonitoring(DeviceActivityName(pass.activity), during: schedule)
+            if let last { DeviceActivityCenter().stopMonitoring([DeviceActivityName(last.activity)]) }
+            return pass
         } catch {
             // Without the schedule nothing would shield it again, so don't let it through.
-            letThrough[name.rawValue] = nil
-            apply()
-            return false
+            letThrough = last
+            return nil
         }
     }
 
-    static func endLetThrough(_ name: DeviceActivityName) {
-        letThrough[name.rawValue] = nil
-        apply()
-        DeviceActivityCenter().stopMonitoring([name])
+    /// Shields what a Device Activity let through, unless something else has
+    /// been let through since.
+    static func endLetThrough(_ activity: String) {
+        if letThrough?.activity == activity { letThrough = nil }
+        DeviceActivityCenter().stopMonitoring([DeviceActivityName(activity)])
     }
 
     private static func load<T: Decodable>(_ key: String) -> T? {

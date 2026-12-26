@@ -3,8 +3,8 @@
 // globals, so pages load it with a <script> tag and modules import it; the
 // build writes the same values to JSON for the app (scripts/app-data.mjs).
 
-// The background's params: each slider's range and starting value. The
-// sidebar on the suggestion page edits them live.
+// The background's params: each one's range and starting value. The
+// website's /design/gradients edits them, and copies them out as JSON.
 globalThis.PARAMS = [
   { group: "All colours" },
   { key: "cap", label: "Max chroma", min: 0, max: 0.32, step: 0.01, value: 0.07 },
@@ -12,10 +12,10 @@ globalThis.PARAMS = [
   { key: "h", label: "Hue", min: 0, max: 359, value: 249 },
   { key: "s", label: "Saturation", min: 0, max: 100, value: 100 },
   { key: "l", label: "Lightness", min: 0, max: 100, value: 85 },
-  { group: "Secondary (top), offset from primary" },
-  { key: "dh", label: "Hue", min: -180, max: 180, value: 120 },
-  { key: "ds", label: "Saturation", min: -100, max: 100, value: 0 },
-  { key: "dl", label: "Lightness", min: -100, max: 100, value: 0 },
+  { group: "Secondary (top)" },
+  { key: "dh", label: "Hue offset", min: -180, max: 180, value: 120 },
+  { key: "ds", label: "Saturation offset", min: -100, max: 100, value: 0 },
+  { key: "dl", label: "Lightness offset", min: -100, max: 100, value: 0 },
   { group: "Gradient" },
   { key: "width", label: "Width (% of height)", min: 10, max: 400, value: 150 },
   { key: "guide", label: "Show guide line", type: "checkbox", value: false },
@@ -27,6 +27,9 @@ globalThis.PARAMS = [
 
 // The params that change in dark mode; the rest are the same in both.
 globalThis.DARK = { s: 60, l: 15, ts: 50, tl: 90 };
+
+// How long the page's "Allow" link lets a tab through for.
+globalThis.LET_THROUGH_MINUTES = 10;
 
 // One-click groups of sites for the settings page. The default ones are on
 // the list from install, and manifest.json grants host access to their sites

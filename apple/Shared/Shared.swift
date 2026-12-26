@@ -123,6 +123,13 @@ nonisolated struct Lists: Codable, Equatable {
     }
 }
 
+/// What to suggest. The first two come from `openers`, or from them all if
+/// there are none.
+nonisolated struct Suggestions: Codable, Equatable {
+    var all: [String]
+    var openers: [String]
+}
+
 /// Whether the brand's colours are light, dark or the device's choice.
 nonisolated enum Appearance: String, Codable, CaseIterable {
     case auto, light, dark
@@ -136,7 +143,8 @@ nonisolated struct Report: Codable, Equatable {
 
 /// dist/app.json, which scripts/app-data.mjs writes from the same files the
 /// pages read: the background's params, the brand's light and dark colours for
-/// each hue, the site presets and the suggestion packs.
+/// each hue, the site presets, the suggestion packs and which one is for the
+/// night.
 nonisolated struct AppData: Decodable {
     struct Param: Decodable { let min: Double; let max: Double; let value: Double }
     struct Colours: Decodable { let gradient: [[Double]]; let primaryRGB: [Double]; let inkRGB: [Double] }
@@ -144,10 +152,25 @@ nonisolated struct AppData: Decodable {
     struct Preset: Decodable { let name: String; let sites: [String]; let `default`: Bool? }
     struct Pack: Decodable { let name: String; let label: String; let items: [String] }
 
+    /// NIGHT in src/shared/shared.js: the pack that's only suggested at night,
+    /// and gives the first two suggestions then.
+    struct Night: Decodable {
+        let pack: String
+        let from: Int
+        let to: Int
+        let note: String
+
+        func contains(_ date: Date) -> Bool {
+            let hour = Calendar.current.component(.hour, from: date)
+            return hour >= from || hour < to
+        }
+    }
+
     let params: [String: Param]
     let hues: [Hue]
     let presets: [Preset]
     let packs: [Pack]
+    let night: Night
 
     static let bundled: AppData = {
         let url = Bundle.main.url(forResource: "app", withExtension: "json")!
@@ -158,12 +181,19 @@ nonisolated struct AppData: Decodable {
         Lists(sites: presets.filter { $0.default == true }.flatMap(\.sites))
     }
 
-    /// The suggestions to show, as suggestionsFor() in src/shared/shared.js
-    /// picks them: the packs that are on, then the user's own if they're on;
-    /// with nothing left, every pack. Links show as their text.
-    func suggestions(for lists: Lists) -> [String] {
-        let chosen = packs.filter { !lists.packsOff.contains($0.name) }.flatMap(\.items) + (lists.customOn ? lists.custom : [])
-        return (chosen.isEmpty ? packs.flatMap(\.items) : chosen).map(Self.plainText)
+    /// The suggestions to show, as suggestionsFor() and openersFor() in
+    /// src/shared/shared.js pick them: the packs that are on, then the user's
+    /// own if they're on; with nothing left, every pack. The night pack is only
+    /// among them at night, when it gives the openers. Links show as their text.
+    func suggestions(for lists: Lists, at date: Date = .now) -> Suggestions {
+        let isNight = night.contains(date)
+        let current = packs.filter { $0.name != night.pack || isNight }
+        let on = current.filter { !lists.packsOff.contains($0.name) }
+        let chosen = on.flatMap(\.items) + (lists.customOn ? lists.custom : [])
+        return Suggestions(
+            all: (chosen.isEmpty ? current.flatMap(\.items) : chosen).map(Self.plainText),
+            openers: on.filter { $0.name == night.pack }.flatMap(\.items).map(Self.plainText)
+        )
     }
 
     /// "[text](url)" as "text", like plainText() in src/shared/shared.js.

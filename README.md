@@ -1,10 +1,10 @@
-![“Draw something that makes you feel joy” in large serif type on a soft lilac-to-cyan gradient, above “I’m on it” and “Suggest something else” buttons.](.github/cover.jpg)
+![“Draw something that makes you feel joy” in large serif type on a soft lilac-to-cyan gradient, above “I’ll do this” and “Shuffle” buttons.](.github/cover.jpg)
 
 # Instead
 
 Fun, free and fulfilling activities to do instead of falling into a screen.
 
-A free browser extension that swaps time-hole websites for one thing to do instead. It isn't a blocker, just a few seconds to consider something that might make you feel better. If you still want the site, wait five seconds and it lets you through for 15 minutes.
+A free browser extension that swaps time-hole websites for one thing to do instead. It isn't a blocker, just a few seconds to consider something that might make you feel better. If you still want the site, wait five seconds and it lets you through for 10 minutes.
 
 Get it for [Chrome](https://chromewebstore.google.com/detail/pjlabllieiaoigjcolbkjafijbgomeoh) or [Firefox](https://addons.mozilla.org/firefox/addon/instead-do-this/), or try it on the [website](https://jackbush.github.io/instead/). I'm working on an iPhone, iPad and Mac app, which is in `apple/`.
 
@@ -20,13 +20,23 @@ You need Node 22 or later and `zip`. There's nothing to install.
 
 | `npm run` | What it does |
 | --- | --- |
+| `dev` | Serves the website and everything below at [localhost:8000](http://localhost:8000), and reloads the page when you edit a file. Needs a Mac or Windows |
+| `check` | Runs `test`, `lint` and `e2e` |
 | `build` | Builds the extension and website into `dist/` |
-| `preview` | Serves the extension's pages at [localhost:8001/options.html](http://localhost:8001/options.html?welcome), without redirecting anything |
-| `serve` | Builds the website and serves it at [localhost:8000](http://localhost:8000) |
+| `icon` | Writes the app icon and the website's touch icon from `website/design/icons.json` |
+| `icon:paste` | Does the same with the JSON on your clipboard, and saves it to `icons.json` |
 | `test` | Runs the unit tests |
-| `lint` | Checks the Firefox build (use Node 24.15 if you're on 24, earlier ones crash) |
+| `lint` | Checks the Firefox build |
 | `e2e` | Tests the extension in [Chrome for Testing](https://developer.chrome.com/blog/chrome-for-testing/), with its path in `CHROME_FOR_TESTING` |
+| `screenshots` | Takes the App Store screenshots in `store/apple/`, using Xcode's simulators and ffmpeg |
 | `images` | Re-renders the website, store and README images, using Chrome and ffmpeg |
+
+These pages are on the website too, but nothing links to them:
+
+- `/design` links to the ones below.
+- `/design/welcome`, `/design/home`, `/design/settings` and `/design/interruption` are the extension's screens, without redirecting anything. The interruption is home after a redirect.
+- `/design/screenshots` is for composing the App Store screenshots. Render takes them all and saves them in `store/apple/`, and only works with `npm run dev`.
+- `/design/icons` and `/design/gradients` are for designing the app icon and the gradient. Changes stay in your browser until you copy them out as JSON. For the icons, press Copy JSON and run `npm run icon:paste`. The gradient's numbers go in `src/shared/params.js`.
 
 To try your own build:
 

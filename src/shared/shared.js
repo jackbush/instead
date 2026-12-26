@@ -28,11 +28,30 @@ export function parsePacks(text) {
   return packs;
 }
 
+// The pack that's only suggested at night, and gives the first two suggestions
+// then.
+// The hours are the device's own, from `from` until `to` the next morning.
+const from = 21, to = 5;
+export const NIGHT = {
+  pack: "Sleep", from, to,
+  note: `When this is on, the first suggestion will come from here between ${from - 12}pm and ${to}am.`,
+};
+const isNight = (date) => date.getHours() >= NIGHT.from || date.getHours() < NIGHT.to;
+
 // The suggestions to show: the packs that aren't turned off, then the user's
-// own if they're on. With nothing left, every pack.
-export function suggestionsFor(packs, { packsOff = [], customOn = false, custom = [] } = {}) {
-  const list = [...packs.filter((p) => !packsOff.includes(p.name)).flatMap((p) => p.items), ...(customOn ? custom : [])];
-  return list.length ? list : packs.flatMap((p) => p.items);
+// own if they're on. With nothing left, every pack. The night pack is only
+// among them at night.
+export function suggestionsFor(packs, { packsOff = [], customOn = false, custom = [] } = {}, now = new Date()) {
+  const current = packs.filter((p) => p.name !== NIGHT.pack || isNight(now));
+  const list = [...current.filter((p) => !packsOff.includes(p.name)).flatMap((p) => p.items), ...(customOn ? custom : [])];
+  return list.length ? list : current.flatMap((p) => p.items);
+}
+
+// The ones the first two suggestions come from: the night pack's, at night and if
+// it's on. Otherwise none, and any suggestion can come first.
+export function openersFor(packs, { packsOff = [] } = {}, now = new Date()) {
+  if (!isNight(now) || packsOff.includes(NIGHT.pack)) return [];
+  return packs.find((p) => p.name === NIGHT.pack)?.items ?? [];
 }
 
 // [text](url). As in Markdown, the url may hold balanced parentheses, like

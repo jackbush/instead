@@ -3,8 +3,11 @@ import SwiftUI
 /// Trends as the app shows it: whether it's on, and every event in the log.
 @Observable
 final class TrendStore {
-    private(set) var tracking = Trends.tracking
-    private(set) var events: [TrendEvent] = []
+    private(set) var tracking = Stage.current?.tracking ?? Trends.tracking
+    private(set) var events: [TrendEvent] = Stage.current?.events ?? []
+
+    /// Nil while it's off.
+    var stats: TrendStats? { tracking.map { TrendStats(events: events, since: $0.since) } }
 
     private let log = TrendLog()
     private var last: Task<Void, Never>?

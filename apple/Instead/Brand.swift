@@ -1,5 +1,6 @@
 import CoreText
 import SwiftUI
+import WidgetKit
 
 /// The colours for one launch, from one random hue, as the pages pick theirs
 /// (DESIGN.md: The One Hue Rule). The values come from app.json, so they're
@@ -28,7 +29,7 @@ struct Palette: Codable, Equatable {
     }
 
     /// Another hue at least 30° round the wheel, either way, as the redirect
-    /// page's "Suggest something else" moves.
+    /// page's "Shuffle" moves.
     func next() -> Palette {
         let count = AppData.bundled.hues.count
         let far = (0..<count).filter { abs($0 - degree) >= 30 && count - abs($0 - degree) >= 30 }
@@ -50,6 +51,17 @@ extension Appearance {
         case .dark: .dark
         }
     }
+
+    #if os(macOS)
+    /// The same for the whole app on the Mac.
+    var nsAppearance: NSAppearance? {
+        switch self {
+        case .auto: nil
+        case .light: NSAppearance(named: .aqua)
+        case .dark: NSAppearance(named: .darkAqua)
+        }
+    }
+    #endif
 }
 
 private struct PaletteKey: EnvironmentKey {
@@ -74,12 +86,22 @@ enum Brand {
         }
     }
 
-    /// Every screen is one column, left-aligned like the pages. On the Mac it
-    /// keeps the width of the window it opens in, however big the window gets.
     #if os(macOS)
-    static let columnWidth: CGFloat = 392
+    /// The narrowest the window goes, and the width it opens at.
+    static let windowWidth: CGFloat = 528
+    /// Narrower than the window, which shows either side of a sheet.
+    static let sheetSize = CGSize(width: 440, height: 600)
+    #endif
+
+    /// Every screen is one column, left-aligned like the pages. On the Mac it
+    /// keeps the width of the window it opens in, and stays in the middle of a
+    /// bigger one.
+    #if os(macOS)
+    static let columnWidth = windowWidth - 2 * columnSide
+    static let columnAlignment = Alignment.center
     #else
     static let columnWidth: CGFloat = 640
+    static let columnAlignment = Alignment.leading
     #endif
     static let columnSide: CGFloat = 24
     static let columnTop: CGFloat = 64
@@ -91,13 +113,25 @@ enum Brand {
 }
 
 extension View {
+    /// Text grows to a little over twice the usual size. Past that a line only
+    /// has room for a word or two. Sheets don't inherit it from the window, so
+    /// they set it too.
+    func cappedTextSize() -> some View { dynamicTypeSize(...DynamicTypeSize.accessibility3) }
+
+    /// Gloock at a size that's big to begin with, so it stops growing at the
+    /// largest ordinary text size. Any bigger and a long word breaks in two on a
+    /// narrow iPhone.
+    func displayText(_ size: CGFloat) -> some View {
+        font(Brand.display(size)).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
     /// Brand's column: its width, then the page's margins.
     func column(top: CGFloat = Brand.columnTop) -> some View {
         frame(maxWidth: Brand.columnWidth, alignment: .leading)
             .padding(.horizontal, Brand.columnSide)
             .padding(.top, top)
             .padding(.bottom, Brand.columnTop)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: Brand.columnAlignment)
     }
 }
 
@@ -145,8 +179,11 @@ struct GradientBackground: View {
 struct Arc: Codable {
     var left: Double, right: Double, bend: Double, side: Double
 
+    /// Drawn every time instead of a random one, for screenshots.
+    static var fixed: Arc?
+
     static func random() -> Arc {
-        Arc(left: .random(in: 0...1), right: .random(in: 0...1), bend: 1 + .random(in: 0...2), side: Bool.random() ? 1 : -1)
+        fixed ?? Arc(left: .random(in: 0...1), right: .random(in: 0...1), bend: 1 + .random(in: 0...2), side: Bool.random() ? 1 : -1)
     }
 
     // Circle through (0, yL) and (w, yR). Both ends must sit on the same half
@@ -169,6 +206,24 @@ struct Arc: Codable {
         }
     }
 }
+
+// MARK: Bars
+
+#if os(macOS)
+extension View {
+    /// A row of buttons at the top of a page or sheet, over text that blurs as
+    /// it scrolls under. A toolbar would put them in the window's title bar, or
+    /// in a grey strip along the bottom of a sheet.
+    func pageBar(top: CGFloat = 12, bottom: CGFloat = 12, @ViewBuilder _ buttons: () -> some View) -> some View {
+        safeAreaBar(edge: .top) {
+            HStack(spacing: 8, content: buttons)
+                .padding(.horizontal, Brand.columnSide)
+                .padding(.top, top)
+                .padding(.bottom, bottom)
+        }
+    }
+}
+#endif
 
 // MARK: Controls
 
@@ -205,6 +260,44 @@ struct Icon: View {
     }
 }
 
+/// Instead's hand, from src/shared/icons: black with a white outline, or white
+/// with an outline in `ink` to go with dark text.
+struct HandIcon: View {
+    let size: CGFloat
+    var ink: Color?
+
+    var body: some View {
+        if let image = Self.image {
+            let hand = image
+                .resizable()
+                // Tinted Home Screens would fill the hand in with one colour.
+                .widgetAccentedRenderingMode(.fullColor)
+            Group {
+                if let ink {
+                    // Screening turns the inverted outline from black to ink
+                    // and leaves the white alone.
+                    hand
+                        .colorInvert()
+                        .overlay { ink.blendMode(.screen) }
+                        .mask { hand }
+                } else {
+                    hand
+                }
+            }
+            .frame(width: size, height: size)
+        }
+    }
+
+    private static var image: Image? {
+        guard let file = Bundle.main.path(forResource: "icon-128", ofType: "png") else { return nil }
+        #if os(macOS)
+        return NSImage(contentsOfFile: file).map(Image.init(nsImage:))
+        #else
+        return UIImage(contentsOfFile: file).map(Image.init(uiImage:))
+        #endif
+    }
+}
+
 /// The checkbox's square, which app icons and text fields share, and the app
 /// icons' ink border.
 enum Box {
@@ -213,42 +306,55 @@ enum Box {
     static let border: CGFloat = 1.5
 }
 
-/// The primary action: an ink pill with its label cut out, so the gradient
-/// shows through the letters.
-struct CutOutButtonStyle: ButtonStyle {
+/// The buttons that do what a screen is for, in the system's glass. The primary
+/// one is tinted with ink, and the secondary one is plain.
+struct ActionButtonStyle: PrimitiveButtonStyle {
+    enum Kind { case primary, secondary }
     @Environment(\.palette) private var palette
+    private let kind: Kind
+    init(_ kind: Kind) { self.kind = kind }
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(Brand.text(17, .semibold, relativeTo: .headline))
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, 22)
-            .padding(.vertical, 13)
-            .foregroundStyle(.black)
-            .blendMode(.destinationOut)
-            .background(Capsule().fill(palette.ink))
-            .compositingGroup()
-            .opacity(configuration.isPressed ? 0.75 : 1)
+        Button(role: configuration.role, action: configuration.trigger) {
+            configuration.label
+                .modifier(ActionLabel())
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 22)
+                .foregroundStyle(kind == .primary ? palette.primary : palette.ink)
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.tint(kind == .primary ? palette.ink : nil).interactive(), in: .capsule)
     }
 }
 
-/// The secondary action: the same pill as a 1.5pt ink outline.
-struct OutlineButtonStyle: ButtonStyle {
-    @Environment(\.palette) private var palette
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+/// The type and height of a button's label, with or without a pill round it, so
+/// a link lines up with the buttons it's under.
+struct ActionLabel: ViewModifier {
+    func body(content: Content) -> some View {
+        content
             .font(Brand.text(17, .semibold, relativeTo: .headline))
             .lineLimit(1)
             .minimumScaleFactor(0.6)
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, 22)
             .padding(.vertical, 13)
-            .foregroundStyle(palette.ink)
-            .background(Capsule().fill(palette.ink.opacity(configuration.isPressed ? 0.12 : 0)))
-            .overlay(Capsule().strokeBorder(palette.ink, lineWidth: 1.5))
+    }
+}
+
+/// A button's words with an icon after them. The icon goes when the two don't
+/// fit on one line, so big text has the whole width before it wraps.
+struct IconLabel: View {
+    let title: LocalizedStringKey
+    let icon: ImageResource
+    init(_ title: LocalizedStringKey, _ icon: ImageResource) { self.title = title; self.icon = icon }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                Text(title)
+                Icon(icon)
+            }
+            Text(title).lineLimit(2).multilineTextAlignment(.center)
+        }
     }
 }
 
@@ -265,6 +371,29 @@ struct GlassPillButtonStyle: PrimitiveButtonStyle {
         }
         .controlSize(.large)
         .buttonStyle(.glass)
+    }
+}
+
+/// A round glass button, the size of the ones the toolbar makes, or a pill as
+/// tall when its label is wide.
+struct RoundButtonStyle: PrimitiveButtonStyle {
+    @Environment(\.palette) private var palette
+    #if os(iOS)
+    private static let size: CGFloat = 44
+    #else
+    private static let size: CGFloat = 36
+    #endif
+
+    func makeBody(configuration: Configuration) -> some View {
+        Button(role: configuration.role, action: configuration.trigger) {
+            configuration.label
+                .foregroundStyle(palette.ink)
+                .frame(minWidth: Self.size)
+                .frame(height: Self.size)
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .capsule)
     }
 }
 
@@ -316,8 +445,8 @@ struct SegmentedBar<Value: Hashable>: View {
                         .minimumScaleFactor(0.5)
                         .foregroundStyle(chosen ? palette.plain : palette.ink)
                         .padding(.horizontal, 4)
-                        .padding(.vertical, 13)
-                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .frame(maxWidth: .infinity, minHeight: 44) // Apple's minimum to tap
                         .background(chosen ? palette.ink : .clear)
                         .overlay(alignment: .leading) {
                             if option.value != options.first?.value {

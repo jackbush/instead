@@ -2,8 +2,9 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-/// A suggestion on the Home Screen, with a button that shuffles to another. It
-/// follows the device's light and dark mode, whatever Appearance is set to.
+/// A suggestion on the Home Screen, or the Mac's desktop, with a button that
+/// shuffles to another. It follows the device's light and dark mode, whatever
+/// Appearance is set to.
 struct SuggestionWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "suggestion", provider: SuggestionProvider()) { entry in
@@ -27,9 +28,9 @@ struct MonochromeSuggestionWidget: Widget {
     }
 }
 
-/// What the widgets are showing. It's kept in the App Group because iOS redraws
-/// them whenever it likes, and only a shuffle or a new day should change
-/// it.
+/// What the widgets are showing. It's kept in the App Group because the system
+/// redraws them whenever it likes, and only a shuffle, a new day, or night
+/// beginning or ending should change it.
 private struct ShownSuggestion: Codable {
     var deck: SuggestionDeck
     var palette: Palette
@@ -38,7 +39,8 @@ private struct ShownSuggestion: Codable {
 
     private static let key = "suggestionWidget"
 
-    /// The saved one, or another once its day is over or the packs have changed.
+    /// The saved one, or another once its day is over or the suggestions have
+    /// changed, as they do when night begins and ends.
     static func current() -> ShownSuggestion {
         let suggestions = AppData.bundled.suggestions(for: Shared.lists ?? AppData.bundled.defaultLists)
         let saved = Shared.defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(ShownSuggestion.self, from: $0) }
@@ -47,12 +49,12 @@ private struct ShownSuggestion: Codable {
             new.save()
             return new
         }
-        if !Calendar.current.isDateInToday(shown.dealtAt) { shown.shuffle() }
+        if !Calendar.current.isDateInToday(shown.dealtAt) { shown.change { $0.open() } }
         return shown
     }
 
-    mutating func shuffle() {
-        deck.deal()
+    mutating func change(_ deal: (inout SuggestionDeck) -> Void) {
+        deal(&deck)
         palette = palette.next()
         arc = .random()
         dealtAt = .now
@@ -65,13 +67,13 @@ private struct ShownSuggestion: Codable {
 }
 
 struct ShuffleSuggestion: AppIntent {
-    static let title: LocalizedStringResource = "Suggest something else"
+    static let title: LocalizedStringResource = "Shuffle"
     static let isDiscoverable = false
 
     func perform() async throws -> some IntentResult {
         var shown = ShownSuggestion.current()
-        shown.shuffle()
-        // iOS only reloads the widget that was tapped.
+        shown.change { $0.deal() }
+        // The system only reloads the widget that was tapped.
         WidgetCenter.shared.reloadAllTimelines()
         return .result()
     }
@@ -90,8 +92,11 @@ private struct SuggestionProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
-        let tomorrow = Calendar.current.startOfDay(for: Calendar.current.date(byAdding: .day, value: 1, to: .now)!)
-        completion(Timeline(entries: [Entry(shown: .current())], policy: .after(tomorrow)))
+        let night = AppData.bundled.night
+        let next = [0, night.from, night.to]
+            .compactMap { Calendar.current.nextDate(after: .now, matching: DateComponents(hour: $0), matchingPolicy: .nextTime) }
+            .min()!
+        completion(Timeline(entries: [Entry(shown: .current())], policy: .after(next)))
     }
 }
 
@@ -148,7 +153,7 @@ private struct SuggestionWidgetView: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Suggest something else")
+                .accessibilityLabel("Shuffle")
             }
             Spacer(minLength: 0)
             Text(shown.deck.current)

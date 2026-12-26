@@ -5,10 +5,11 @@
 //            flat fills
 //   presets  the site presets (params.js)
 //   packs    the suggestion packs (suggestions.txt)
+//   night    which pack is for the night, and its hours (shared.js)
 // Usage: node scripts/app-data.mjs <out.json>
 import { readFileSync, writeFileSync } from "node:fs";
 import { colour, values, darkValues } from "./brand.mjs";
-import { parsePacks } from "../src/shared/shared.js";
+import { parsePacks, NIGHT } from "../src/shared/shared.js";
 
 const params = Object.fromEntries(globalThis.PARAMS.filter((p) => typeof p.value === "number").map((p) => [p.key, p]));
 const round = (list, places = 5) => list.map((x) => Math.round(x * 10 ** places) / 10 ** places);
@@ -28,4 +29,4 @@ for (let h = params.h.min; h <= params.h.max; h++) {
 }
 
 const packs = parsePacks(readFileSync(new URL("../src/shared/suggestions.txt", import.meta.url), "utf8"));
-writeFileSync(process.argv[2], JSON.stringify({ params, hues, presets: globalThis.PRESETS, packs }) + "\n");
+writeFileSync(process.argv[2], JSON.stringify({ params, hues, presets: globalThis.PRESETS, packs, night: NIGHT }) + "\n");

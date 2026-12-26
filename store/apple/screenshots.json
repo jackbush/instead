@@ -1,0 +1,37 @@
+{
+  "design": "screenshots",
+  "shots": [
+    {
+      "scene": "interruption",
+      "suggestion": "Write a poem about today",
+      "app": "Reddit",
+      "hue": 200,
+      "curve": 12,
+      "dark": false
+    },
+    {
+      "scene": "home",
+      "suggestion": "Find a leaf and draw it",
+      "app": "Reddit",
+      "hue": 330,
+      "curve": 31,
+      "dark": false
+    },
+    {
+      "scene": "patterns",
+      "suggestion": "Find a leaf and draw it",
+      "app": "Reddit",
+      "hue": 100,
+      "curve": 54,
+      "dark": false
+    },
+    {
+      "scene": "settings",
+      "suggestion": "Find a leaf and draw it",
+      "app": "Reddit",
+      "hue": 265,
+      "curve": 7,
+      "dark": false
+    }
+  ]
+}

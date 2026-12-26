@@ -1,10 +1,12 @@
 // Checks the built Chrome extension end to end in Chrome for Testing:
-//   0. installing opens the settings with a welcome, whose Done button closes the tab
-//   1. a listed site lands on demo.html?from=<url>, and the site gets no request
+//   0. installing opens the welcome page, whose Done button goes to the home page
+//   1. a listed site lands on suggestion.html?from=<url>, and the site gets no request
 //   2. an always-allowed page (a direct-message page, once that setting is on) loads
 //   3. a pushState move from that page to a redirected one is caught
-//   4. "Take me to …" lets its tab through while another tab is still redirected
-//   5. closing the let-through tab removes its rule
+//   4. "Allow for 10 minutes" lets its tab through while another tab is still redirected
+//   5. the settings button opens the settings in its tab, and the back button returns
+//   6. closing the let-through tab removes its rule
+//   7. the extension's button opens the home page
 // The listed sites resolve to a local server (--host-resolver-rules), so
 // nothing reaches the internet while the redirect rules still see the real
 // host names. The server uses a throwaway self-signed certificate over HTTPS,
@@ -175,17 +177,17 @@ try {
   chrome = await openChrome(join(work, "profile"));
   const { send } = chrome;
   const { id } = await send("Extensions.loadUnpacked", { path: build(join(work, "repo")) });
-  const page = `chrome-extension://${id}/demo.html`;
+  const page = `chrome-extension://${id}/suggestion.html`;
   const pageFor = (url) => `${page}?from=${url}`;
 
-  const welcome = `chrome-extension://${id}/options.html?welcome`;
+  const welcome = `chrome-extension://${id}/welcome.html`;
   const isOpen = async () => (await send("Target.getTargets")).targetInfos.find((t) => t.url === welcome);
-  const welcomeTab = await attach(send, (await waitFor("the install to open the settings", isOpen)).targetId);
-  pass("installing opens the settings with a welcome");
-  await waitFor("the welcome page to load", () => welcomeTab.evaluate(`document.readyState === "complete"`));
+  const welcomeTab = await attach(send, (await waitFor("the install to open the welcome page", isOpen)).targetId);
+  pass("installing opens the welcome page");
+  await waitFor("the welcome page to load", () => welcomeTab.evaluate(`document.readyState === "complete" && !!document.querySelector("#done .cut")`));
   await welcomeTab.click("#done");
-  await waitFor("Done to close the welcome tab", async () => !(await isOpen()));
-  pass("the welcome's Done closes its tab");
+  await waitFor("Done to go to the home page", async () => (await welcomeTab.url()) === page);
+  pass("the welcome page's Done goes to the home page");
 
   // An extension page for reading and changing the extension's state.
   const control = await openTab(send, page);
@@ -199,7 +201,7 @@ try {
   await tabA.navigate(LISTED);
   await waitFor(`${LISTED} to land on the suggestion page`, async () => (await tabA.url()) === pageFor(LISTED));
   if (requests.includes(LISTED)) throw new Error(`${LISTED} was requested before the redirect`);
-  pass("a listed site lands on demo.html?from=<url> without being requested");
+  pass("a listed site lands on suggestion.html?from=<url> without being requested");
 
   await control.evaluate(`chrome.storage.sync.set({ allowMessages: true })`);
   await waitFor("the direct-message exception rules", () => control.evaluate(`(async () =>
@@ -214,8 +216,8 @@ try {
   if (requests.includes(LISTED)) throw new Error(`${LISTED} was requested after the pushState move`);
   pass("a pushState move from an allowed page to a redirected one is caught");
 
-  await waitFor('"Take me to Reddit" to appear', () => tabA.evaluate(
-    `document.querySelector("#from.visible")?.textContent === "Take me to Reddit"`), 15000);
+  await waitFor('"Allow for 10 minutes" to appear', () => tabA.evaluate(
+    `document.querySelector("#from.visible")?.textContent === "Allow for 10 minutes"`), 15000);
   await tabA.click("#from");
   await waitFor(`tab A to go through to ${LISTED}`, async () => (await tabA.url()) === LISTED
     && (await tabA.evaluate(`document.getElementById("stub")?.textContent === "/r/popular"`)));
@@ -223,13 +225,29 @@ try {
   await tabC.navigate(LISTED);
   await waitFor(`another tab to ${LISTED} to be redirected`, async () => (await tabC.url()) === pageFor(LISTED));
   if (requests.filter((r) => r === LISTED).length !== 1) throw new Error(`${LISTED} was requested other than once`);
-  pass('"Take me to …" lets its tab through while another tab is still redirected');
+  pass('"Allow for 10 minutes" lets its tab through while another tab is still redirected');
+
+  await waitFor("the settings button to show", () => tabC.evaluate(`!document.getElementById("top-links").hidden`));
+  await tabC.click("#settings");
+  await waitFor("the settings button to open the settings", async () =>
+    (await tabC.url()) === `chrome-extension://${id}/options.html?home` && tabC.evaluate(`!document.getElementById("reset").disabled`));
+  await tabC.click("#back");
+  await waitFor("the back button to return to the suggestion", async () => (await tabC.url()) === pageFor(LISTED));
+  pass("the settings button opens the settings in its tab, and the back button returns");
 
   await tabA.close();
   await waitFor("the let-through rule to go with its tab", () => control.evaluate(`(async () =>
     !(await chrome.declarativeNetRequest.getSessionRules()).length
     && !Object.keys((await chrome.storage.session.get("bypasses")).bypasses ?? {}).length)()`));
   pass("closing the let-through tab removes its rule");
+
+  const homes = async () => (await send("Target.getTargets")).targetInfos.filter((t) => t.url === page).length;
+  const before = await homes();
+  const { targetInfos } = await send("Target.getTargets");
+  const worker = await attach(send, targetInfos.find((t) => t.type === "service_worker" && t.url.includes(id)).targetId);
+  await worker.evaluate(`chrome.action.onClicked.dispatch({})`);
+  await waitFor("the extension's button to open the home page", async () => (await homes()) === before + 1);
+  pass("the extension's button opens the home page");
 } finally {
   await cleanUp();
 }

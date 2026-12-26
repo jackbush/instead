@@ -114,14 +114,28 @@ export async function saveLists(lists) {
   return clean;
 }
 
+// Only Safari has the Instead app, and only its build has this permission.
+export const hasApp = () => !!ext?.runtime.getManifest?.().permissions?.includes("nativeMessaging");
+
+// Makes a link to the app (instead://settings) work from the extension's
+// pages. Following one leaves Safari on the Mac with a blank tab, so the app's
+// extension handler opens it there. On iPhone and iPad it can't, and the link
+// opens it.
+export function linkToApp(link) {
+  link.addEventListener("click", async (e) => {
+    e.preventDefault();
+    const reply = await ext.runtime.sendNativeMessage("application.id", { type: "open", link: link.href }).catch(() => null);
+    if (!reply?.opened) location.href = link.href;
+  });
+}
+
 // In Safari the Instead app owns the settings. The app can't send
 // the extension anything, so the extension asks its native handler
 // (apple/Instead Extension), telling it what access it has and sending its
-// own settings for the app to adopt if it has none yet. Only builds with the
-// nativeMessaging permission (Safari) ask. Resolves to whether the app
-// answered with settings, which are saved here when they differ.
+// own settings for the app to adopt if it has none yet. Resolves to whether the
+// app answered with settings, which are saved here when they differ.
 export async function syncFromApp() {
-  if (!ext.runtime.getManifest().permissions?.includes("nativeMessaging")) return false;
+  if (!hasApp()) return false;
   const [lists, allSites] = await Promise.all([
     getLists(),
     ext.permissions.contains({ origins: [EVERY_SITE] }),
@@ -137,10 +151,16 @@ export async function syncFromApp() {
 }
 
 // Tells the Instead app about an interruption or an allow, for Trends. The app
-// drops it unless the user has turned Trends on. Only Safari has the app.
+// drops it unless the user has turned Trends on.
 export async function recordInApp(kind, site) {
-  if (!ext.runtime.getManifest().permissions?.includes("nativeMessaging")) return;
+  if (!hasApp()) return;
   await ext.runtime.sendNativeMessage("application.id", { type: "event", kind, site });
+}
+
+// What the app's patterns button says ("3 better things done"), or undefined
+// until there's something to count.
+export async function betterThings() {
+  return (await ext.runtime.sendNativeMessage("application.id", { type: "betterThings" }))?.text;
 }
 
 function cleanLists(lists) {
@@ -254,6 +274,16 @@ export async function sitesWithAccess(sites) {
     sites.map((s) => ext.permissions.contains({ origins: [originFor(s)] })),
   );
   return sites.filter((_, i) => granted[i]);
+}
+
+// The origins the extension still needs access to. When the app keeps the
+// settings that's every website, so sites added there later need no prompt of
+// their own. Otherwise it's the redirected sites without access.
+export async function missingOrigins(lists, appOwnsSettings) {
+  if (appOwnsSettings) return await ext.permissions.contains({ origins: [EVERY_SITE] }) ? [] : [EVERY_SITE];
+  const sites = redirectedSites(lists);
+  const granted = await sitesWithAccess(sites);
+  return sites.filter((s) => !granted.includes(s)).map(originFor);
 }
 
 // Asks for host access to the given sites. Browsers only show the prompt

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000">
+  <title>Instead</title>
+  <meta name="description" content="Fun, free and fulfilling activities to do instead of falling into a screen.">
+  <link rel="icon" href="icons/icon-16.png" sizes="16x16">
+  <link rel="icon" href="icons/icon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="brand.css">
+  <!-- All scripts are separate files: the extension serves this page, and
+       extensions block scripts written inline. -->
+  <script src="okhsl.js"></script>
+  <script src="params.js"></script>
+  <script src="background.js"></script>
+  <script src="appearance.js"></script>
+  <script src="cutout.js"></script>
+  <style>
+    :root {
+      /* --primary and --ink are set by applyColours(). */
+      --pad: clamp(1.5rem, 6vw, 6rem);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      color: var(--ink);
+    }
+
+    main {
+      position: relative;
+      min-height: inherit;
+      /* The text ends above the bottom fifth of the screen, and starts high enough
+         for the longest suggestion to fit, so it doesn't move from one to the
+         next. The buttons are at the bottom. */
+      display: grid;
+      grid-template-rows: 1fr auto;
+      justify-items: start;
+      gap: clamp(2rem, 5vw, 3.5rem);
+      padding: var(--pad) var(--pad) 20dvh;
+    }
+
+    /* A row of their own, so a long suggestion can't run under them. */
+    main:has(#top-links:not([hidden])) { grid-template-rows: auto 1fr auto; --bar: 4.5rem; }
+    /* Half a button's width from the top, and in line with the text and buttons
+       at the sides. */
+    #top-links { margin: calc(1.375rem - var(--pad)) 0 -2rem; place-self: start stretch; display: flex; justify-content: end; gap: 0.75rem; }
+    #top-links.counted { justify-content: space-between; }
+    #top-links[hidden], #top-links [hidden] { display: none; }
+
+    /* The canvas falls back to the primary if WebGL is unavailable. */
+    #bg {
+      background: var(--primary);
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+
+    #idea { align-self: end; }
+    /* Every suggestion in one place, with only the current one seen (app.js). */
+    #stack { display: grid; }
+    #stack > *, #tallest > * { grid-area: 1 / 1; }
+    #tallest { display: grid; visibility: hidden; }
+
+    /* The hand is coloured like the one on the widgets: its outline matches the
+       words, and its fill is the opposite. */
+    #eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.4em;
+      margin: 0 0 0.75rem;
+      font: 600 clamp(1.1875rem, 1.6vw, 1.5rem)/1.2 "Hanken Grotesk", system-ui, sans-serif;
+    }
+    #eyebrow svg { flex: none; width: 1.2em; height: 1.2em; fill: #fff; stroke: currentColor; }
+    :root.dark #eyebrow svg { fill: #000; }
+
+    #suggestion, #tallest p {
+      margin: 0;
+      max-width: 14ch;
+      font-family: Gloock, Georgia, serif;
+      font-weight: 400;
+      /* 14vw only counts when Safari's Page Zoom makes the page very narrow. It
+         keeps the longest word in the suggestions on the screen. The sum
+         with dvh fits three lines, the most there are on a wide screen, between
+         what's above and below them. */
+      font-size: clamp(min(2.75rem, 14vw), min(9.9vw, (80dvh - 14.5rem - var(--bar, 0rem)) / 3.12), 9rem);
+      /* Gloock's ascenders and descenders together span 1.012em; this keeps a
+         hairline gap between a "g" and an "l" on the line below. */
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      text-wrap: pretty;
+    }
+
+    #suggestion a {
+      color: inherit;
+      text-decoration-thickness: 0.06em;
+      text-underline-offset: 0.1em;
+    }
+
+    /* "I'll do this" (cut-out), then "Shuffle" (glass;
+       buttons are in brand.css), then "Allow for 10 minutes" as a link at the right
+       edge of the row. On phones the buttons are stacked at the bottom of the page,
+       as on the app's sheets, with the link over them. The link is out of the
+       layout, in space of its own, so nothing moves when it appears. */
+    #actions {
+      position: relative;
+      /* Down through main's padding, to two buttons' height from the bottom. */
+      top: calc(20dvh - 5.5rem);
+      justify-self: stretch;
+      display: flex;
+      gap: 0.75rem;
+    }
+    #from {
+      position: absolute;
+      top: 50%;
+      right: 0;
+      translate: 0 -50%;
+      opacity: 0;
+      transition: opacity 400ms ease-out;
+    }
+    #from.visible { opacity: 1; }
+    @media (prefers-reduced-motion: reduce) { #from { transition: none; } }
+
+    /* A phone on its side has no room to spare. */
+    @media (min-width: 601px) and (max-height: 30rem) {
+      main { gap: 1rem; padding-block: 1.5rem; }
+      #top-links { margin-block: -0.125rem -0.5rem; }
+      #actions { top: 0.125rem; }
+    }
+
+    @media (max-width: 600px) {
+      /* Narrow screens wrap plainly: no glued last words (app.js reads
+         --glue) and no rebalanced lines. */
+      #suggestion { --glue: 0; }
+      #suggestion, #tallest p { text-wrap: wrap; }
+      /* Starts a quarter of the way down, as high up the screen as in the
+         app, or higher if the longest suggestion needs more room. The rest is
+         what's under it: the gap and #actions, which has space for the link
+         when there'll be one. */
+      #idea { min-height: calc(75dvh - 2rem - 6.25rem - var(--link, 0rem) - var(--pad)); }
+      main:has(.offers) { --link: 3.5rem; }
+      main { padding-bottom: var(--pad); }
+      #actions { top: 0; width: 100%; flex-direction: column; padding-top: var(--link, 0rem); }
+      #from {
+        top: 0;
+        right: auto;
+        left: 50%;
+        translate: -50% 0;
+        white-space: nowrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="top-links" hidden>
+      <a id="patterns" class="btn round" href="instead://trends" aria-label="Patterns" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 256 256"><path d="M236,208a12,12,0,0,1-12,12H32a12,12,0,0,1-12-12V48a12,12,0,0,1,24,0v85.55L88.1,95a12,12,0,0,1,15.1-.57l56.22,42.16L216.1,87A12,12,0,1,1,231.9,105l-64,56a12,12,0,0,1-15.1.57L96.58,119.44,44,165.45V196H224A12,12,0,0,1,236,208Z"/></svg><span></span></a>
+      <a id="settings" class="btn round" href="options.html?home" aria-label="Settings"><svg class="icon" aria-hidden="true" viewBox="0 0 256 256"><path d="M128,76a52,52,0,1,0,52,52A52.06,52.06,0,0,0,128,76Zm0,80a28,28,0,1,1,28-28A28,28,0,0,1,128,156Zm113.86-49.57A12,12,0,0,0,236,98.34L208.21,82.49l-.11-31.31a12,12,0,0,0-4.25-9.12,116,116,0,0,0-38-21.41,12,12,0,0,0-9.68.89L128,37.27,99.83,21.53a12,12,0,0,0-9.7-.9,116.06,116.06,0,0,0-38,21.47,12,12,0,0,0-4.24,9.1l-.14,31.34L20,98.35a12,12,0,0,0-5.85,8.11,110.7,110.7,0,0,0,0,43.11A12,12,0,0,0,20,157.66l27.82,15.85.11,31.31a12,12,0,0,0,4.25,9.12,116,116,0,0,0,38,21.41,12,12,0,0,0,9.68-.89L128,218.73l28.14,15.74a12,12,0,0,0,9.7.9,116.06,116.06,0,0,0,38-21.47,12,12,0,0,0,4.24-9.1l.14-31.34,27.81-15.81a12,12,0,0,0,5.85-8.11A110.7,110.7,0,0,0,241.86,106.43Zm-22.63,33.18-26.88,15.28a11.94,11.94,0,0,0-4.55,4.59c-.54,1-1.11,1.93-1.7,2.88a12,12,0,0,0-1.83,6.31L184.13,199a91.83,91.83,0,0,1-21.07,11.87l-27.15-15.19a12,12,0,0,0-5.86-1.53h-.29c-1.14,0-2.3,0-3.44,0a12.08,12.08,0,0,0-6.14,1.51L93,210.82A92.27,92.27,0,0,1,71.88,199l-.11-30.24a12,12,0,0,0-1.83-6.32c-.58-.94-1.16-1.91-1.7-2.88A11.92,11.92,0,0,0,63.7,155L36.8,139.63a86.53,86.53,0,0,1,0-23.24l26.88-15.28a12,12,0,0,0,4.55-4.58c.54-1,1.11-1.94,1.7-2.89a12,12,0,0,0,1.83-6.31L71.87,57A91.83,91.83,0,0,1,92.94,45.17l27.15,15.19a11.92,11.92,0,0,0,6.15,1.52c1.14,0,2.3,0,3.44,0a12.08,12.08,0,0,0,6.14-1.51L163,45.18A92.27,92.27,0,0,1,184.12,57l.11,30.24a12,12,0,0,0,1.83,6.32c.58.94,1.16,1.91,1.7,2.88A11.92,11.92,0,0,0,192.3,101l26.9,15.33A86.53,86.53,0,0,1,219.23,139.61Z"/></svg></a>
+    </div>
+    <div id="idea">
+      <p id="eyebrow"><svg aria-hidden="true" viewBox="0 0 256 256"><path stroke-width="32" stroke-linejoin="round" paint-order="stroke" d="M216,104v48a88,88,0,0,1-176,0V64a16,16,0,0,1,32,0v56a8,8,0,0,0,16,0V32a16,16,0,0,1,32,0v80a8,8,0,0,0,16,0V48a16,16,0,0,1,32,0v80.67A48.08,48.08,0,0,0,128,176a8,8,0,0,0,16,0,32,32,0,0,1,32-32,8,8,0,0,0,8-8V104a16,16,0,0,1,32,0Z"/></svg><span>Instead</span></p>
+      <div id="stack">
+        <h1 id="suggestion" aria-live="polite"></h1>
+        <div id="tallest" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div id="actions">
+      <button id="done" class="btn cut-out" type="button"><span>I’ll do this</span><svg class="icon" aria-hidden="true" viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg></button>
+      <button id="next" class="btn glass" type="button"><span>Shuffle</span><svg class="icon" aria-hidden="true" viewBox="0 0 256 256"><path d="M240.49,175.51a12,12,0,0,1,0,17l-24,24a12,12,0,0,1-17-17L203,196h-2.09a76.17,76.17,0,0,1-61.85-31.83L97.38,105.78A52.1,52.1,0,0,0,55.06,84H32a12,12,0,0,1,0-24H55.06a76.17,76.17,0,0,1,61.85,31.83l41.71,58.39A52.1,52.1,0,0,0,200.94,172H203l-3.52-3.51a12,12,0,0,1,17-17Zm-95.62-72.62a12,12,0,0,0,16.93-1.13A52,52,0,0,1,200.94,84H203l-3.52,3.51a12,12,0,0,0,17,17l24-24a12,12,0,0,0,0-17l-24-24a12,12,0,0,0-17,17L203,60h-2.09a76,76,0,0,0-57.2,26A12,12,0,0,0,144.87,102.89Zm-33.74,50.22a12,12,0,0,0-16.93,1.13A52,52,0,0,1,55.06,172H32a12,12,0,0,0,0,24H55.06a76,76,0,0,0,57.2-26A12,12,0,0,0,111.13,153.11Z"/></svg></button>
+    </div>
+  </main>
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="edge ios" data-edge="top"></div>
+  <div class="edge ios" data-edge="bottom"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

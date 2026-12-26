@@ -1,62 +1,64 @@
 #if os(iOS)
+import FamilyControls
 import SwiftUI
 
-/// The way into a blocked app, or its whole group, for 15 minutes, at the
-/// bottom of home. It shows after five seconds.
+/// The way into a blocked app, or its whole group, for a few minutes, over
+/// the buttons on home. It shows after five seconds, in space it had all along.
 struct AllowLink: View {
     let blocked: ScreenTime.Blocked
-    /// Called with how long it's let through for.
-    let onAllowed: (ClosedRange<Date>) -> Void
+    let onAllowed: (ScreenTime.LetThrough) -> Void
     @Environment(\.palette) private var palette
     @State private var offered = false
 
     var body: some View {
         Button(action: allow) {
-            HStack(spacing: 8) {
-                Text("Allow \(ScreenTime.name(of: blocked) ?? "it") for \(ScreenTime.letThroughMinutes) minutes")
-                Icon(.arrowRight)
-            }
-            .font(Brand.text(17, .semibold, relativeTo: .headline))
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .foregroundStyle(palette.ink)
-            .padding(.horizontal, Brand.columnSide)
-            .padding(.vertical, 13)
+            IconLabel("Allow for \(ScreenTime.letThroughMinutes) minutes", .arrowRight)
+                .modifier(ActionLabel())
+                .foregroundStyle(palette.ink)
         }
+        // The eyebrow over the suggestion names it for anyone who can see it.
+        .accessibilityLabel(names[0])
+        .accessibilityInputLabels(names)
         .disabled(!offered)
         .opacity(offered ? 1 : 0)
-        .padding(.bottom, Brand.columnSide)
         .task {
-            try? await Task.sleep(for: .seconds(5))
+            try? await Task.sleep(for: .seconds(Stage.current == nil ? 5 : 0))
             withAnimation(.easeOut(duration: 0.4)) { offered = true }
         }
     }
 
+    /// What's let through, which is the group for an app that's blocked by one,
+    /// then the words shown, since Voice Control goes by the label.
+    private var names: [String] {
+        let shown = "Allow for \(ScreenTime.letThroughMinutes) minutes"
+        return [ScreenTime.name(of: blocked).map { "Allow \($0) for \(ScreenTime.letThroughMinutes) minutes" }, shown].compactMap { $0 }
+    }
+
     private func allow() {
-        let start = Date.now
-        let end = start.addingTimeInterval(TimeInterval(ScreenTime.letThroughMinutes * 60))
-        guard ScreenTime.letThrough(blocked) else { return }
+        guard let letThrough = ScreenTime.letThrough(blocked) else { return }
         Trends.record(.allow, .app, name: ScreenTime.app(of: blocked))
-        Countdown.start(until: end, primaryRGB: palette.colours.primaryRGB, inkRGB: palette.colours.inkRGB)
-        onAllowed(start...end)
+        Countdown.start(from: letThrough.start, until: letThrough.end, primaryRGB: palette.colours.primaryRGB, inkRGB: palette.colours.inkRGB)
+        onAllowed(letThrough)
     }
 }
 
-/// Home once an app or group is let through: how long it has left.
-struct UnblockedCountdown: View {
+/// The name of a blocked app or group, drawn by Screen Time from its token, for
+/// when the block screen couldn't save it. It can't be measured, so it goes at
+/// the end of a line.
+struct BlockedName: View {
     let blocked: ScreenTime.Blocked
-    let range: ClosedRange<Date>
+    /// Draws the name at the size of the eyebrow's text.
+    @ScaledMetric(relativeTo: .body) private var line: CGFloat = 24
 
     var body: some View {
-        LowerColumn {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(ScreenTime.name(of: blocked).map { "\($0) unblocked for the next" } ?? "Unblocked for the next")
-                    .font(Brand.text(19))
-                Text(timerInterval: range, countsDown: true)
-                    .font(Brand.display(88))
-                    .monospacedDigit()
+        Group {
+            switch blocked {
+            case .app(let token): Label(token)
+            case .category(let token): Label(token)
             }
         }
+        .labelStyle(.titleOnly)
+        .modifier(ScreenTimeName(height: line, weight: 0.5))
     }
 }
 #endif

@@ -2,7 +2,8 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { shuffle, parseLines, parsePacks, suggestionsFor, parseLinks, plainText } from "../src/shared/shared.js";
+import { shuffle, parseLines, parsePacks, suggestionsFor, openersFor, NIGHT, parseLinks, plainText } from "../src/shared/shared.js";
+import { cleanShots } from "../website/design/shots.js";
 
 describe("shuffle", () => {
   test("returns the same array, a permutation of it", () => {
@@ -45,6 +46,7 @@ describe("parsePacks", () => {
     const all = packs.flatMap((p) => p.items);
     assert.equal(new Set(all).size, all.length);
     assert.equal(new Set(packs.map((p) => p.name)).size, packs.length);
+    assert.ok(packs.some((p) => p.name === NIGHT.pack), "no night pack");
   });
   // The mechanical rules in SUGGESTIONS.md.
   test("the bundled suggestions are short, sentence case and unpunctuated", () => {
@@ -69,6 +71,28 @@ describe("suggestionsFor", () => {
   test("every pack off and the user's own off means every pack", () =>
     assert.deepEqual(suggestionsFor(packs, { packsOff: ["A", "B"], custom: ["mine"] }), ["a1", "a2", "b1"]));
   test("nothing left means every pack", () => assert.deepEqual(suggestionsFor(packs, { packsOff: ["A", "B"] }), ["a1", "a2", "b1"]));
+});
+
+describe("the night pack", () => {
+  const packs = [{ name: "A", items: ["a1"] }, { name: NIGHT.pack, items: ["n1", "n2"] }];
+  const at = (hour, minute = 0) => new Date(2026, 5, 1, hour, minute);
+  const night = [at(21), at(23, 59), at(0), at(4, 59)], day = [at(5), at(12), at(20, 59)];
+  test("is suggested, and first, only at night", () => {
+    for (const now of night) {
+      assert.deepEqual(suggestionsFor(packs, {}, now), ["a1", "n1", "n2"], `${now}`);
+      assert.deepEqual(openersFor(packs, {}, now), ["n1", "n2"], `${now}`);
+    }
+    for (const now of day) {
+      assert.deepEqual(suggestionsFor(packs, {}, now), ["a1"], `${now}`);
+      assert.deepEqual(openersFor(packs, {}, now), [], `${now}`);
+    }
+  });
+  test("turned off, it's neither", () => {
+    assert.deepEqual(suggestionsFor(packs, { packsOff: [NIGHT.pack] }, at(22)), ["a1"]);
+    assert.deepEqual(openersFor(packs, { packsOff: [NIGHT.pack] }, at(22)), []);
+  });
+  test("the only one on, by day it leaves the other packs", () =>
+    assert.deepEqual(suggestionsFor(packs, { packsOff: ["A"] }, at(12)), ["a1"]));
 });
 
 describe("parseLinks", () => {
@@ -113,4 +137,18 @@ describe("plainText", () => {
   test("links become their text", () => assert.equal(
     plainText("Read [a poem](https://poets.org) or [this](javascript:x) now."), "Read a poem or this now."));
   test("no links", () => assert.equal(plainText("Go for a run"), "Go for a run"));
+});
+
+describe("the App Store screenshots", () => {
+  const { shots } = JSON.parse(readFileSync(new URL("../store/apple/screenshots.json", import.meta.url), "utf8"));
+  test("are saved as the design page would clean them", () => assert.deepEqual(cleanShots(shots), shots));
+  test("show suggestions the app has", () => {
+    const all = parsePacks(readFileSync(new URL("../src/shared/suggestions.txt", import.meta.url), "utf8")).flatMap((p) => p.items.map(plainText));
+    for (const { suggestion } of shots) assert.ok(all.includes(suggestion), suggestion);
+  });
+  test("can't have an unknown scene or a hue off the wheel", () => {
+    assert.throws(() => cleanShots([{ ...shots[0], scene: "constructor" }]));
+    assert.throws(() => cleanShots([{ ...shots[0], hue: 360 }]));
+    assert.throws(() => cleanShots([]));
+  });
 });

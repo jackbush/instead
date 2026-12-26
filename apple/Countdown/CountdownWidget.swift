@@ -1,17 +1,26 @@
-import ActivityKit
 import SwiftUI
-import UIKit
 import WidgetKit
+#if os(iOS)
+import ActivityKit
+#endif
 
 @main
 struct InsteadWidgets: WidgetBundle {
+    #if os(macOS)
+    /// UIAppFonts in Info.plist does this on iOS.
+    init() { Brand.registerFonts() }
+    #endif
+
     var body: some Widget {
         SuggestionWidget()
         MonochromeSuggestionWidget()
+        #if os(iOS)
         CountdownWidget()
+        #endif
     }
 }
 
+#if os(iOS)
 /// How long a blocked app has left before it's blocked again.
 struct CountdownWidget: Widget {
     var body: some WidgetConfiguration {
@@ -28,6 +37,7 @@ struct CountdownWidget: Widget {
             .padding(18)
             .activityBackgroundTint(Color(rgb: context.attributes.primaryRGB))
             .activitySystemActionForegroundColor(Color(rgb: context.attributes.inkRGB))
+            .widgetURL(Countdown.link)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -51,6 +61,7 @@ struct CountdownWidget: Widget {
                 HandIcon(size: 22)
             }
             .keylineTint(Color(rgb: context.attributes.primaryRGB))
+            .widgetURL(Countdown.link)
         }
     }
 }
@@ -70,32 +81,4 @@ private struct Clock: View {
             .frame(width: width, alignment: .trailing)
     }
 }
-
-/// Instead's hand, from src/shared/icons: black with a white outline, or white
-/// with an outline in `ink` to go with dark text.
-struct HandIcon: View {
-    let size: CGFloat
-    var ink: Color?
-
-    var body: some View {
-        if let image = Bundle.main.path(forResource: "icon-128", ofType: "png").flatMap(UIImage.init(contentsOfFile:)) {
-            let hand = Image(uiImage: image)
-                .resizable()
-                // Tinted Home Screens would fill the hand in with one colour.
-                .widgetAccentedRenderingMode(.fullColor)
-            Group {
-                if let ink {
-                    // Screening turns the inverted outline from black to ink
-                    // and leaves the white alone.
-                    hand
-                        .colorInvert()
-                        .overlay { ink.blendMode(.screen) }
-                        .mask { hand }
-                } else {
-                    hand
-                }
-            }
-            .frame(width: size, height: size)
-        }
-    }
-}
+#endif

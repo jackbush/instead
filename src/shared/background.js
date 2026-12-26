@@ -1,7 +1,7 @@
 // Background: a circular arc from a random height on the left edge to a random
 // height on the right edge guides a vertical gradient — secondary above, primary
-// below. Colours are set in OKHSL from the params sidebar; PARAMS comes from
-// params.js, which pages load first.
+// below. Colours are set in OKHSL from PARAMS (params.js), which pages
+// load first.
 
 const params = Object.fromEntries(PARAMS.filter((p) => p.key).map((p) => [p.key, p.value]));
 
@@ -193,7 +193,7 @@ function buildBackground(canvas) {
 }
 
 // For pages that only show the background (home, settings, privacy): a random
-// primary hue from the hue slider's range (the first random number drawn),
+// primary hue from its range in params.js (the first random number drawn),
 // the page colours from it, and the gradient, redrawn on resize and when
 // appearance.js changes between light and dark. Returns the background (null
 // without WebGL).
@@ -254,38 +254,4 @@ function tintBars(top, bottom) {
 function tintBarsToEdges(background) {
   const { top, bottom } = edgeColours(background);
   tintBars(oklabHex(top), oklabHex(bottom));
-}
-
-function buildSidebar(panel, onChange) {
-  const form = panel.querySelector("form");
-  for (const p of PARAMS) {
-    if (p.group) {
-      const h = document.createElement("h2");
-      h.textContent = p.group;
-      form.append(h);
-      continue;
-    }
-    const row = document.createElement("label");
-    if (p.type === "checkbox") {
-      row.className = "check";
-      const input = Object.assign(document.createElement("input"), {
-        type: "checkbox", name: p.key, checked: params[p.key],
-      });
-      row.append(input, " ", Object.assign(document.createElement("span"), { textContent: p.label }));
-      input.addEventListener("input", () => { params[p.key] = input.checked; onChange(); });
-    } else {
-      // min, max and step go before value, which they limit.
-      const input = Object.assign(document.createElement("input"), {
-        type: "range", name: p.key, min: p.min, max: p.max, step: p.step ?? 1, value: params[p.key],
-      });
-      const out = Object.assign(document.createElement("output"), { textContent: params[p.key] });
-      row.append(Object.assign(document.createElement("span"), { textContent: p.label }), out, input);
-      input.addEventListener("input", () => {
-        params[p.key] = Number(input.value);
-        out.textContent = input.value;
-        onChange();
-      });
-    }
-    form.append(row);
-  }
 }

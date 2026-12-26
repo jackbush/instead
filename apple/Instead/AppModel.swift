@@ -22,13 +22,21 @@ final class AppModel {
     private(set) var enabled: Bool?
     /// What the extension last reported about its access.
     private(set) var report: Report?
-    private var safariConnected = Shared.safariConnected
+    private var safariConnected = Stage.current != nil || Shared.safariConnected
     /// Whether Safari has been asked yet. Until then the app can't tell if it
     /// should open on home or on settings, unless something is set up.
     private(set) var checked = false
 
     init() {
-        lists = Shared.lists ?? AppData.bundled.defaultLists
+        lists = Stage.current?.lists ?? Shared.lists ?? AppData.bundled.defaultLists
+        if let stage = Stage.current {
+            report = Report(allSites: true, at: .now)
+            path = stage.path
+            #if os(iOS)
+            blocked = stage.blocked
+            #endif
+            return
+        }
         // Settings saved on another device arrive while the app is open.
         NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: Shared.cloud, queue: .main) { _ in
             Task { @MainActor in
@@ -43,15 +51,27 @@ final class AppModel {
         #endif
     }
 
-    enum Screen { case settings, trends }
+    /// The names are also the links that open them, like instead://settings.
+    enum Screen: String { case settings, trends }
 
     /// The screens open on top of home.
     var path: [Screen] = []
+    /// Whether home is offering to turn Trends on.
+    var turningOnTrends = false
+
+    /// Opens a screen over home. Trends has nothing to show until it's on, so
+    /// before that this offers to turn it on.
+    func open(_ screen: Screen) {
+        turningOnTrends = screen == .trends && trends.tracking == nil
+        path = turningOnTrends ? [] : [screen]
+    }
 
     #if os(iOS)
     /// The app or group whose block screen's "Open Instead" brought the user
     /// here, while home can let it through.
-    var blocked: ScreenTime.Request?
+    private(set) var blocked: ScreenTime.Request?
+    /// What's let through for now, which home counts down.
+    private(set) var letThrough = ScreenTime.currentLetThrough
 
     /// The apps and groups to block.
     var apps = ScreenTime.selection {
@@ -72,13 +92,39 @@ final class AppModel {
     /// Shows home for an app or group whose block screen sent the user here in
     /// the last five minutes.
     func checkBlocked() {
-        Countdown.endFinished()
+        checkLetThrough()
         guard let request = ScreenTime.request else { return }
         ScreenTime.request = nil
         if request.at > .now.addingTimeInterval(-5 * 60) {
             blocked = request
             path = []
         }
+    }
+
+    /// Takes the countdown down once its time is up.
+    func checkLetThrough() {
+        Countdown.endFinished()
+        letThrough = ScreenTime.currentLetThrough
+    }
+
+    /// Home counts down what's just been let through.
+    func allowed(_ letThrough: ScreenTime.LetThrough) {
+        self.letThrough = letThrough
+        closeBlocked()
+    }
+
+    /// Shows the countdown, if there's still time on it.
+    func openCountdown() {
+        checkLetThrough()
+        turningOnTrends = false
+        closeBlocked()
+    }
+
+    /// Blocks what's let through again before its time is up.
+    func endCountdown() {
+        if let letThrough { ScreenTime.endLetThrough(letThrough.activity) }
+        Countdown.endAll()
+        letThrough = nil
     }
 
     /// Leaves home showing, even if settings were open before.
@@ -123,6 +169,7 @@ final class AppModel {
     var broken: Bool { !setUp || safari == .turnedOff || safari == .noAccess || appsUnblocked }
 
     func refresh() async {
+        guard Stage.current == nil else { return }
         syncLists()
         trends.refresh()
         #if os(iOS)
@@ -154,7 +201,8 @@ final class AppModel {
             Shared.safariConnected = true
         }
         if !checked {
-            if !setUp { path = [.settings] }
+            // A link may have opened a screen while Safari was being asked.
+            if !setUp, path.isEmpty, !turningOnTrends { path = [.settings] }
             checked = true
         }
     }
