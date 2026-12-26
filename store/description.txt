@@ -18,4 +18,4 @@ Make it work for you
 What about my data?
 Instead runs entirely in your browser and only asks for access to the sites on your list. There's no account and no analytics, and nothing is sent anywhere. Your settings sync between your devices if you've turned on syncing in your browser. The code is open source under the MIT licence.
 
-It'll always be free, with no paid version and no ads.
+The extension is free, with no ads.
