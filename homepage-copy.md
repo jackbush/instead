@@ -22,11 +22,11 @@ You were about to open **Instagram**.
 
 An iPhone and iPad app that swaps time-hole apps and websites for one thing to do instead, with a free extension for Chrome and Firefox. You can always get through, after a few seconds to consider something that might make you feel better.
 
-- Button: [Get it on TestFlight](https://testflight.apple.com/join/W7sqpHFn)
+- Button: [Add to Safari](https://testflight.apple.com/join/W7sqpHFn)
 - Button: [Add to Chrome](https://chromewebstore.google.com/detail/pjlabllieiaoigjcolbkjafijbgomeoh)
 - Button: [Add to Firefox](https://addons.mozilla.org/firefox/addon/instead-do-this/)
 
-> Note: on iPhone and iPad, only the TestFlight button shows. On a computer, the visitor’s own browser goes first and TestFlight goes last.
+> Note: on iPhone and iPad, only the Safari button shows. On a computer, the visitor’s own browser goes first and Safari goes last.
 
 ## You already know what feels good.
 
@@ -119,7 +119,7 @@ The Center for Humane Technology, *Stolen Focus* by Johann Hari and *Scarcity Br
 
 ## Next time you reach for the feed, try something else.
 
-- Button: [Get it on TestFlight](https://testflight.apple.com/join/W7sqpHFn)
+- Button: [Add to Safari](https://testflight.apple.com/join/W7sqpHFn)
 - Button: [Add to Chrome](https://chromewebstore.google.com/detail/pjlabllieiaoigjcolbkjafijbgomeoh)
 - Button: [Add to Firefox](https://addons.mozilla.org/firefox/addon/instead-do-this/)
 

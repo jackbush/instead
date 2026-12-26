@@ -8,12 +8,12 @@ const PAPER = getComputedStyle(document.documentElement).getPropertyValue("--pap
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // The visitor's browser goes first as the cut-out button; the others are
-// outlined. Every browser on an iPhone or iPad gets TestFlight, which stays
-// hidden everywhere else because the app is only on those. iPadOS says it's a
-// Mac, but a Mac has no touch screen.
+// outlined. TestFlight is for Safari on a Mac and every browser on an iPhone or
+// iPad, where Safari is the only one Instead works in, and stays hidden in the
+// rest. Safari on an iPad says it's on a Mac, and Chrome says it's Safari too.
 const ua = navigator.userAgent;
-const iOS = /iPhone|iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-const visitor = iOS ? "testflight" : /Firefox/.test(ua) ? "firefox" : "chrome";
+const visitor = /iPhone|iPad|Macintosh(?!.*Chrome).*Safari/.test(ua) ? "testflight"
+  : /Firefox/.test(ua) ? "firefox" : "chrome";
 for (const group of document.querySelectorAll("[data-install]")) {
   const first = group.querySelector(`[data-store="${visitor}"]`);
   for (const button of group.children) button.classList.add(button === first ? "cut-out" : "outline");
