@@ -42,7 +42,7 @@ Something fun, free and fulfilling, big enough to read from across the room. If 
 
 ### Do it, or go anyway.
 
-Tap “I’m on it”, and off you go. Or wait five seconds and carry on for 15 minutes.
+Tap “I’ll do this”, and off you go. Or wait five seconds and carry on for 10 minutes.
 
 ## The feed is built like a slot machine.
 
@@ -50,19 +50,19 @@ Instagram, Tinder, Facebook and YouTube borrow heavily from casinos. One trick i
 
 ## Blockers say no. Instead says what else.
 
-There’s no wall, because a wall just makes you want to climb it. Wait five seconds and you can have the site or app for 15 minutes. There are no streaks to keep up.
+There’s no wall, because a wall just makes you want to climb it. Wait five seconds and you can have the site or app for 10 minutes. There are no streaks to keep up.
 
 ## On your phone, and in your browser.
 
 ### iPhone and iPad
 
-The app covers sites in Safari and any apps you choose. Its Home Screen widget has a new suggestion each day, in colour or black and white. Turn on Trends to see how often Instead got in your way, and how often you went anyway.
+The app covers sites in Safari and any apps you choose. Its Home Screen widget has a new suggestion each day, in colour or black and white. Turn on Patterns to see how often Instead got in your way, and how often you went anyway.
 
 > Note: for the full launch, this becomes “iPhone, iPad and Mac”, with “Blocking apps is iPhone and iPad only.”
 
 ### Chrome and Firefox
 
-The extension is free and covers sites on your computer. It has the same suggestions and exceptions as the app, but not the widget or Trends.
+The extension is free and covers sites on your computer. It has the same suggestions and exceptions as the app, but not the widget or Patterns.
 
 ## After 9pm, it’s about sleep.
 
@@ -95,7 +95,7 @@ We all know these products don’t actually make us feel good, and often only a 
 
 ### Can I get past it?
 
-Yes, on purpose. Wait five seconds, and that tab or app is let through for 15 minutes.
+Yes, on purpose. Wait five seconds, and that tab or app is let through for 10 minutes.
 
 ### What can it see?
 
@@ -107,7 +107,7 @@ Yes, on an iPhone or iPad with iOS 26.5 or later. It’s on [TestFlight](https:/
 
 ### What about my data?
 
-Instead runs entirely on your device. In Chrome and Firefox it only asks for access to the sites on your list, and in Safari it has to ask for every website, but it still only acts on the sites on your list. The app keeps your settings in your own iCloud, and Trends too if you turn it on, where I can’t see them. There’s no account and no analytics. The code is [open source](https://github.com/jackbush/instead) under the MIT licence. [Read the privacy policy](privacy.html)
+Instead runs entirely on your device. In Chrome and Firefox it only asks for access to the sites on your list, and in Safari it has to ask for every website, but it still only acts on the sites on your list. The app keeps your settings in your own iCloud, and Patterns too if you turn it on, where I can’t see them. There’s no account and no analytics. The code is [open source](https://github.com/jackbush/instead) under the MIT licence. [Read the privacy policy](privacy.html)
 
 ### Can I support you?
 
@@ -133,7 +133,7 @@ The Center for Humane Technology, *Stolen Focus* by Johann Hari and *Scarcity Br
 
 > Note: every picture on the page is of the extension. The app needs at least three: a suggestion on iPhone, the block screen and the widget.
 
-- shots/take-me-to.jpg: Instead after a redirect from Reddit, suggesting “Look at a tree, from leaf to root”, with “I’m on it” and “Suggest something else” buttons and a “Take me to Reddit” link.
+- shots/take-me-to.jpg: Instead after a redirect from Reddit, suggesting “Look at a tree, from leaf to root”, with “I’ll do this” and “Shuffle” buttons and an “Allow for 10 minutes” link.
 - shots/settings.jpg: Instead's settings page: the sites to redirect, the pages always allowed and the kinds of suggestion.
 - shots/demo-1.jpg: Instead suggesting “Find a leaf and draw it” on a green gradient.
 - shots/demo-2.jpg: Instead suggesting “Go for a run” on a peach gradient.
