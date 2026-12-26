@@ -22,13 +22,21 @@ final class AppModel {
     private(set) var enabled: Bool?
     /// What the extension last reported about its access.
     private(set) var report: Report?
-    private var safariConnected = Shared.safariConnected
+    private var safariConnected = Stage.current != nil || Shared.safariConnected
     /// Whether Safari has been asked yet. Until then the app can't tell if it
     /// should open on home or on settings, unless something is set up.
     private(set) var checked = false
 
     init() {
-        lists = Shared.lists ?? AppData.bundled.defaultLists
+        lists = Stage.current?.lists ?? Shared.lists ?? AppData.bundled.defaultLists
+        if let stage = Stage.current {
+            report = Report(allSites: true, at: .now)
+            path = stage.path
+            #if os(iOS)
+            blocked = stage.blocked
+            #endif
+            return
+        }
         // Settings saved on another device arrive while the app is open.
         NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: Shared.cloud, queue: .main) { _ in
             Task { @MainActor in
@@ -161,6 +169,7 @@ final class AppModel {
     var broken: Bool { !setUp || safari == .turnedOff || safari == .noAccess || appsUnblocked }
 
     func refresh() async {
+        guard Stage.current == nil else { return }
         syncLists()
         trends.refresh()
         #if os(iOS)

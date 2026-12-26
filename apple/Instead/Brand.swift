@@ -179,8 +179,11 @@ struct GradientBackground: View {
 struct Arc: Codable {
     var left: Double, right: Double, bend: Double, side: Double
 
+    /// Drawn every time instead of a random one, for screenshots.
+    static var fixed: Arc?
+
     static func random() -> Arc {
-        Arc(left: .random(in: 0...1), right: .random(in: 0...1), bend: 1 + .random(in: 0...2), side: Bool.random() ? 1 : -1)
+        fixed ?? Arc(left: .random(in: 0...1), right: .random(in: 0...1), bend: 1 + .random(in: 0...2), side: Bool.random() ? 1 : -1)
     }
 
     // Circle through (0, yL) and (w, yR). Both ends must sit on the same half

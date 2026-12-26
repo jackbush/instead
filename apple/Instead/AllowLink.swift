@@ -22,7 +22,7 @@ struct AllowLink: View {
         .disabled(!offered)
         .opacity(offered ? 1 : 0)
         .task {
-            try? await Task.sleep(for: .seconds(5))
+            try? await Task.sleep(for: .seconds(Stage.current == nil ? 5 : 0))
             withAnimation(.easeOut(duration: 0.4)) { offered = true }
         }
     }

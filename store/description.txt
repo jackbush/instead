@@ -5,7 +5,7 @@ The feed is built like a slot machine. Instagram, Tinder, Facebook and YouTube b
 You already know what feels good. It's probably a walk, or a chat with a friend, or making something with your hands. It isn't the feed, which is designed to eat your time and leave you less satisfied with what you have, so you buy more and they can sell more ads.
 
 How it works
-Open a site on your list and your browser lands on Instead before the site loads. You get one big suggestion of something fun, free and fulfilling, like "Find a leaf and draw it". If you don't fancy it, ask for another. "I'm on it" closes the tab. Or wait five seconds, and "Take me to …" lets that tab through for 10 minutes.
+Open a site on your list and your browser lands on Instead before the site loads. You get one big suggestion of something fun, free and fulfilling, like "Find a leaf and draw it". If you don't fancy it, ask for another. "I'll do this" closes the tab. Or wait five seconds, and "Allow for 10 minutes" lets that tab through.
 
 There's no wall, because a wall just makes you want to climb it. Nothing is locked and there are no streaks.
 

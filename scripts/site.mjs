@@ -55,6 +55,8 @@ export function siteFiles() {
     else site.set(`design/preview/${path}`, () => (path === "app.js" ? previewScript(file) : readFileSync(file)));
   }
   site.set(`design/preview/${FAKE}`, () => readFileSync(join(ROOT, "scripts", FAKE)));
+  // Kept with the images it describes.
+  site.set("design/screenshots.json", () => readFileSync(join(ROOT, "store/apple/screenshots.json")));
   const screen = site.get("design/screen.html");
   site.delete("design/screen.html");
   for (const slug of Object.keys(SCREENS)) site.set(`design/${slug}.html`, screen);

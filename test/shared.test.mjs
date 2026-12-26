@@ -3,6 +3,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { shuffle, parseLines, parsePacks, suggestionsFor, openersFor, NIGHT, parseLinks, plainText } from "../src/shared/shared.js";
+import { cleanShots } from "../website/design/shots.js";
 
 describe("shuffle", () => {
   test("returns the same array, a permutation of it", () => {
@@ -136,4 +137,18 @@ describe("plainText", () => {
   test("links become their text", () => assert.equal(
     plainText("Read [a poem](https://poets.org) or [this](javascript:x) now."), "Read a poem or this now."));
   test("no links", () => assert.equal(plainText("Go for a run"), "Go for a run"));
+});
+
+describe("the App Store screenshots", () => {
+  const { shots } = JSON.parse(readFileSync(new URL("../store/apple/screenshots.json", import.meta.url), "utf8"));
+  test("are saved as the design page would clean them", () => assert.deepEqual(cleanShots(shots), shots));
+  test("show suggestions the app has", () => {
+    const all = parsePacks(readFileSync(new URL("../src/shared/suggestions.txt", import.meta.url), "utf8")).flatMap((p) => p.items.map(plainText));
+    for (const { suggestion } of shots) assert.ok(all.includes(suggestion), suggestion);
+  });
+  test("can't have an unknown scene or a hue off the wheel", () => {
+    assert.throws(() => cleanShots([{ ...shots[0], scene: "constructor" }]));
+    assert.throws(() => cleanShots([{ ...shots[0], hue: 360 }]));
+    assert.throws(() => cleanShots([]));
+  });
 });

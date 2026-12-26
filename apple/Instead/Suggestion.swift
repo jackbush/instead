@@ -8,9 +8,9 @@ struct SuggestionDeck: Codable {
     private var left: [String] = []
     private(set) var current = ""
 
-    init(_ suggestions: Suggestions) {
+    init(_ suggestions: Suggestions, showing: String? = nil) {
         self.suggestions = suggestions
-        open()
+        if let showing { current = showing } else { open() }
     }
 
     /// Deals the first suggestion someone sees as they arrive. If there are

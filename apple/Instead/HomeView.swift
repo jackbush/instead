@@ -18,7 +18,7 @@ struct HomeView: View {
 
     init(lists: Lists, palette: Binding<Palette>) {
         _palette = palette
-        _deck = State(initialValue: SuggestionDeck(AppData.bundled.suggestions(for: lists)))
+        _deck = State(initialValue: SuggestionDeck(AppData.bundled.suggestions(for: lists), showing: Stage.current?.suggestion))
     }
 
     #if os(iOS)
@@ -70,6 +70,7 @@ struct HomeView: View {
     /// At night the app always opens on one of the openers, so if it was left
     /// on another suggestion, that changes.
     private func reopenAtNight() {
+        guard Stage.current == nil else { return }
         let openers = deck.suggestions.openers
         if !openers.isEmpty, !openers.contains(deck.current) { deck.open() }
     }

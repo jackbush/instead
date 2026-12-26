@@ -1,6 +1,6 @@
 # App Store text
 
-Claude's drafts for 1.3.0, for Jack to rewrite. Each block pastes into the field it's named after in App Store Connect. The name is "Instead: Do Something Real".
+Claude's drafts for 1.3.0, for Jack to rewrite. Each block pastes into the field it's named after in App Store Connect. The name is "Instead: Do Something Better".
 
 ## Subtitle (30 characters)
 
@@ -30,7 +30,7 @@ The feed is built like a slot machine. Instagram, Facebook and YouTube borrow he
 You already know what feels good. It's probably a walk, or a chat with a friend, or making something with your hands.
 
 How it works
-Open a site on your list in Safari and you land on Instead before it loads. You get one big suggestion of something fun, free and fulfilling, like "Find a leaf and draw it". If you don't fancy it, ask for another. "I'm on it" closes the tab. Or wait five seconds, and "Take me to …" lets that tab through for 10 minutes.
+Open a site on your list in Safari and you land on Instead before it loads. You get one big suggestion of something fun, free and fulfilling, like "Find a leaf and draw it". If you don't fancy it, ask for another. "I'll do this" closes the tab. Or wait five seconds, and "Allow for 10 minutes" lets that tab through.
 
 Apps too
 On iPhone and iPad, choose the apps to block, or a whole group like Social. When you open one, a screen says it's blocked and offers to open Instead, which gives you a suggestion. If you still want the app, wait five seconds and allow it for 10 minutes.

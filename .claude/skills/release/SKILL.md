@@ -8,7 +8,7 @@ argument-hint: <version>
 
 1. **Version.** Use the one Jack gives. The same version again makes its next build, like 1.3.0 (2). If he gives none, ask.
 2. **What's in it.** Read `git status` and `git diff`. `git add` new files that belong in the release. The repo is public, so leave out drafts and anything whose owner isn't clear, and say so at the end.
-3. **Notes.** Update the version in `.claude/todo.md` and `store/app-store.md`, and "What to test" if testers would notice the change. Point out any open todo item that was meant for this version, but don't do it unasked.
+3. **Notes.** Update the version in `store/app-store.md`, and "What to test" if testers would notice the change. Point out anything open on the Trello cards in `AGENTS.md` that was meant for this version, but don't do it unasked.
 4. **Message.** One line on what changed, in lower case like the ones in `git log`. Load `jack-voice` first. The script puts the version in front. Add the co-author line after a blank one.
 5. **Run it in the background** (with `--dry-run` first if Jack only wants it tested), since it takes a few minutes:
 

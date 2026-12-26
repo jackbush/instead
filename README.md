@@ -1,4 +1,4 @@
-![“Draw something that makes you feel joy” in large serif type on a soft lilac-to-cyan gradient, above “I’m on it” and “Suggest something else” buttons.](.github/cover.jpg)
+![“Draw something that makes you feel joy” in large serif type on a soft lilac-to-cyan gradient, above “I’ll do this” and “Shuffle” buttons.](.github/cover.jpg)
 
 # Instead
 
@@ -28,12 +28,14 @@ You need Node 22 or later and `zip`. There's nothing to install.
 | `test` | Runs the unit tests |
 | `lint` | Checks the Firefox build |
 | `e2e` | Tests the extension in [Chrome for Testing](https://developer.chrome.com/blog/chrome-for-testing/), with its path in `CHROME_FOR_TESTING` |
+| `screenshots` | Takes the App Store screenshots in `store/apple/`, using Xcode's simulators and ffmpeg |
 | `images` | Re-renders the website, store and README images, using Chrome and ffmpeg |
 
 These pages are on the website too, but nothing links to them:
 
 - `/design` links to the ones below.
 - `/design/welcome`, `/design/home`, `/design/settings` and `/design/interruption` are the extension's screens, without redirecting anything. The interruption is home after a redirect.
+- `/design/screenshots` is for composing the App Store screenshots. Render takes them all and saves them in `store/apple/`, and only works with `npm run dev`.
 - `/design/icons` and `/design/gradients` are for designing the app icon and the gradient. Changes stay in your browser until you copy them out as JSON. For the icons, press Copy JSON and run `npm run icon:paste`. The gradient's numbers go in `src/shared/params.js`.
 
 To try your own build:

@@ -6,10 +6,13 @@ struct InsteadApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
     #endif
     @State private var model = AppModel()
-    @State private var palette = Palette.random(from: .bundled)
+    @State private var palette = Stage.current.map { Palette(degree: $0.hue) } ?? .random(from: .bundled)
     @Environment(\.scenePhase) private var scenePhase
 
-    init() { Brand.registerFonts() }
+    init() {
+        Brand.registerFonts()
+        Arc.fixed = Stage.current?.arc
+    }
 
     var body: some Scene {
         #if os(macOS)
@@ -31,6 +34,7 @@ struct InsteadApp: App {
             }
         }
         .environment(model)
+        .task { await Stage.current?.present() }
         .cappedTextSize()
         .modifier(PaletteInScheme(palette: palette, appearance: model.lists.appearance))
         #if os(macOS)
