@@ -9,12 +9,13 @@
   },
   "scripts": {
     "build": "sh scripts/build.sh",
-    "dev": "node scripts/dev.mjs",
+    "dev": "node --watch-path=scripts --watch-path=src --watch-path=website --watch-preserve-output scripts/dev.mjs",
     "test": "node --test",
     "lint": "npm run build && npx --yes -p node@22 -p web-ext@10.8.0 web-ext lint --source-dir dist/firefox --warnings-as-errors",
     "e2e": "node scripts/e2e-extension.mjs",
     "check": "npm test && npm run lint && npm run e2e",
     "icon": "node scripts/app-icon.mjs",
+    "icon:paste": "pbpaste | node scripts/app-icon.mjs -",
     "images": "node scripts/capture-images.mjs"
   }
 }

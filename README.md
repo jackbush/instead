@@ -20,10 +20,11 @@ You need Node 22 or later and `zip`. There's nothing to install.
 
 | `npm run` | What it does |
 | --- | --- |
-| `dev` | Serves the website and everything below at [localhost:8000](http://localhost:8000). Reload to see an edit |
+| `dev` | Serves the website and everything below at [localhost:8000](http://localhost:8000), and reloads the page when you edit a file. Needs a Mac or Windows |
 | `check` | Runs `test`, `lint` and `e2e` |
 | `build` | Builds the extension and website into `dist/` |
-| `icon` | Writes the app icon from `website/design/icons.json` |
+| `icon` | Writes the app icon and the website's touch icon from `website/design/icons.json` |
+| `icon:paste` | Does the same with the JSON on your clipboard, and saves it to `icons.json` |
 | `test` | Runs the unit tests |
 | `lint` | Checks the Firefox build |
 | `e2e` | Tests the extension in [Chrome for Testing](https://developer.chrome.com/blog/chrome-for-testing/), with its path in `CHROME_FOR_TESTING` |
@@ -33,7 +34,7 @@ These pages are on the website too, but nothing links to them:
 
 - `/design` links to the ones below.
 - `/design/welcome`, `/design/home`, `/design/settings` and `/design/interruption` are the extension's screens, without redirecting anything. The interruption is home after a redirect.
-- `/design/icons` and `/design/gradients` are for designing the app icon and the gradient. Changes stay in your browser until you copy them out as JSON. The icons go in `website/design/icons.json`, and the gradient's numbers in `src/shared/params.js`.
+- `/design/icons` and `/design/gradients` are for designing the app icon and the gradient. Changes stay in your browser until you copy them out as JSON. For the icons, press Copy JSON and run `npm run icon:paste`. The gradient's numbers go in `src/shared/params.js`.
 
 To try your own build:
 

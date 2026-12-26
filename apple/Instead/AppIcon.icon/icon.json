@@ -1,12 +1,53 @@
 {
-  "fill": {
-    "solid": "srgb:0.80055,0.69306,1.00000,1.00000"
-  },
+  "fill-specializations": [
+    {
+      "value": {
+        "solid": "srgb:0.87780,0.78972,0.97966,1.00000"
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "solid": "srgb:0.02286,0.23824,0.26304,1.00000"
+      }
+    },
+    {
+      "appearance": "tinted",
+      "value": {
+        "solid": "srgb:0.58000,0.58000,0.58000,1.00000"
+      }
+    }
+  ],
   "groups": [
     {
+      "blur-material-specializations": [
+        {
+          "value": 0
+        },
+        {
+          "appearance": "dark",
+          "value": 0
+        },
+        {
+          "appearance": "tinted",
+          "value": 0.4
+        }
+      ],
       "layers": [
         {
-          "image-name": "hand.svg",
+          "image-name-specializations": [
+            {
+              "value": "hand.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "hand-dark.svg"
+            },
+            {
+              "appearance": "tinted",
+              "value": "hand-tinted.svg"
+            }
+          ],
           "name": "hand"
         }
       ]
@@ -14,7 +55,19 @@
     {
       "layers": [
         {
-          "image-name": "gradient.svg",
+          "image-name-specializations": [
+            {
+              "value": "gradient.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "gradient-dark.svg"
+            },
+            {
+              "appearance": "tinted",
+              "value": "gradient-tinted.svg"
+            }
+          ],
           "name": "gradient"
         }
       ],

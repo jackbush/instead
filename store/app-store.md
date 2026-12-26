@@ -55,6 +55,7 @@ You pay once. There's no subscription and no ads.
 The first App Store release has no "What's New" field, so this is for TestFlight.
 
 ```
+• The app has a new icon, with dark, clear and tinted versions. Hold down on the Home Screen, then tap Edit and Customise to see them.
 • Widgets for the Home Screen and the Mac's desktop, in colour and in black and white. Try the shuffle button, and light and dark mode.
 • Patterns, the button beside the cog. Turn it on, use your phone for a few days, then see when you get interrupted most.
 • The app opens on settings the first time, and on a suggestion after that, with settings behind the cog.

@@ -1,133 +1,121 @@
-// The group of icons, the selected one enlarged, and its settings.
+// The icons made from the selected design, its settings, and Icon Composer's drawing of all six.
 import { buildPanel, control, controls, element } from "./studio.js";
-import { KINDS, LOOKS, PARAMS_BY_KIND, PINS, TINTED_LOOKS, cleanIcon, cleanIcons, previewSvg } from "./icon.js";
+import { DESIGNS, ICONS, TINTS, cleanDesigns, previewSvg } from "./icon.js";
 
-const group = document.getElementById("group");
-const preview = document.querySelector("#preview img");
-const saved = cleanIcons((await (await fetch("icons.json")).json()).icons);
-let icons = [];
-let selected = 0; // index into icons
-// How tinted icons are shown. It isn't part of the icon: on an iPhone the look
-// and the tint are the user's choice. 0.75 is Icon Composer's own tint.
-const view = { look: "tinted-dark", tint: 0.75 };
-const VIEW_PARAMS = [
-  { group: "Preview only, the iPhone’s owner picks these" },
-  { key: "look", label: "Look", type: "select", options: TINTED_LOOKS },
-  { key: "tint", label: "Tint", min: 0, max: 1, step: 0.01 },
+const preview = document.getElementById("preview");
+const saved = cleanDesigns((await (await fetch("icons.json")).json()).icons);
+let designs;
+let selected = "default"; // one of DESIGNS
+// These aren't part of the design: on an iPhone the tint is the user's choice, and
+// a new one starts at full strength.
+const view = { tint: 0, strength: 100 };
+const VIEW = [
+  { key: "tint", label: "Tint (preview only)", min: 0, max: TINTS.length - 1, names: TINTS.map(({ label }) => label) },
+  { key: "strength", label: "Tint strength (preview only)", min: 0, max: 100 },
 ];
-
-const drawn = (icon) => `data:image/svg+xml,${encodeURIComponent(previewSvg(globalThis, icon, view))}`;
-const pinLabel = ({ kind, pin }) => PINS[kind].find(([p]) => p === pin)[1];
 
 const { form, save, start } = buildPanel({
   name: "icons",
-  read: () => ({ icons: cleanIcons(icons) }),
+  read: () => ({ icons: designs }),
   load(data) {
-    icons = cleanIcons(data ? data.icons : saved);
-    selected = Math.max(0, icons.findIndex((icon) => icon.pin === "default"));
+    if (data && !data.icons) throw new Error("There are no icons in this JSON.");
+    let icons = data?.icons;
+    // A browser can still hold what this page used to save: a list, with where
+    // each icon was used as its `pin`, and outlines with every value an offset.
+    if (Array.isArray(icons)) icons = Object.fromEntries(icons.map((icon) => [icon.pin, icon]));
+    icons = Object.fromEntries(Object.entries(icons ?? {}).map(([design, icon]) =>
+      [design, "os" in icon ? { ...icon, th: icon.oh, ts: icon.s + icon.os, tl: icon.l + icon.ol } : icon]));
+    designs = cleanDesigns({ ...saved, ...icons });
     refresh();
+    changed(Object.keys(DESIGNS));
+    render();
   },
 });
 
-function drawGroup() {
-  const tiles = icons.map((icon, i) => {
-    const tile = element("button", { type: "button", onclick: () => { selected = i; refresh(); group.children[i].focus(); } },
-      element("img", { src: drawn(icon), alt: "" }), icon.name, element("small", { textContent: icon.pin && pinLabel(icon) }));
-    tile.ariaPressed = i === selected;
-    return tile;
+const shown = () => ICONS.filter(({ design }) => design === selected);
+
+function drawSelected() {
+  shown().forEach((icon, i) => {
+    preview.children[i].src = `data:image/svg+xml,${encodeURIComponent(previewSvg(globalThis, icon, designs, view))}`;
   });
-  group.replaceChildren(...tiles, element("button", { type: "button", onclick: add },
-    element("span", { className: "add", textContent: "+", ariaHidden: true }), "Add"));
 }
 
-// Redraws what shows the selected icon, without touching the control being used.
-function drawSelected() {
-  drawGroup();
-  preview.src = form.querySelector(".selected").src = drawn(icons[selected]);
-  clearRenders();
+function changed(names = [selected]) {
+  drawSelected();
+  names.forEach((name) => edited.add(name));
+  fade(names);
+}
+
+// Fades Apple's drawings of these designs while they're out of date.
+function fade(names) {
+  ICONS.forEach(({ design }, i) => {
+    if (names.includes(design)) buttons[i].classList.toggle("stale", edited.has(design));
+  });
+}
+
+function select(design) {
+  selected = design;
+  refresh();
 }
 
 function refresh() {
-  const icon = icons[selected];
-  const change = (key, value) => { icon[key] = value; drawSelected(); save(); };
+  const shared = shown().length > 1;
   form.replaceChildren(
-    element("img", { className: "selected", alt: "" }),
-    control({ key: "name", label: "Name", type: "text" }, icon.name, (value) => change("name", value)),
-    control({ key: "pin", label: "Pinned as", type: "select", options: PINS[icon.kind] }, icon.pin, (pin) => {
-      // Each pin has one icon, so this takes it from the one that had it.
-      if (pin) for (const other of icons) if (other.pin === pin) other.pin = "";
-      change("pin", pin);
+    control({ key: "icon", label: "Icon", type: "select", options: Object.entries(DESIGNS).map(([design, { label }]) => [design, label]) }, selected, (value) => {
+      select(value);
+      form.elements.icon.focus();
     }),
-    control({ key: "kind", label: "Kind", type: "select", options: KINDS }, icon.kind, (kind) => {
-      // The other kind's settings stay on the icon until the page is reloaded, in
-      // case this is changed back.
-      const next = { ...icon, ...cleanIcon({ ...icon, kind }) };
-      if (!PINS[kind].some(([p]) => p === icon.pin)) next.pin = "";
-      icons[selected] = next;
-      refresh();
-      save();
-      form.elements.kind.focus();
-    }),
-    ...(icon.kind === "tinted" ? controls(VIEW_PARAMS, view, (key, value) => { view[key] = value; drawSelected(); }) : []),
-    ...controls(PARAMS_BY_KIND[icon.kind], icon, change, saved.find(({ id }) => id === icon.id)),
-    element("button", { type: "button", textContent: "Delete icon", disabled: icons.length === 1, onclick: remove }),
+    ...(shared ? [element("p", { textContent: "The clear and tinted icons share these settings, because iOS makes all four from one design." }),
+      ...controls(VIEW, view, (key, value) => { view[key] = value; changed(); })] : []),
+    ...controls(DESIGNS[selected].params, designs[selected], (key, value) => { designs[selected][key] = value; changed(); save(); }, saved[selected]),
   );
+  preview.classList.toggle("shared", shared);
+  preview.replaceChildren(...shown().map(({ label }) => element("img", { alt: label })));
+  ICONS.forEach(({ design }, i) => { buttons[i].ariaPressed = design === selected; });
   drawSelected();
 }
 
-// A new icon starts as a copy of the selected one.
-function add() {
-  icons.push({ id: crypto.randomUUID(), name: `Icon ${icons.length + 1}`, pin: "", ...cleanIcon(icons[selected]) });
-  selected = icons.length - 1;
-  refresh();
-  save();
-  form.elements.name.select();
-}
-
-function remove() {
-  if (!confirm(`Delete ${icons[selected].name || "this icon"}?`)) return;
-  icons.splice(selected, 1);
-  selected = Math.min(selected, icons.length - 1);
-  refresh();
-  save();
-}
-
-// Apple's own drawing of the icon, which only the dev server can do.
+// Apple's own drawings, which only the dev server can do. They wait for
+// a slider to be let go, because each drawing takes a moment.
+const canRender = ["localhost", "127.0.0.1"].includes(location.hostname);
 const renders = document.getElementById("renders");
 const status = document.getElementById("render-status");
-let request = 0; // an edit makes any drawing on its way out of date
-function clearRenders() {
-  request += 1;
-  renders.replaceChildren();
-  status.textContent = "";
-}
+const images = Object.fromEntries(ICONS.map(({ id }) => [id, element("img", { alt: "" })]));
+const buttons = ICONS.map(({ id, label, design }) =>
+  element("button", { type: "button", onclick: () => select(design) }, images[id], element("span", {}, label)));
+renders.append(...buttons);
+document.getElementById("apple").hidden = !canRender;
+const edited = new Set(); // the designs that have changed since they were drawn
+let rendering = false;
+let waiting = false; // for a rendering to finish, to start another
 
-// The pinned looks, with a tinted icon in its place among them even if it isn't
-// pinned. Any other unpinned icon is drawn as if it were the only one.
-function looks() {
-  const icon = icons[selected];
-  if (icon.kind === "colour" && !LOOKS.includes(icon.pin)) return { default: icon };
-  const pinned = Object.fromEntries(LOOKS.map((look) => [look, icons.find(({ pin }) => pin === look)]));
-  if (icon.kind === "tinted") pinned.tinted = icon;
-  return { ...pinned, default: pinned.default ?? icon };
-}
-
-document.getElementById("render").addEventListener("click", async () => {
-  clearRenders();
-  const mine = request;
-  status.textContent = "Rendering…";
-  let images, problem = "";
-  try {
-    const response = await fetch("render", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...looks(), tint: view.tint }) });
-    if (!response.ok) throw new Error(await response.text());
-    images = await response.json();
-  } catch (error) {
-    problem = error.message;
+async function render() {
+  if (!canRender || !edited.size) return;
+  if (rendering) {
+    waiting = true;
+    return;
   }
-  if (mine !== request) return;
-  status.textContent = problem;
-  if (images) renders.replaceChildren(...Object.entries(images).map(([name, src]) => element("figure", {}, element("img", { src, alt: "" }), name)));
-});
-document.getElementById("apple").hidden = !["localhost", "127.0.0.1"].includes(location.hostname);
+  rendering = true;
+  const names = [...edited];
+  edited.clear();
+  try {
+    const response = await fetch("render", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ icons: designs, ...view, edited: names }) });
+    if (!response.ok) throw new Error(await response.text());
+    for (const [id, src] of Object.entries(await response.json())) images[id].src = src;
+    fade(names);
+    status.textContent = "";
+  } catch (error) {
+    names.forEach((name) => edited.add(name));
+    status.textContent = error.message;
+  }
+  rendering = false;
+  if (waiting) {
+    waiting = false;
+    render();
+  }
+}
+form.addEventListener("change", render);
+// A slider let go where it started has no change event.
+document.addEventListener("pointerup", render);
 
 start();
