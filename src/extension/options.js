@@ -13,6 +13,7 @@ const SAVE_DELAY_MS = 400;
 const $ = (id) => document.getElementById(id);
 const resetButton = $("reset"), status = $("status"), access = $("access");
 const allowMessages = $("allow-messages");
+const appearances = [...$("appearance").querySelectorAll("input")];
 
 // The first install opens this page to welcome the user.
 if (new URLSearchParams(location.search).has("welcome")) {
@@ -60,7 +61,7 @@ const presets = PRESETS.map((preset) => ({ preset, box: checkbox($("presets"), p
 // before the Custom box.
 let packs = [];
 function addPacks(list) {
-  packs = list.map((pack) => ({ pack, box: checkbox($("packs"), pack.name) }));
+  packs = list.map((pack) => ({ pack, box: checkbox($("packs"), pack.label) }));
   for (const { box } of packs) box.addEventListener("change", () => settle("custom"));
   $("packs").append(fields.custom.toggle.closest("label"));
 }
@@ -193,6 +194,8 @@ function render(lists) {
     setNotes(key, key === "custom" ? noSuggestions(lists[key]) : [], { problems: false });
   }
   allowMessages.checked = lists.allowMessages;
+  for (const radio of appearances) radio.checked = radio.value === lists.appearance;
+  setAppearance(lists.appearance);
   fitAll();
 }
 
@@ -243,6 +246,7 @@ async function save() {
   const ticked = presets.filter(({ box }) => box.checked).flatMap(({ preset }) => preset.sites);
   lists.sites = [...new Set([...ticked, ...lists.sites])];
   lists.allowMessages = allowMessages.checked;
+  lists.appearance = appearances.find((radio) => radio.checked).value;
   lists.packsOff = packsOff();
   for (const field of Object.values(fields)) lists[field.on] = field.toggle.checked;
 
@@ -304,6 +308,12 @@ for (const [key, field] of Object.entries(fields)) {
   });
 }
 allowMessages.addEventListener("change", () => settle());
+for (const radio of appearances) {
+  radio.addEventListener("change", () => {
+    setAppearance(radio.value);
+    settle();
+  });
+}
 
 // Ticking a preset asks for access to its sites at once (Firefox only shows
 // the prompt before the first await). Without it they're saved anyway, and
@@ -317,7 +327,7 @@ for (const { preset, box } of presets) {
 }
 
 resetButton.addEventListener("click", async () => {
-  if (!confirm("Reset the sites, always-allowed pages and suggestions to their defaults? Your own suggestions will be deleted.")) return;
+  if (!confirm("Reset the sites, always-allowed pages, suggestions and appearance to their defaults? Your own suggestions will be deleted.")) return;
   try {
     render(await saveLists(DEFAULT_LISTS));
     failure = "";
@@ -356,7 +366,7 @@ try {
   render(await getLists());
   for (const { el, toggle } of Object.values(fields)) el.disabled = toggle.disabled = false;
   allowMessages.disabled = false;
-  for (const { box } of [...presets, ...packs]) box.disabled = false;
+  for (const box of [...[...presets, ...packs].map(({ box }) => box), ...appearances]) box.disabled = false;
   resetButton.disabled = false;
   document.fonts.ready.then(fitAll);
   await refreshAccess();

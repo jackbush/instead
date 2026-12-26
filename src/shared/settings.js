@@ -9,6 +9,7 @@
 //   packsOff       names of the suggestion packs turned off
 //   customOn       whether the user's own suggestions are shown
 //   custom         the user's own suggestions, Markdown links allowed
+//   appearance     "auto" (the device's), "light" or "dark"
 //
 // Turning a list off keeps its lines. A switch that was never saved is on
 // when its list has lines in it.
@@ -38,6 +39,10 @@ const MESSAGE_PAGES = [
   "twitter.com/i/chat",
   "reddit.com/message",
   "linkedin.com/messaging",
+  "threads.com/messages",
+  "threads.net/messages",
+  "snapchat.com/web",
+  "web.snapchat.com",
   "bsky.app/messages",
 ];
 
@@ -59,6 +64,19 @@ export async function keepFormerNewsPreset() {
   return true;
 }
 
+// Presets added in 1.2.1. Their sites could already be on a list as other sites
+// with Custom off, which a preset would start redirecting, so they come off
+// such a list when it's updated from an earlier version.
+const NEW_PRESETS = ["Threads", "Pinterest", "Snapchat"];
+export async function keepNewPresetsOff(previousVersion) {
+  if (previousVersion.localeCompare("1.2.1", undefined, { numeric: true }) >= 0) return;
+  const { sites, otherSitesOn } = await getLists();
+  if (otherSitesOn) return;
+  const added = PRESETS.filter((p) => NEW_PRESETS.includes(p.name)).flatMap((p) => p.sites);
+  const kept = sites.filter((s) => !added.includes(s));
+  if (kept.length < sites.length) await ext.storage.sync.set({ sites: kept });
+}
+
 // The sites that are redirected.
 export const redirectedSites = ({ sites, otherSitesOn }) => otherSitesOn ? sites : presetSites(sites);
 
@@ -74,7 +92,7 @@ export async function loadPacks() {
 
 export const DEFAULT_LISTS = {
   sites: DEFAULT_SITES, otherSitesOn: false, exceptions: [], exceptionsOn: false, allowMessages: false,
-  packsOff: [], customOn: false, custom: [],
+  packsOff: [], customOn: false, custom: [], appearance: "auto",
 };
 
 // The saved settings, with the defaults for any that were never saved.
@@ -118,6 +136,13 @@ export async function syncFromApp() {
   return true;
 }
 
+// Tells the Instead app about an interruption or an allow, for Trends. The app
+// drops it unless the user has turned Trends on. Only Safari has the app.
+export async function recordInApp(kind, site) {
+  if (!ext.runtime.getManifest().permissions?.includes("nativeMessaging")) return;
+  await ext.runtime.sendNativeMessage("application.id", { type: "event", kind, site });
+}
+
 function cleanLists(lists) {
   const clean = {};
   if (lists.sites) clean.sites = unique(lists.sites.map(normaliseSite));
@@ -127,6 +152,9 @@ function cleanLists(lists) {
   }
   if (lists.packsOff) clean.packsOff = unique(lists.packsOff);
   if (lists.custom) clean.custom = unique(lists.custom.map((a) => a.trim()));
+  if (lists.appearance) {
+    clean.appearance = ["auto", "light", "dark"].includes(lists.appearance) ? lists.appearance : DEFAULT_LISTS.appearance;
+  }
   return clean;
 }
 

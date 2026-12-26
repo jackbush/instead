@@ -136,11 +136,26 @@ function offerOriginal(from) {
 // On the website only the extension's default sites are offered, so a link to
 // the demo can't send anyone elsewhere. A framed copy offers none.
 const from = !framed && location.search.startsWith("?from=") && location.search.slice(6) + location.hash;
-if (from && /^https?:\/\//i.test(from) && URL.canParse(from)) {
+const isWebAddress = (url) => /^https?:\/\//i.test(url) && URL.canParse(url);
+if (from && isWebAddress(from)) {
   const allowed = ext || import("./settings.js")
     .then(({ DEFAULT_SITES, siteFor }) => siteFor(from, DEFAULT_SITES))
     .catch(() => false);
   Promise.resolve(allowed).then((ok) => { if (ok) setTimeout(offerOriginal, 5000, from); });
+}
+
+// Tells the extension the page got in the way, for Trends. It waits until the
+// page is seen, since Safari can load it behind the address bar while someone
+// types. The history entry remembers, so reloading or coming back to the page
+// doesn't count again.
+if (ext && from && isWebAddress(from)) {
+  const count = () => {
+    if (document.visibilityState !== "visible" || history.state?.counted) return;
+    history.replaceState({ counted: true }, "");
+    ext.runtime.sendMessage({ type: "interruption", url: from }).catch(() => {});
+  };
+  count();
+  document.addEventListener("visibilitychange", count);
 }
 
 // Background and its params sidebar (background.js).
@@ -152,17 +167,18 @@ const redraw = () => {
 };
 const panel = document.getElementById("params");
 params.h = randomHue();
-buildSidebar(panel, () => { applyColours(); redraw(); });
+const recolour = () => { applyColours(); tintBarsToEdges(background); redraw(); };
+buildSidebar(panel, recolour);
 if (background) {
   const newCurve = document.createElement("button");
   newCurve.type = "button";
   newCurve.textContent = "New curve";
-  newCurve.addEventListener("click", background.newArc);
+  newCurve.addEventListener("click", () => { background.newArc(); tintBarsToEdges(background); });
   panel.querySelector('[name="guide"]').closest("label").after(newCurve);
 }
-applyColours();
-redraw();
-addEventListener("resize", redraw);
+recolour();
+addEventListener("resize", () => { tintBarsToEdges(background); redraw(); });
+addEventListener("appearance", recolour);
 
 // On the website, \ shows and hides the settings. A bare key would be a
 // single-character shortcut that can't be turned off, so the extension has none.

@@ -4,8 +4,8 @@
 // can stop it at any time, so all state lives in storage and DNR rules.
 
 import {
-  ext, DEFAULT_SITES, loadPacks, getLists, redirectedSites, allowedPages, keepFormerNewsPreset,
-  originFor, siteFor, isException, exceptionFilter, siteRegex, sitesWithAccess, syncFromApp,
+  ext, DEFAULT_SITES, loadPacks, getLists, redirectedSites, allowedPages, keepFormerNewsPreset, keepNewPresetsOff,
+  originFor, siteFor, isException, exceptionFilter, siteRegex, sitesWithAccess, syncFromApp, recordInApp,
 } from "./settings.js";
 
 const PAGE = ext.runtime.getURL("demo.html");
@@ -95,6 +95,14 @@ async function bypass(tabId, url) {
   await ext.storage.session.set({ bypasses });
   await armAlarm(bypasses);
   await ext.tabs.update(tabId, { url });
+  await record("allow", url, tabId);
+}
+
+// Leaves private windows out of Trends.
+async function record(kind, url, tabId) {
+  const site = siteFor(url, redirectedSites(await getLists()));
+  if (!site || (await ext.tabs.get(tabId)).incognito) return;
+  await recordInApp(kind, site);
 }
 
 // Drops let-throughs that have expired or whose tab closed, along with any
@@ -135,15 +143,22 @@ async function redirectFor(tabId, url) {
 
 const isHttp = (url) => typeof url === "string" && /^https?:\/\//i.test(url) && URL.canParse(url);
 
-// Messages come from the page and content.js in a tab's top frame only: any
+// Messages come from the page, content.js and report.js in a tab's top frame only: any
 // website can put the page in an iframe, and a click there must not let a
 // tab through.
 ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const tabId = sender.tab?.id;
-  if (sender.id !== ext.runtime.id || tabId === undefined || sender.frameId !== 0
-    || !isHttp(message?.url)) return;
+  if (sender.id !== ext.runtime.id || tabId === undefined || sender.frameId !== 0) return;
+  if (message?.type === "report") {
+    // The worker may already be awake, so the sync it does on waking isn't enough.
+    serial(syncFromApp).then(() => sendResponse(true), () => sendResponse(false));
+    return true; // responds asynchronously
+  }
+  if (!isHttp(message?.url)) return;
   if (message.type === "bypass" && sender.url?.startsWith(PAGE)) {
     serial(() => bypass(tabId, message.url));
+  } else if (message.type === "interruption" && sender.url?.startsWith(PAGE)) {
+    record("interruption", message.url, tabId).catch((e) => console.error(e));
   } else if (message.type === "check") {
     redirectFor(tabId, message.url).then(sendResponse, () => sendResponse(null));
     return true; // responds asynchronously
@@ -151,7 +166,7 @@ ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
 });
 
 // A first install opens the settings, to choose the sites and packs.
-ext.runtime.onInstalled.addListener(({ reason }) => serial(async () => {
+ext.runtime.onInstalled.addListener(({ reason, previousVersion }) => serial(async () => {
   const saved = await ext.storage.sync.get(["sites", "suggestions"]);
   if (!saved.sites) await ext.storage.sync.set({ sites: DEFAULT_SITES });
   // Settings from before the packs kept one list of suggestions: the lines
@@ -162,6 +177,7 @@ ext.runtime.onInstalled.addListener(({ reason }) => serial(async () => {
     await ext.storage.sync.remove("suggestions");
   }
   await keepFormerNewsPreset();
+  if (reason === "update" && previousVersion) await keepNewPresetsOff(previousVersion);
   await rebuild();
   await expire();
   if (reason === "install") await ext.tabs.create({ url: ext.runtime.getURL("options.html?welcome") });

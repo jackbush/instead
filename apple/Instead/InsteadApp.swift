@@ -27,37 +27,26 @@ struct InsteadApp: App {
     private var content: some View {
         ZStack {
             GradientBackground()
-            // Settings while Safari has Instead on with every website allowed,
-            // and Install whenever it hasn't.
-            if model.ready {
-                SettingsView()
-            } else if model.checked {
-                InstallView()
+            if model.setUp || model.checked {
+                HomeView(lists: model.lists, palette: $palette)
             }
-            #if os(iOS)
-            if let blocked = model.blocked {
-                SuggestionView(app: blocked.app)
-                    .id(blocked.at)
-                    .transition(.opacity)
-            }
-            #endif
         }
         .environment(model)
-        .environment(\.palette, palette)
-        .tint(palette.ink)
+        .modifier(PaletteInScheme(palette: palette, appearance: model.lists.appearance))
+        .preferredColorScheme(model.lists.appearance.colorScheme)
+        // instead://settings, from the extension's settings page and the
+        // website's connect page.
+        .onOpenURL { url in
+            if url.host() == "settings" { model.path = [.settings] }
+        }
         // Settings change in Safari's Settings while the app is away.
         .onChange(of: scenePhase, initial: true) { _, phase in
             guard phase == .active else { return }
             Task { await model.refresh() }
             #if os(iOS)
-            // Not in withAnimation: on the first run of this onChange that
-            // keeps Install and Settings from ever appearing.
             model.checkBlocked()
             #endif
         }
-        #if os(iOS)
-        .animation(.default, value: model.blocked?.at)
-        #endif
         #if os(macOS)
         // On the Mac the scene stays active while another app is in front,
         // so coming back from Safari only shows as the app becoming active.
@@ -65,10 +54,22 @@ struct InsteadApp: App {
             Task { await model.refresh() }
         }
         .frame(minWidth: 440, minHeight: 600)
-        // The screens are light whatever the Mac's appearance, so the title
-        // bar over them is too.
-        .preferredColorScheme(.light)
         #endif
+    }
+}
+
+/// Gives the screens the light or dark palette. It goes by the setting before
+/// the colour scheme, which can still be the device's on the first frame.
+private struct PaletteInScheme: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+    let palette: Palette
+    let appearance: Appearance
+
+    func body(content: Content) -> some View {
+        let shown = palette.dark((appearance.colorScheme ?? colorScheme) == .dark)
+        content
+            .environment(\.palette, shown)
+            .tint(shown.ink)
     }
 }
 

@@ -4,10 +4,24 @@ import SwiftUI
 /// The colours for one launch, from one random hue, as the pages pick theirs
 /// (DESIGN.md: The One Hue Rule). The values come from app.json, so they're
 /// the ones okhsl.js computes for the pages.
-struct Palette {
+struct Palette: Codable, Equatable {
     /// app.json lists a hue for each degree of the hue param's range.
     let degree: Int
-    var hue: AppData.Hue { AppData.bundled.hues[degree] }
+    /// Set for the screen it's drawn on, so not saved with the hue.
+    private(set) var dark = false
+    private enum CodingKeys: CodingKey { case degree }
+
+    var colours: AppData.Colours {
+        let hue = AppData.bundled.hues[degree]
+        return dark ? hue.dark : hue.light
+    }
+
+    /// The same hue in light or dark.
+    func dark(_ dark: Bool) -> Palette {
+        var palette = self
+        palette.dark = dark
+        return palette
+    }
 
     static func random(from data: AppData) -> Palette {
         Palette(degree: data.hues.indices.randomElement()!)
@@ -21,8 +35,21 @@ struct Palette {
         return Palette(degree: far.randomElement() ?? degree)
     }
 
-    var primary: Color { Color(rgb: hue.primaryRGB) }
-    var ink: Color { Color(rgb: hue.inkRGB) }
+    var primary: Color { Color(rgb: colours.primaryRGB) }
+    var ink: Color { Color(rgb: colours.inkRGB) }
+    /// White, or black in dark: ticks and labels on ink.
+    var plain: Color { dark ? .black : .white }
+}
+
+extension Appearance {
+    /// The colour scheme to ask for; nil follows the device.
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .auto: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
 }
 
 private struct PaletteKey: EnvironmentKey {
@@ -83,15 +110,17 @@ extension View {
 /// Drawn as thin columns, each a linear gradient centred on the arc.
 struct GradientBackground: View {
     @Environment(\.palette) private var palette
-    @State private var arc = Arc.random()
+    @State private var arc: Arc
     private let width = AppData.bundled.params["width"]!.value / 100
     private static let column: CGFloat = 2
+
+    init(arc: Arc = .random()) { _arc = State(initialValue: arc) }
 
     var body: some View {
         Canvas { context, size in
             let g = arc.geometry(width: size.width, height: size.height)
             let band = width * size.height
-            let stops = palette.hue.gradient
+            let stops = palette.colours.gradient
             let gradient = Gradient(stops: stops.indices.map { i in
                 .init(color: Color(rgb: stops[i]), location: Double(i) / Double(stops.count - 1))
             })
@@ -113,7 +142,7 @@ struct GradientBackground: View {
 }
 
 /// randomArc() and arcGeometry() from background.js.
-struct Arc {
+struct Arc: Codable {
     var left: Double, right: Double, bend: Double, side: Double
 
     static func random() -> Arc {
@@ -143,6 +172,47 @@ struct Arc {
 
 // MARK: Controls
 
+/// A Phosphor icon from Icons.xcassets, in the colour of the text around it.
+/// It says nothing to VoiceOver, so a button with only an icon needs a label.
+struct Icon: View {
+    private let image: ImageResource
+    private let fixed: CGFloat?
+    @ScaledMetric private var scaled: CGFloat
+
+    /// Grows with the text size.
+    init(_ image: ImageResource, size: CGFloat = 19) {
+        self.image = image
+        fixed = nil
+        _scaled = ScaledMetric(wrappedValue: size)
+    }
+
+    /// Stays the same, for a box that does too.
+    init(_ image: ImageResource, fixed: CGFloat) {
+        self.image = image
+        self.fixed = fixed
+        _scaled = ScaledMetric(wrappedValue: fixed)
+    }
+
+    var body: some View {
+        let size = fixed ?? scaled
+        Image(image)
+            .resizable()
+            .frame(width: size, height: size)
+            // Sits on a line of text with its middle at the middle of the
+            // capitals.
+            .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + size * 0.3 }
+            .accessibilityHidden(true)
+    }
+}
+
+/// The checkbox's square, which app icons and text fields share, and the app
+/// icons' ink border.
+enum Box {
+    static let size: CGFloat = 24
+    static let shape = RoundedRectangle(cornerRadius: 7)
+    static let border: CGFloat = 1.5
+}
+
 /// The primary action: an ink pill with its label cut out, so the gradient
 /// shows through the letters.
 struct CutOutButtonStyle: ButtonStyle {
@@ -152,6 +222,7 @@ struct CutOutButtonStyle: ButtonStyle {
         configuration.label
             .font(Brand.text(17, .semibold, relativeTo: .headline))
             .lineLimit(1)
+            .minimumScaleFactor(0.6)
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 22)
             .padding(.vertical, 13)
@@ -171,6 +242,7 @@ struct OutlineButtonStyle: ButtonStyle {
         configuration.label
             .font(Brand.text(17, .semibold, relativeTo: .headline))
             .lineLimit(1)
+            .minimumScaleFactor(0.6)
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 22)
             .padding(.vertical, 13)
@@ -180,8 +252,24 @@ struct OutlineButtonStyle: ButtonStyle {
     }
 }
 
-/// The drawn checkbox from options.css: Field White with an ink border, and
-/// filled with ink and a white tick when on.
+/// One of a list of actions that are all as important as each other: the same
+/// pill in the system's glass.
+struct GlassPillButtonStyle: PrimitiveButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button(role: configuration.role, action: configuration.trigger) {
+            configuration.label
+                .font(Brand.text(17, .semibold, relativeTo: .headline))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity)
+        }
+        .controlSize(.large)
+        .buttonStyle(.glass)
+    }
+}
+
+/// The drawn checkbox from options.css, in glass, and filled with ink and a
+/// white tick (black in dark) when on.
 struct CheckStyle: ToggleStyle {
     @Environment(\.palette) private var palette
 
@@ -189,13 +277,13 @@ struct CheckStyle: ToggleStyle {
         Button { configuration.isOn.toggle() } label: {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 7).fill(configuration.isOn ? palette.ink : .white)
-                    RoundedRectangle(cornerRadius: 7).strokeBorder(palette.ink, lineWidth: 1.5)
+                    Box.shape.fill(configuration.isOn ? palette.ink : .clear)
                     if configuration.isOn {
-                        Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
+                        Icon(.check, fixed: 16).foregroundStyle(palette.plain)
                     }
                 }
-                .frame(width: 24, height: 24)
+                .frame(width: Box.size, height: Box.size)
+                .glassEffect(.regular, in: Box.shape)
                 .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 6 }
                 configuration.label
                     .font(Brand.text(17))
@@ -210,6 +298,43 @@ struct CheckStyle: ToggleStyle {
     }
 }
 
+/// One choice of a few: a glass bar with a line between its segments, and the
+/// chosen one filled with ink.
+struct SegmentedBar<Value: Hashable>: View {
+    @Environment(\.palette) private var palette
+    let options: [(value: Value, title: String)]
+    @Binding var selection: Value
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(options, id: \.value) { option in
+                let chosen = option.value == selection
+                Button { selection = option.value } label: {
+                    Text(option.title)
+                        .font(Brand.text(16, .semibold, relativeTo: .headline))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .foregroundStyle(chosen ? palette.plain : palette.ink)
+                        .padding(.horizontal, 4)
+                        .padding(.vertical, 13)
+                        .frame(maxWidth: .infinity)
+                        .background(chosen ? palette.ink : .clear)
+                        .overlay(alignment: .leading) {
+                            if option.value != options.first?.value {
+                                palette.ink.opacity(0.25).frame(width: 1)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(chosen ? .isSelected : [])
+            }
+        }
+        .clipShape(Capsule())
+        .glassEffect(.regular, in: .capsule)
+    }
+}
+
 /// A list typed one item per line, like the settings page's textareas.
 struct LinesField: View {
     @Environment(\.palette) private var palette
@@ -219,8 +344,8 @@ struct LinesField: View {
     @State private var text = ""
 
     var body: some View {
-        TextField(placeholder, text: $text, axis: .vertical)
-            .textFieldStyle(.plain) // the ink border below is the only one
+        TextField(placeholder, text: $text, prompt: Text(placeholder).foregroundStyle(palette.ink.opacity(0.7)), axis: .vertical)
+            .textFieldStyle(.plain) // the glass below is its only edge
             .lineLimit(2...)
             .font(Brand.text(17))
             .foregroundStyle(palette.ink)
@@ -229,8 +354,7 @@ struct LinesField: View {
             #endif
             .autocorrectionDisabled(!autocapitalise)
             .padding(12)
-            .background(RoundedRectangle(cornerRadius: 7).fill(.white))
-            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(palette.ink, lineWidth: 1.5))
+            .glassEffect(.regular, in: Box.shape)
             .onAppear { text = lines.joined(separator: "\n") }
             // The text stays as typed; only the list it gives is saved, so a
             // half-typed line or a blank one doesn't jump around.

@@ -1,18 +1,15 @@
 # Todo
 
-The store listings are in review: do not change manifest permissions or the version until that ends.
+1.2.0 is live on Chrome and Firefox. The next release is 1.2.3 for every store, Apple included, with the new gradients, the Home Screen widgets and Trends. The iPhone app is on TestFlight.
 
-- [ ] **Turn on the Pages workflow.** Settings → Pages → Source: "GitHub Actions", after `.github/workflows/pages.yml` is on main.
-- [ ] **Block framing in the manifest once the store review ends.** `frame-ancestors 'none'` in `content_security_policy.extension_pages` was tested in Chrome 157 and Firefox 160: it blocks framed copies and the redirect still works. `use_dynamic_url` breaks the redirect as the rules are built today, so leave it off.
+- [ ] **Block framing in the manifest** in 1.3.0. `frame-ancestors 'none'` in `content_security_policy.extension_pages` was tested in Chrome 157 and Firefox 160: it blocks framed copies and the redirect still works. `use_dynamic_url` breaks the redirect as the rules are built today, so leave it off.
 - [ ] **Regenerate `.impeccable/design.json`**, which is older than DESIGN.md.
-- [ ] **Regenerate the settings screenshots** (`store/settings.png`, `website/shots/settings.jpg`) with `npm run images` once the store review ends: they still show the Preview button. Needs Chrome for Testing.
 
 ## iOS Safari version
 
 Built and tested in the iPhone 17 simulator (iOS 26.3): redirect, exceptions, leaving an exception page by in-page navigation, "Take me to" in its own tab only, "I'm on it" closing the tab, the first-run welcome, settings from Safari's page menu, and the Allow prompt for site access.
 
 - [ ] **Check the 15-minute let-through expiry** on Safari (`alarms`, `storage.session`). Not waited out in the simulator.
-- [ ] **Run it on a real iPhone.** Needs a development team under Signing & Capabilities in `apple/Instead.xcodeproj`.
 
 ### App Store listing
 
@@ -30,33 +27,60 @@ The record is made in App Store Connect as "Instead: Do Something Real" (bundle 
 
 - [x] **10. Agreements.** The paid-apps agreement, with banking and tax.
 - [x] **11. App Privacy.** Answer "Data Not Collected". Privacy policy URL: the site's `privacy.html`.
-- [ ] **12. Listing.** Category, age rating, free pricing and availability, subtitle (30 characters), keywords (100, comma-separated with no spaces, none of "instead", "do", "something", "real", no other apps' names), description (`store/description.txt` is a start), and the support URL. Jack's copy, in his voice: run it past `jack-voice` and the messaging framework's don't-say list.
-- [ ] **13. Decide on iPad.** `TARGETED_DEVICE_FAMILY` is `1,2`, so the App Store wants iPad screenshots too. Tested on the iPad Pro 13-inch simulator on 2026-12-17: install, settings and the redirect work. The app's screens sit in the phone-width column on the left. Jack decides whether to keep it.
+- [ ] **12. Listing.** Category, age rating, free pricing and availability, subtitle (30 characters), keywords (100, comma-separated with no spaces, none of "instead", "do", "something", "real", no other apps' names), description, and the support URL. Claude's drafts of the text are in `store/app-store.md`. Jack's copy, in his voice: run it past `jack-voice` and the messaging framework's don't-say list.
+- [x] **13. Decide on iPad.** Jack kept it on 2026-12-17: iPhone and iPad (`TARGETED_DEVICE_FAMILY` `1,2`), so the listing needs iPad 13" screenshots too. Tested on the iPad Pro 13-inch simulator: install, settings and the redirect work.
 - [x] **14. Encryption and icon.** Add `ITSAppUsesNonExemptEncryption = NO` to the app's Info.plist so uploads stop asking. Flatten `AppIcon.appiconset/universal-icon-1024@1x.png` onto a solid background: it's RGBA, and the App Store rejects icons with alpha.
-- [ ] **15. Upload.** Product → Archive in Xcode, then Distribute App → App Store Connect.
-- [ ] **16. Test.** Install it from TestFlight on a real iPhone first.
-- [ ] **17. Submit for review.** The review notes should say how to turn the extension on, since reviewers sometimes miss that step.
+- [x] **15. Upload.** Product → Archive in Xcode, then Distribute App → App Store Connect.
+- [x] **16. Test.** Installed from TestFlight on Jack's iPhone. The specific iPhone checks still open are under The iOS app.
+- [ ] **17. Submit for review.** The review notes should say how to turn the extension on, since reviewers sometimes miss that step (drafted in `store/app-store.md`).
 
 ### Marketing assets for iOS and Mac
 
-- [ ] **App Store screenshots:** iPhone 6.9" (1320 × 2868) and, if iPad stays, iPad 13" (2064 × 2752). The suggestion page first, then the price (once, no subscription) in Jack's words. Simulator captures of the suggestion page and settings for both sizes are in `store/apple/`; the price one is still to make.
-- [ ] **Mac App Store screenshots** (2880 × 1800 or 1440 × 900), once there's a macOS target. Needs the target first: add macOS to the Xcode project and test in Safari on the Mac.
-- [ ] **Website:** an "Add to Safari" button beside Chrome and Firefox, Apple's App Store badge, and the Safari mention in the page metadata and privacy page.
+- [ ] **App Store screenshots:** iPhone 6.9" (1320 × 2868) and iPad 13" (2064 × 2752). The suggestion page and settings from 1.2.2 are in `store/apple/`, enough to submit with. The price one (once, no subscription) goes second and is still to make, in Jack's words.
+- [ ] **Mac App Store screenshots** (2880 × 1800 or 1440 × 900).
+- [ ] **Merge `apple-launch` into main** once Apple approves the build for external testing and https://testflight.apple.com/join/W7sqpHFn opens, since main deploys the site. It puts "Get it on TestFlight" first on iPhone and iPad.
+- [ ] **Website for the full launch**, the day the app is live in the App Store, Mac included. The code and copy are in commits be774a8 and 5291f70, taken back out of `apple-launch` for the TestFlight version:
+  - "Add to Safari" with the App Store link (or Apple's badge) in place of the TestFlight button, first for Safari on the Mac and outlined on other computers, and the Smart App Banner.
+  - "Free" out of the hero text and its label, and the new "Can I support you?" answer, once pricing changes.
+  - Mac in "Does it work on my phone?". That draft also says a blocked app shows a suggestion, but the block screen doesn't: it comes after "Open Instead".
+  - The TestFlight section out of `privacy.html`.
+  - `store/description.txt` says "It'll always be free, with no paid version".
 - [ ] **Store icon and any App Store preview video** (optional), in the brand's colours.
 
 ### The iOS app
 
-Decided with Jack on 2026-12-04: a native SwiftUI app; iOS 26.2 minimum; iPhone and iPad; the app owns the settings on iPhone; Screen Time app blocking on iPhone and iPad (Apple granted Family Controls (Distribution) on 2026-12-04, and it ships in Release with the rest); Claude drafts the copy and Jack rewrites it.
+Decided with Jack on 2026-12-04: a native SwiftUI app; iOS 26.5 minimum; iPhone and iPad; the app owns the settings on iPhone; Screen Time app blocking on iPhone and iPad (Apple granted Family Controls (Distribution) on 2026-12-04, and it ships in Release with the rest); Claude drafts the copy and Jack rewrites it.
 
 - [x] **One source for the brand values.** The gradient's colour offsets, chroma cap and the site presets live in one file in `src/shared`, which the pages and the extension read directly. The build writes the same values, plus the suggestion packs, to a JSON file the app reads.
 - [x] **App icon:** format A (the logo, black hand with a white outline) at 80% of the height, on the brand gradient at hue 300, built as an Icon Composer `.icon` so iOS makes the dark, tinted and clear versions. It replaces the PNG with alpha (item 14 above). Later: 20 hues, Jack picks 5 and a default, then a setting for alternate icons.
 - [x] **SwiftUI app in the brand:** the arc gradient in OKLab from a random hue (drawn with Canvas, not Metal: the Metal Toolchain isn't installed), Hanken Grotesk and Gloock, ink pills. Light and dark.
-- [x] **Install until Instead is on with access to every site:** two steps, each ticked as Safari reports it, with the live state (`SFSafariExtensionManager`, iOS 26.2) and a button that opens Instead's page in Settings (`SFSafariSettings.openExtensionsSettings`). In the simulator it opens the top of Settings, not Instead's page: check on an iPhone. Site access is reported by the extension, so it shows the last known state. Settings show only while both are true, under a "Safari extension is connected" banner; otherwise the app shows Install.
+- [x] **Connect Safari:** a sheet from settings with two steps, each ticked as Safari reports it, with the live state (`SFSafariExtensionManager`) and a button that opens Instead's page in Settings (`SFSafariSettings.openExtensionsSettings`). In the iOS 27.2 simulators it opens Instead's page on iPhone, but only the General page of Settings on iPad. Site access is reported by the extension, so it shows the last known state. The extension reports when its worker starts, when its access changes, and when the website's connect page opens, which "I’ve done this" does. The page then goes back to the app. It has to be live on the website before the app is released. The app opens on settings until Safari or an app is set up, then on home. If access is lost later, a black button in settings takes the place of that section's controls and opens its setup sheet, and home's settings button gets a black dot.
+- [ ] **Connect Safari on iPad:** check on a real iPad whether "Open Settings" opens Instead's page. If it doesn't, the steps need to say Apps → Safari → Extensions → Instead, in the app and in the review notes.
+- [ ] **"All Websites" is called "Other Websites"** in Settings, because Safari lists `jackbush.github.io` by itself for the connect page. Allowing Other Websites allows both. Fix step 2 in `InstallView.swift`, `apple/COPY.md` and the review notes in `store/app-store.md`.
 - [x] **Settings in the app:** sites, always allowed, suggestions, and apps (iPhone and iPad). They're kept in an App Group. The extension fetches them through its native handler whenever it wakes and copies them into `storage.sync`, so the rest of the extension doesn't change.
 - [ ] **Safari's settings page on iOS** shows the access banner and Allow button and links to the app for everything else. Built, not yet seen in Safari.
-- [ ] **Screen Time:** the Family Controls picker for apps, a block screen with the hand, a suggestion and the hue, a shuffle button (it asks iOS to redraw the screen, which picks a new suggestion) and a 15-minute let-through. Built, and in Release builds on iPhone and iPad (the Mac never embeds it). Jack is testing it on his iPhone for at least a week before release, including whether the shuffle redraws.
+- [ ] **Screen Time:** Connect Screen Time, which explains the Screen Time prompt before the first apps are chosen (check it on the iPhone: the simulator run stopped at the passcode prompt), the Family Controls picker for apps, a dark iOS-style block screen with the hand, and 15 minutes let through by "Open Instead". The block screen saves the name that "Allow …" and the timer show: check on the iPhone that it can, since without it they say "Allow it" and "Unblocked for the next". Built, and in Release builds on iPhone and iPad (the Mac never embeds it). Jack is testing it on his iPhone for at least a week before release. Check there: an app or a group is blocked again when its 15 minutes end. Up to there, a group works in the simulator.
+- [ ] **Turn Screen Time access off and on again on the iPhone:** settings should show "Screen Time access is off", and the chosen apps should be blocked again once it's back.
+- [ ] **Check on the iPhone:** "Open Instead" opens the app straight from the block screen, the block screen's button names the app, and a single app's icon fills its box in settings. The simulator lists no single apps.
+- [ ] **Check the widgets on the iPhone:** the first build has to add the App Group and iCloud to the Countdown App ID (automatic signing should). Then StandBy, a new suggestion each morning, and a pack turned off in settings. Built, and works in the simulator (iOS 26.3 and 27.2).
+- [ ] **"I'm on it" uses `suspend`**, which isn't public API, to go to the Home Screen. If App Review rejects it, take the button off home (`leave()` in `HomeView.swift`).
+- [ ] **Look at the new settings screen** with very large text and on the Mac: the blur under the bar on scroll, the apps list and "Every suggestion".
+- [x] **Dark mode:** Appearance at the bottom of settings (Auto, Light, Dark; Auto to start with), in the app and the extension. It syncs with the other settings, and the suggestion page follows it. Both widgets follow the device. Checked in the iOS 27.2 simulator and the preview pages.
+- [ ] **Check dark mode** in the Mac app (built, not opened), in the real extension in Chrome, Firefox and Safari, and on the "Unblocked for the next" countdown on the iPhone. With Dark chosen on a light iPhone, iOS still shows a white launch screen first.
 - [x] **Family Controls (Distribution):** granted on 2026-12-04 and ticked on all four App IDs. The `SCREEN_TIME` flag is gone; Screen Time is built for iOS only, by platform.
 - [ ] **Jack rewrites the app's new copy.** Every new string is listed in `apple/COPY.md`.
+
+### Trends
+
+Decided with Jack on 2026-12-23. Off until the user turns it on. Each interruption and allow is one event in a log, with its time, site or app, and device, so a chart by site or app can come later. The extensions leave events in the App Group's inbox (`Trends.record`), the app collects them and swaps them with the user's private CloudKit database (`TrendLog`), and `TrendStats` does the sums. Whether it's on, and which log is current, is in iCloud key-value storage with the settings.
+
+- [x] The screen, the permission sheet, both charts, export, reset, stop and the (i) sheet. Checked in the iPhone 18 Pro simulator (iOS 27.2) in light and dark, with made-up data.
+- [ ] **Safari:** open a site on the list, reload the page, then use "Take me to". That should be one interruption and one allow. The worker's side is tested against a stub; it hasn't been run in Safari.
+- [ ] **Block screen, on the iPhone:** check it can save the interruption, that closing and reopening a blocked app counts each time, and that an app blocked through a group is saved under its own name. If the block screen can't save, count its buttons in `ShieldActionExtension` instead.
+- [ ] **iCloud, on two devices:** events from one show on the other, a reset or stop on one clears the other, and one that was offline during a reset doesn't bring old events back.
+- [ ] **Deploy the CloudKit schema** to production in the CloudKit console. TestFlight builds use the live database, so until then their events stay on the device and the app tries again. A debug build has to have saved an event first, so the `TrendEvent` type exists. Live fields can be added to but not renamed or removed.
+- [x] **privacy.html** describes Trends.
+- [ ] **Look at Trends** on the Mac (built, not opened) and with very large text.
 
 ### Mac version and iCloud settings sync
 
@@ -80,12 +104,12 @@ Mac
 - [ ] `LSApplicationCategoryType` in the Mac Info.plist: Productivity for now, Jack picks it in step 12. Check the `.icon` renders on macOS.
 - [x] Site access: Safari only grants host permissions the manifest requires (an optional request resolves true and grants nothing), so the Safari build requires every website (`build.sh`). Safari keeps the permission list from when the extension was turned on; after the manifest changed, Instead had to be turned off and on again. Checked 2026-12-04: the extension then reports every website, including sites off the list.
 - [ ] Check what a Safari user on 1.2.0 sees after updating to a build that requires every website, on iPhone and Mac. If they have to turn Instead off and on, say so in the release notes.
-- [ ] Test on this Mac: test redirect, exceptions, the settings link and site access. Update the Mac App Store screenshots item (2880×1800 or 1440×900) and the website "Add to Safari" item.
+- [ ] Test on this Mac: test redirect, exceptions, the settings link and site access.
 
 iCloud sync
 - [x] iCloud key-value storage for the app and the extension, with `com.apple.developer.ubiquity-kvstore-identifier` set to `$(TeamIdentifierPrefix)io.github.jackbush.instead`.
 - [x] Store `{ lists, savedAt }` under one iCloud key, with `savedAt` beside the lists in the App Group. Each save writes both.
 - [x] Reading: a device that has never synced (a "joined" flag in the App Group) takes iCloud's settings. After that the newer `savedAt` wins. Defaults still aren't saved until the user changes something. The extension adopts its own `storage.sync` only when the App Group and iCloud are both empty.
 - [ ] The app refreshes on `didChangeExternallyNotification`. `SafariWebExtensionHandler` checks iCloud on each sync, so a change on the iPhone reaches Mac Safari without opening the Mac app (both built). Check early that an extension can read `NSUbiquitousKeyValueStore`; if it can't, stop and ask Jack.
-- [ ] privacy.html needs a line (drafted in `apple/COPY.md`, Jack to write) saying settings go to the user's own iCloud (App Privacy stays "Data Not Collected"). Draft it in `apple/COPY.md` for Jack to write.
+- [x] privacy.html says settings go to the user's own iCloud. Live since 2026-12-23.
 - [ ] Test with the Mac build and an iPhone simulator on the same iCloud account: a change each way, a first join replacing a device's settings, and two offline edits where the newer wins.

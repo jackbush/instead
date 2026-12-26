@@ -1,13 +1,18 @@
 import SafariServices
 import SwiftUI
 #if os(iOS)
+import Combine
+import FamilyControls
 import ManagedSettings
 #endif
 
 /// The settings and what the app knows about the extension in Safari.
 @Observable
 final class AppModel {
+    static let website = URL(string: "https://jackbush.github.io/instead/")!
+
     let data = AppData.bundled
+    let trends = TrendStore()
 
     /// The saved settings, or the defaults. The defaults aren't saved until
     /// the user changes something, so settings already made in Safari can
@@ -17,52 +22,149 @@ final class AppModel {
     private(set) var enabled: Bool?
     /// What the extension last reported about its access.
     private(set) var report: Report?
-    /// Whether Safari has been asked yet, so the app doesn't show Install for
-    /// a moment before settings.
+    private var safariConnected = Shared.safariConnected
+    /// Whether Safari has been asked yet. Until then the app can't tell if it
+    /// should open on home or on settings, unless something is set up.
     private(set) var checked = false
 
     init() {
         lists = Shared.lists ?? AppData.bundled.defaultLists
         // Settings saved on another device arrive while the app is open.
         NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: Shared.cloud, queue: .main) { _ in
-            Task { @MainActor in self.syncLists() }
+            Task { @MainActor in
+                self.syncLists()
+                self.trends.refresh()
+            }
         }
+        #if os(iOS)
+        Task {
+            for await _ in AuthorizationCenter.shared.$authorizationStatus.values { await checkScreenTime() }
+        }
+        #endif
     }
 
+    enum Screen { case settings, trends }
+
+    /// The screens open on top of home.
+    var path: [Screen] = []
+
     #if os(iOS)
-    /// The blocked app whose block screen's "Open Instead" brought the user
-    /// here, while its suggestion is showing.
+    /// The app or group whose block screen's "Open Instead" brought the user
+    /// here, while home can let it through.
     var blocked: ScreenTime.Request?
 
-    /// Shows the suggestion for an app whose block screen sent the user here
-    /// in the last five minutes, whether they came by its notification or
-    /// opened Instead themselves.
+    /// The apps and groups to block.
+    var apps = ScreenTime.selection {
+        didSet { ScreenTime.selection = apps }
+    }
+    private var screenTimeOff = false
+
+    /// The first read of the status can say Screen Time was never asked for,
+    /// even when it's allowed, so anything but allowed is read again.
+    private func checkScreenTime() async {
+        let center = AuthorizationCenter.shared
+        if center.authorizationStatus != .approved { try? await Task.sleep(for: .seconds(1)) }
+        screenTimeOff = center.authorizationStatus != .approved
+        // Blocks the apps again if access has just come back.
+        if !screenTimeOff { ScreenTime.apply() }
+    }
+
+    /// Shows home for an app or group whose block screen sent the user here in
+    /// the last five minutes.
     func checkBlocked() {
         Countdown.endFinished()
         guard let request = ScreenTime.request else { return }
         ScreenTime.request = nil
-        if request.at > .now.addingTimeInterval(-5 * 60) { blocked = request }
+        if request.at > .now.addingTimeInterval(-5 * 60) {
+            blocked = request
+            path = []
+        }
+    }
+
+    /// Leaves home showing, even if settings were open before.
+    func closeBlocked() {
+        blocked = nil
+        path = []
     }
     #endif
 
-    /// Instead is on and can redirect on every website.
-    var ready: Bool { enabled == true && report?.allSites == true }
+    enum Safari { case notSetUp, connected, turnedOff, noAccess }
+
+    /// Whether Instead can redirect in Safari, and if not, why. When Safari
+    /// doesn't answer this goes by what the extension last reported.
+    var safari: Safari {
+        guard safariConnected else { return .notSetUp }
+        if enabled == false { return .turnedOff }
+        return report?.allSites == true ? .connected : .noAccess
+    }
+
+    /// Apps are chosen but iOS isn't blocking them.
+    var appsUnblocked: Bool {
+        #if os(iOS)
+        hasApps && screenTimeOff
+        #else
+        false
+        #endif
+    }
+
+    var hasApps: Bool {
+        #if os(iOS)
+        !apps.applicationTokens.isEmpty || !apps.categoryTokens.isEmpty
+        #else
+        false
+        #endif
+    }
+
+    /// Safari or an app has been set up, whether or not it still works. Until
+    /// then the app opens on settings.
+    var setUp: Bool { safariConnected || hasApps }
+
+    /// Nothing is set up, or something that was has stopped working.
+    var broken: Bool { !setUp || safari == .turnedOff || safari == .noAccess || appsUnblocked }
 
     func refresh() async {
         syncLists()
+        trends.refresh()
+        #if os(iOS)
+        Task { await checkScreenTime() }
+        #endif
         await checkSafari()
     }
 
     /// Asks Safari whether Instead is on, and reads what the extension last
-    /// reported about its access.
+    /// reported about its access. Safari's answer never comes if its service
+    /// isn't running, so after three seconds this gives up and keeps the last
+    /// one, and the next check asks again.
     func checkSafari() async {
+        let answers = AsyncStream<Bool?> { answer in
+            Task {
+                answer.yield(await Self.askSafari())
+                answer.finish()
+            }
+            Task {
+                try? await Task.sleep(for: .seconds(3))
+                answer.finish()
+            }
+        }
+        for await answer in answers { enabled = answer }
+        // Read once Safari has answered, so the two change together.
         report = Shared.report
+        if enabled == true, report?.allSites == true, !safariConnected {
+            safariConnected = true
+            Shared.safariConnected = true
+        }
+        if !checked {
+            if !setUp { path = [.settings] }
+            checked = true
+        }
+    }
+
+    private static func askSafari() async -> Bool? {
         #if os(macOS)
-        enabled = try? await SFSafariExtensionManager.stateOfSafariExtension(withIdentifier: Shared.safariExtension).isEnabled
+        try? await SFSafariExtensionManager.stateOfSafariExtension(withIdentifier: Shared.safariExtension).isEnabled
         #else
-        enabled = try? await SFSafariExtensionManager.stateOfExtension(withIdentifier: Shared.safariExtension).isEnabled
+        try? await SFSafariExtensionManager.stateOfExtension(withIdentifier: Shared.safariExtension).isEnabled
         #endif
-        checked = true
     }
 
     private func syncLists() {
@@ -86,6 +188,23 @@ final class AppModel {
             }
             #endif
         }
+    }
+
+    /// Opens the website's connect page in Safari, where the extension runs and
+    /// reports its access, since the app can't ask it to. The page then comes
+    /// back to the app (website/connect.js). It has to open in Safari even when
+    /// another browser is the default.
+    func askExtensionToReport() {
+        let page = Self.website.appending(path: "connect")
+        #if os(macOS)
+        guard let safari = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Safari") else { return }
+        NSWorkspace.shared.open([page], withApplicationAt: safari, configuration: NSWorkspace.OpenConfiguration())
+        #else
+        let inSafari = URL(string: "x-safari-\(page.absoluteString)")!
+        UIApplication.shared.open(inSafari) { opened in
+            if !opened { UIApplication.shared.open(page) }
+        }
+        #endif
     }
 
     /// A binding to one setting that saves as it changes.

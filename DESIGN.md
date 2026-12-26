@@ -3,11 +3,11 @@ name: Instead
 description: Fun, free and fulfilling activities to do instead of falling into a screen.
 colors:
   # Every colour is computed at runtime from one primary hue (random per load).
-  # Values below are the reference sample at hue 249; the derivation is normative.
-  primary: "#cde6ff"
-  secondary: "#ffd7dc"
+  # Values below are the light reference sample at hue 249; the derivation is normative.
+  primary: "#b4d9ff"
+  secondary: "#ffc2cb"
   ink: "#050b00"
-  field: "#ffffff"
+  plain: "#ffffff"
   paper: "#f1f2f3"
 typography:
   display:
@@ -90,13 +90,13 @@ components:
     textColor: "{colors.ink}"
     typography: "{typography.label}"
   text-field:
-    backgroundColor: "{colors.field}"
+    backgroundColor: "rgb(255 255 255 / 0.4)"
     textColor: "{colors.ink}"
     typography: "{typography.body-compact}"
     rounded: "{rounded.field}"
     padding: "0.85rem 1.1rem"
   checkbox:
-    backgroundColor: "{colors.field}"
+    backgroundColor: "rgb(255 255 255 / 0.4)"
     rounded: "{rounded.check}"
     size: "1.5rem"
   checkbox-checked:
@@ -119,10 +119,10 @@ Instead speaks in one large sentence on a soft gradient whose colour you have ne
 
 Against that moving ground the type and controls stay deliberately few. A tall, high-contrast serif (Gloock) carries anything meant to be read from across the room; a warm grotesque (Hanken Grotesk) carries everything else. Controls are ink pills. The primary action is a pill with its label and icon cut out, so the gradient shows through the letters; the secondary is the same pill drawn as a 1.5px ink outline; a rare tertiary action is a bare text link. Density is low: one idea per viewport, generous page padding, no cards, no chrome.
 
-The same system runs on the marketing site, the suggestion page the extension opens, settings and the privacy page. They differ only in density (settings tightens body to 16px and adds white fields), never in palette, type or form.
+The same system runs on the marketing site, the suggestion page the extension opens, settings and the privacy page. They differ only in density (settings tightens body to 16px and adds glass fields), never in palette, type or form.
 
 **Key Characteristics:**
-- One random hue per load drives every colour; chroma capped at 0.13 so all hues feel equally soft.
+- One random hue per load drives every colour; chroma capped at 0.07 so all hues feel equally soft.
 - Full-viewport WebGL arc gradient mixed in OKLCH, dithered, behind everything.
 - Near-black ink tinted from the hue, used for all text, outlines and filled controls.
 - Gloock display at jumbo scale, line-height 1.04, -0.02em tracking.
@@ -131,27 +131,37 @@ The same system runs on the marketing site, the suggestion page the extension op
 
 ## Colors
 
-A soft, low-chroma two-stop gradient and a near-black ink, all spun from one hue that is different every time.
+A soft, low-chroma two-stop gradient and a near-black ink, all spun from one hue that is different every time. In dark mode the gradient is near-black and the ink is pale.
+
+### Light and Dark
+Appearance, the last section in settings, is Auto (the device's), Light or Dark, and starts on Auto. The extension's pages and the app follow it. The Home Screen widgets always follow the device, and the website is always light. Dark changes four of the params (`DARK` in `params.js`) and keeps the hue, the offsets and the cap:
+
+| | Light | Dark |
+| --- | --- | --- |
+| Ground saturation, lightness | 100, 85 | 60, 15 |
+| Ink saturation, lightness | 100, 5 | 50, 90 |
+
+White fills on settings turn black, and the drawn glass drops from 40% white to 12%. The colours below are given for light.
 
 ### Primary
-- **Ground** (`primary`; OKHSL hue h, saturation 100, lightness 90, chroma capped): the lower stop of the arc gradient and the fallback fill of the canvas when WebGL is unavailable. Also the colour of text set on ink (selection, the save status, the tick in a checked box, the warning icon in the error status).
+- **Ground** (`primary`; OKHSL hue h, saturation 100, lightness 85, chroma capped): the lower stop of the arc gradient and the fallback fill of the canvas when WebGL is unavailable. Also the colour of text set on ink (selection, the save status, the tick in a checked box, the warning icon in the error status).
 
 ### Secondary
 - **Upper Ground** (`secondary`; hue h + 120°, same saturation and lightness, same cap): the upper stop of the arc gradient. It never appears as a flat fill on its own.
 
 ### Neutral
-- **Ink** (`ink`; hue h − 120°, saturation 100, lightness 5, capped): all text, link underlines, outlines, filled pills, focus rings, field borders. It is also the page's own background colour behind the canvas, and is written to `theme-color`, so browser bars match the text.
-- **Field White** (`field`): the fill of text fields and unchecked checkboxes on settings. Not derived from the hue, so editable areas read as paper on any ground.
-- **Paper** (`paper`): the marketing home page only. Below its opening the gradient fades to this cool off-white, so the screenshots and product colours above it stand out. On the home page the browser's bars take the colour at each edge of the window instead (the gradient there, mixed with as much of the paper's fade as covers it), carried by thin fixed strips over the canvas, the root background and `theme-color`. It is not derived from the hue.
+- **Ink** (`ink`; hue h − 120°, saturation 100, lightness 5, capped): all text, link underlines, outlines, filled pills, focus rings. In light it is also the page's own background colour behind the canvas, and is written to `theme-color`, so browser bars match the text.
+- **Plain White** (`plain`): on settings, the banner's button and the status while it saves, and in the app the ticks and the chosen segment's label; black in dark. Not derived from the hue.
+- **Paper** (`paper`): the marketing home page only. Below its opening the gradient fades to this cool off-white, so the screenshots and product colours above it stand out. On the home, connect and suggestion pages the browser's bars take the colour at each edge of the window instead (the gradient there, mixed on the home page with as much of the paper's fade as covers it), carried by thin fixed strips over the canvas, the root background and `theme-color`. It is not derived from the hue.
 
-Translucent ink tints (via `color-mix` in OKLab) do the remaining work: 10–12% for outline-button hover, 25% for the footer rule, 60% for placeholders, 40% for screenshot shadows, 60% for the status shadow.
+Translucent ink tints (via `color-mix` in OKLab) do the remaining work: 10–12% for outline-button hover, 25% for the footer rule, 70% for placeholders, 40% for screenshot shadows, 60% for the status shadow.
 
 ### Named Rules
-**The One Hue Rule.** Every colour except Field White and Paper is computed from the primary hue by fixed offsets (secondary +120°, ink −120° at lightness 5). Never hard-code a brand hex; a surface that wants colour reads `--primary` and `--ink`.
+**The One Hue Rule.** Every colour except Plain White, the glass, Paper and the black and white widget is computed from the primary hue by fixed offsets (secondary +120°, ink −120°). Never hard-code a brand hex; a surface that wants colour reads `--primary` and `--ink`.
 
-**The Chroma Cap Rule.** OKLab chroma is capped at 0.13 for every derived colour, so a yellow-green and a blue land at the same softness. Raising it makes some hues loud and others not.
+**The Chroma Cap Rule.** OKLab chroma is capped at 0.07 for every derived colour, so a yellow-green and a blue land at the same softness. At lightness 85 every hue reaches at least 0.063. Raising the cap makes some hues loud and others not.
 
-**The Ink Behind Rule.** The page background is ink and the canvas sits fixed above it with a primary fallback. Overscroll and browser bars show ink, never white. The home page is the exception: below its opening they follow Paper.
+**The Ink Behind Rule.** The page background is the darker of ink and ground (`--behind`): ink in light, ground in dark. The canvas sits fixed above it with a primary fallback. Overscroll and browser bars show the same colour, never white. The home page is the exception: below its opening they follow Paper.
 
 ## Typography
 
@@ -169,6 +179,7 @@ Both are self-hosted (`src/shared/fonts/fonts.css`), Latin subset. Gloock loads 
 - **Headline** (400, clamp(2.5rem, 6vw, 5.5rem), 1.04): marketing section headings.
 - **Title** (400, clamp(1.75rem, 3.2vw, 2.75rem), 1.04): marketing step headings.
 - **Title Small** (400, clamp(1.9rem, 4vw, 2.5rem), 1.04): section headings on settings and privacy.
+- **Subsection** (400, 1.5rem, 1.04): a heading inside a settings section, such as "Exceptions" under the sites.
 - **Body** (500, 1.125rem, 1.6): marketing and privacy copy, held to 34–38rem. Ledes step up (1.375rem/1.45 on privacy).
 - **Body Compact** (500, 1rem, 1.5): settings.
 - **Label** (600, clamp(1rem, 1.6vw, 1.25rem), 1.2): buttons, nav links, status.
@@ -187,24 +198,24 @@ One column, left-aligned, held off the edges by a single fluid page padding (cla
 
 - **Suggestion page:** a two-row grid; the suggestion sits at the bottom of the first row and grows upward, the button row stays fixed 20dvh from the bottom whatever the text length. "I'm on it" (cut-out) and "Suggest something else" (outline) sit side by side, stacked full-width under 600px. The "Take me to …" link appears out of flow at the right edge of the row (below them under 600px) so the buttons never move.
 - **Marketing:** a full-viewport hero aligned to the bottom (18svh bottom padding), then sections separated by clamp(5rem, 12vw, 10rem). Two-column text/image splits collapse to one column at 720px, where the install pills go full width. Screenshots run in a horizontal scroll-snap strip that bleeds to the viewport edges.
-- **Settings and privacy:** a single text column (44rem / 38rem), sections spaced clamp(2.25rem, 5vw, 3.25rem).
+- **Settings and privacy:** a single text column (44rem / 38rem), sections spaced clamp(2.25rem, 5vw, 3.25rem). A subsection sits 1.75rem below the controls above it, on the same left edge, and is always shown.
 
 ## Elevation & Depth
 
-Flat. The only depth is the gradient itself; surfaces do not stack. Two places carry a soft shadow tinted from the ink, never grey or black.
+Flat. The only depth is the gradient itself; surfaces do not stack. Two places carry a soft shadow tinted from the ink, which is black in dark, where the ink would glow.
 
 ### Shadow Vocabulary
 - **Screenshot lift** (`box-shadow: 0 1.5rem 3rem -1.5rem` ink at 40%): a single soft shadow with no outline, on product screenshots on the marketing site.
-- **Status lift** (`box-shadow: 0 6px 20px -8px` ink at 60%; 40% plus the 1.5px inset ring when saving): the fixed save status on settings.
+- **Status lift** (`box-shadow: 0 6px 20px -8px` ink at 60%, black in dark; 40% plus the 1.5px inset ring when saving): the fixed save status on settings.
 
 ### Named Rules
 **The Flat Ground Rule.** Controls, fields and text never cast shadows. A shadow belongs only to something that floats over the ground (a screenshot, the status).
 
 ## Shapes
 
-Round where you touch, square nowhere. Buttons and the status are full pills (999px). Fields are generously rounded (1.1rem), checkboxes softly (0.45rem), screenshots a fluid 10–16px. Every outline is 1.5px of ink. On pills the outline is an inset box-shadow rather than a border, so an outlined pill is exactly the size of a cut-out one at any pixel ratio; fields and checkboxes use a real 1.5px border. Invalid fields switch the border to dashed.
+Round where you touch, square nowhere. Buttons and the status are full pills (999px). Fields are generously rounded (1.1rem), checkboxes softly (0.45rem), screenshots a fluid 10–16px. Every outline is 1.5px of ink, except on glass buttons, the segmented bar, checkboxes and fields, which only have the glass's own thin edge. On pills the outline is an inset box-shadow rather than a border, so an outlined pill is exactly the size of a cut-out one at any pixel ratio. The extension's invalid fields switch to a dashed 1.5px ink border.
 
-The logo mark is the Phosphor hand-palm (fill) in black with a white outline; it is the one fixed-colour element and does not take the hue.
+The logo mark is the Phosphor hand-palm (fill) in black with a white outline; it is the one fixed-colour element and does not take the hue, except on the Home Screen widgets.
 
 ## Components
 
@@ -213,6 +224,7 @@ Two pills of the same size, one cut out and one drawn, and a link. All are defin
 - **Shape:** full pill (999px), at least 2.75rem tall, 0.6em × 1.4em padding, label then a Phosphor bold icon at 1.1em, 0.4em apart.
 - **Cut-out (primary):** an ink pill with the label and icon masked out, so the live gradient shows through the letters (`cutout.js` draws an SVG mask over the real, invisible label, which keeps the accessible name and size). One per group: the visitor's own browser's install link, "I'm on it", the settings page's "Done".
 - **Outline (secondary):** transparent, 1.5px inset ink ring, ink label. "Suggest something else", the other browser, "Reset to defaults".
+- **Glass (the app only):** the same pill in the system's glass, for actions with no order of importance. "Connect Safari", and everything under Manage data.
 - **Link (tertiary):** no pill or padding, just the label then its icon. Hover underlines the label at 0.08em with 0.2em offset. "Take me to …".
 - **Hover:** the outline fills with a 12% ink tint; the cut-out darkens its pill (`brightness(0.7)`).
 - **Focus:** 2px ink outline, 4px offset.
@@ -220,34 +232,48 @@ Two pills of the same size, one cut out and one drawn, and a link. All are defin
 - **Motion:** the "Take me to …" link fades in over 400ms ease-out five seconds after load; no transition under reduced motion.
 
 ### Inputs / Fields
-- **Style:** Field White fill, 1.5px solid ink border, 1.1rem radius, 0.85rem × 1.1rem padding, body type at 1.6 leading, auto-growing with no resize handle.
-- **Placeholder:** ink at 60%, the lightest that keeps 4.5:1 on Field White at every hue.
+- **Style:** the same glass as the segmented bar, with the same thin edge, 1.1rem radius, 0.85rem × 1.1rem padding, body type at 1.6 leading, auto-growing with no resize handle.
+- **Placeholder:** ink at 70%, which keeps 4.5:1 on the drawn glass at every hue, in light and dark.
 - **Focus:** 2px ink outline, 4px offset.
-- **Error / Disabled:** dashed border when invalid, with a note list beneath, each note led by a Phosphor warning-circle (fill) icon in ink; 60% opacity when disabled.
+- **Error / Disabled:** dashed 1.5px ink border when invalid, with a note list beneath, each note led by a Phosphor warning-circle (fill) icon in ink; 60% opacity when disabled.
 
 ### Checkbox
-A drawn 1.5rem box matching the fields: Field White with a 1.5px ink border, 0.45rem radius. Checked, it fills with ink and shows a Phosphor bold check in the ground colour. The real input sits invisibly over the box.
+A drawn 1.5rem box in the same glass as the segmented bar, with the same thin edge and a 0.45rem radius. Checked, it fills with ink and shows a Phosphor bold check in the ground colour. The real input sits invisibly over the box.
+
+### Segmented Bar
+One choice of a few, such as Auto, Light and Dark under Appearance. A full-width glass pill with a 1px line of ink at 25% between its segments, and centred 600 labels. The chosen segment fills with ink. The app uses the system's glass. The extension draws it: white at 40% with a thin white edge, 12% in dark, and a real radio button sits invisibly over each segment.
+
+### Charts
+On the app's Trends screen, each in a glass card, with its key across from the title. Impulses are ink at 30% and visits are full ink over them, never stacked, since every visit is also an impulse. Both charts are bars: Averages shows them by hour or weekday, and History shows each day of this week or this month, or over all time a daily average for each week, then for each month once there's more than a year of data. Grid lines are ink at 20%, at whole numbers only. Time without data is blank, and nought is drawn as nought.
 
 ### Navigation
 Marketing only: brand (hand mark plus "Instead" in Gloock 1.75rem) on the left, a Hanken 600 "Donate" link on the right, underlined, at every width.
 
+In the app, settings and every sheet have a 56pt Gloock title at the top of the page, which scrolls with it. Settings has a back button in the top left corner, and a sheet has its close button in the top right. Text blurs as it scrolls under either.
+
 ### Save Status
-A fixed ink pill in the bottom-right corner, ground-coloured 600 text, with Status lift. While saving it inverts to Field White with an ink ring.
+A fixed ink pill in the bottom-right corner, ground-coloured 600 text, with Status lift. While saving it inverts to Plain White with an ink ring.
 
 ### Cycling Text
 The marketing hero swaps its "You were about to open …" line and its suggestion every 4.2s with one transition: blur to 6px and fade out over 280ms ease-out, replace, then reverse. On phones the sentence keeps room for four lines and sits at the bottom of it, so the description and buttons below never move as it changes length. The hero section has a fixed accessible name, so the cycling text never renames it. Under reduced motion the hero shows one sentence that never cycles, and smooth scrolling is off.
+
+### Home Screen Widget
+iPhone and iPad, small, medium and large. The hand, "Instead" in Gloock and a round shuffle button across the top, and the suggestion in Gloock at the bottom left, over the gradient. Shuffling changes the suggestion and the hue, and so does a new day. It follows the device's light and dark mode. The button is drawn to look like glass (white at 40%, or 15% in dark, with a thin white edge), because the system's glass doesn't draw in widgets. On clear and tinted Home Screens and in StandBy, iOS takes the gradient away and the text is white.
+
+A second widget shows the same suggestion in black and white: black on white in light mode and white on black in dark, with no gradient and no hue. Shuffling either one changes both.
+
+On both widgets the hand's outline is the colour of the word "Instead" beside it and its fill is the opposite: white inside dark text's ink, black inside white.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** derive every colour from `--primary` and `--ink`, set by `applyColours()` from the current hue.
-- **Do** keep chroma at or under 0.13 for any new derived colour.
-- **Do** set the page background to ink and give the canvas a primary fallback.
+- **Do** keep chroma at or under 0.07 for any new derived colour.
+- **Do** set the page background to `--behind` and give the canvas a primary fallback.
 - **Do** set display text in Gloock 400 at line-height 1.04 and −0.02em tracking.
 - **Do** make exactly one action per group the cut-out pill; the others are 1.5px outlined pills of the same size, or a tertiary text link.
 - **Do** draw pill outlines as an inset box-shadow so outlined and cut-out pills match exactly.
-- **Do** use Phosphor bold icons, inlined as SVG, coloured with `currentColor`.
-- **Do** use pure white for editable fields.
+- **Do** use Phosphor bold icons, inlined as SVG, coloured with `currentColor`. In the app they're in `Icons.xcassets`, and only the back, close and (i) buttons are Apple's own.
 - **Do** limit motion to the 280ms blur-and-fade swap and the 400ms fade, and drop both under reduced motion.
 
 ### Don't:

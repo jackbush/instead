@@ -8,7 +8,7 @@
 //   instead.mp4 and .jpg         cover video and poster for jackbush.github.io
 // Each image fixes its suggestion, hue and gradient curve (hue 200 and one
 // curve unless it says otherwise). Each is drawn at 3x and scaled down for
-// crisp type. Chrome's software rendering can differ by a shade between runs,
+// crisp type, and in light whatever this Mac is set to. Chrome's software rendering can differ by a shade between runs,
 // so an image is only replaced when the new one visibly differs from it.
 //
 // Every image is the same two pages, so the images marked `probe` (between
@@ -204,6 +204,7 @@ async function openChrome() {
     await exited; // Chrome writes to its profile until it exits
     rmSync(profile, { recursive: true, force: true });
   };
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
   return { send, next, close };
 }
 

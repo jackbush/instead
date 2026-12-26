@@ -4,86 +4,50 @@
 
 Fun, free and fulfilling activities to do instead of falling into a screen.
 
-Instead is a browser extension. When you open a site on your list, you land on a page suggesting something better to do, like drawing something that makes you feel joy. If you still want the site, a link lets you through.
+A free browser extension that swaps time-hole websites for one thing to do instead. It isn't a blocker, just a few seconds to consider something that might make you feel better. If you still want the site, wait five seconds and it lets you through for 15 minutes.
 
-It's free for [Chrome](https://chromewebstore.google.com/detail/pjlabllieiaoigjcolbkjafijbgomeoh) and [Firefox](https://addons.mozilla.org/firefox/addon/instead-do-this/), and the [website](https://jackbush.github.io/instead/) has a live demo. An iPhone and Mac app, which also covers apps through Screen Time, is in progress in `apple/`.
+Get it for [Chrome](https://chromewebstore.google.com/detail/pjlabllieiaoigjcolbkjafijbgomeoh) or [Firefox](https://addons.mozilla.org/firefox/addon/instead-do-this/), or try it on the [website](https://jackbush.github.io/instead/). I'm working on an iPhone, iPad and Mac app, which is in `apple/`.
 
-There's no server. Your settings stay in your browser, which syncs them between your devices if you've turned syncing on, and nothing is collected. The [privacy page](https://jackbush.github.io/instead/privacy.html) has the details. The code is all here, under the MIT licence, so you're welcome to fork it and make your own version.
-
-## How to use it
-
-The settings open when you install it, and from the toolbar button after that.
-
-- **Choose the sites to redirect.** Facebook, Instagram, Reddit, TikTok, YouTube, Twitter/X and LinkedIn are ticked to start with. Add any others under Custom, one per line.
-- **Set up exceptions.** Let direct messages through, or add pages that are always allowed, such as `reddit.com/r/name`.
-- **Choose your suggestions.** Turn packs of suggestions on or off, or write your own under Custom.
-
-On the suggestion page, "I'm on it" closes the tab and "Suggest something else" shows another. After five seconds a "Take me to …" link appears, which lets that tab onto the site for 15 minutes.
+There's no account and no analytics, and [nothing is sent anywhere](https://jackbush.github.io/instead/privacy.html).
 
 ## Suggestions
 
-They're in `src/shared/suggestions.txt`, one per line, grouped into packs by a `# Name` line. A line can have Markdown links: `Listen to [Dharmapunx](https://www.dharmapunxnyc.com/)`. [SUGGESTIONS.md](SUGGESTIONS.md) is the guide to writing them. The extension and the website both read this file, so a change reaches everyone with the next version.
+They're all in [suggestions.txt](src/shared/suggestions.txt), one per line. [SUGGESTIONS.md](SUGGESTIONS.md) is how to write a good one.
 
 ## Running it
 
-You need Node 22 or later and `zip`. There are no dependencies to install.
+You need Node 22 or later and `zip`. There's nothing to install.
 
 | `npm run` | What it does |
 | --- | --- |
-| `build` | Builds everything into `dist/` |
-| `serve` | Builds and serves the website at [localhost:8000](http://localhost:8000) |
-| `preview` | Serves the settings and suggestion pages straight from `src/` with a fake extension API, at [localhost:8001/options.html](http://localhost:8001/options.html?welcome). Reload to see an edit. Nothing is redirected |
+| `build` | Builds the extension and website into `dist/` |
+| `preview` | Serves the extension's pages at [localhost:8001/options.html](http://localhost:8001/options.html?welcome), without redirecting anything |
+| `serve` | Builds the website and serves it at [localhost:8000](http://localhost:8000) |
 | `test` | Runs the unit tests |
-| `lint` | Builds and checks the Firefox build with Mozilla's `web-ext` (crashes on Node 24) |
-| `e2e` | Tests the real extension in Chrome for Testing, offline |
-| `images` | Re-renders the website, store and README images |
+| `lint` | Checks the Firefox build (use Node 24.15 if you're on 24, earlier ones crash) |
+| `e2e` | Tests the extension in [Chrome for Testing](https://developer.chrome.com/blog/chrome-for-testing/), with its path in `CHROME_FOR_TESTING` |
+| `images` | Re-renders the website, store and README images, using Chrome and ffmpeg |
 
-The end-to-end test needs openssl and [Chrome for Testing](https://developer.chrome.com/blog/chrome-for-testing/), since branded Chrome won't load an unpacked extension from a script:
-
-```bash
-npx @puppeteer/browsers install chrome@stable --path ~/.cache/chrome-for-testing
-```
-
-```bash
-CHROME_FOR_TESTING="<the path it prints>" npm run e2e
-```
-
-On the website, press `\` to show the colour settings. Each load and each new suggestion picks a random hue, and every other colour comes from it. The defaults are at the top of `src/shared/background.js`.
-
-## Builds
-
-`npm run build` makes a folder for each browser (`dist/chrome/`, `dist/firefox/`, `dist/safari/`) and one for the website (`dist/site/`). `dist/instead-chrome.zip` and `dist/instead-firefox.zip` are what go to the stores. The website is published from `dist/site/` by `.github/workflows/pages.yml` on every push to main.
-
-To install your own build:
+To try your own build:
 
 - **Chrome:** open `chrome://extensions`, turn on Developer mode, choose Load unpacked and pick `dist/chrome`.
-- **Firefox:** open `about:debugging#/runtime/this-firefox`, choose Load Temporary Add-on and pick `dist/firefox/manifest.json`. It's gone when Firefox restarts.
-- **Safari:** open `apple/Instead.xcodeproj` in Xcode and run the Instead scheme. Xcode runs the web build itself and copies in `dist/safari`. To run it on a phone, set a development team under Signing & Capabilities.
+- **Firefox:** open `about:debugging#/runtime/this-firefox`, choose Load Temporary Add-on and pick `dist/firefox/manifest.json`.
+- **Safari:** open `apple/Instead.xcodeproj` in Xcode and run the Instead scheme.
 
-After a change, rebuild and reload the extension from `chrome://extensions` or `about:debugging`.
-
-## Images
-
-The cover above, the link preview, the store images and the website's screenshots are all rendered from the built extension in headless Chrome by `npm run images`. It needs ffmpeg and Chrome, and only replaces an image when the new one looks different. `npm run images -- --all` renders every image regardless. It also renders the cover video for [jackbush.github.io](https://jackbush.github.io) when that repo sits next to this one (or `HOMEPAGE` says where it is), and skips it otherwise.
-
-A pre-commit hook re-renders them whenever a commit bumps the version in `version.xcconfig`, and adds the ones that changed to the commit. Turn it on once per clone:
+Every push to main publishes the website. To have the images re-render when a commit changes the version, run this once:
 
 ```bash
 git config core.hooksPath .githooks
 ```
 
-## Where things live
+## Where things are
 
-- `src/page/`: the suggestion page, which the extension opens and the website shows as its demo
-- `src/extension/`: the manifest, redirect rules, in-page watcher and settings page
-- `src/shared/`: what both use, including the suggestions, colour maths, fonts and icons
-- `website/`: the website and its privacy page
-- `apple/`: the Xcode project for the iPhone and Mac app
-- `scripts/`: the build, image renders and end-to-end test
-- `test/`: unit tests
-
-Each build copies its folders into one flat folder, so pages load files by bare name (`brand.css`, `./shared.js`).
+- `src/page/`: the suggestion page, used by the extension and the website
+- `src/extension/`: redirects and settings
+- `src/shared/`: suggestions, colours, fonts and icons
+- `website/`: the website
+- `apple/`: the iPhone, iPad and Mac app
 
 ## Licence
 
-MIT; see [LICENSE.md](LICENSE.md). The bundled fonts are under the SIL Open Font License (see [src/shared/fonts/README.md](src/shared/fonts/README.md)).
+[MIT](LICENSE.md), so fork it and make your own. The fonts are under the [SIL Open Font License](src/shared/fonts/README.md).

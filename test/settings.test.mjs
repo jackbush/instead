@@ -3,6 +3,7 @@
 // plus saveLists/getLists against a stub storage (loaded as a separate module instance).
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   PRESETS, DEFAULT_SITES, presetSites, redirectedSites, allowedPages, normaliseSite, normaliseException,
   originFor, siteFor, isException, exceptionFilter, siteRegex,
@@ -338,6 +339,11 @@ describe("presets and message pages", () => {
     assert.ok(DEFAULT_SITES.includes("reddit.com"));
     assert.ok(!DEFAULT_SITES.includes("bbc.com"));
   });
+  // Chrome turns the extension off on an update that asks for more access.
+  test("the manifest asks for the default sites and no others", () => {
+    const { host_permissions } = JSON.parse(readFileSync(new URL("../src/extension/manifest.json", import.meta.url), "utf8"));
+    assert.deepEqual([...host_permissions].sort(), DEFAULT_SITES.map((s) => `*://*.${s}/*`).sort());
+  });
   test("allowedPages without messages is the exceptions", () => {
     assert.deepEqual(allowedPages({ exceptions: ["a.com/x"], exceptionsOn: true, allowMessages: false }), ["a.com/x"]);
   });
@@ -419,8 +425,15 @@ describe("saveLists / getLists with a stub storage", () => {
     assert.deepEqual(await getLists(), DEFAULT_LISTS);
     assert.deepEqual(DEFAULT_LISTS, {
       sites: DEFAULT_SITES, otherSitesOn: false, exceptions: [], exceptionsOn: false, allowMessages: false,
-      packsOff: [], customOn: false, custom: [],
+      packsOff: [], customOn: false, custom: [], appearance: "auto",
     });
+  });
+  test("an appearance it doesn't know is auto", async () => {
+    const { getLists, saveLists } = await load();
+    for (const [given, kept] of [["auto", "auto"], ["dark", "dark"], ["light", "light"], ["sepia", "auto"]]) {
+      await saveLists({ appearance: given });
+      assert.equal((await getLists()).appearance, kept);
+    }
   });
   test("a switch never saved is on when its list has lines", async () => {
     const { getLists, saveLists } = await load();
@@ -455,6 +468,24 @@ describe("saveLists / getLists with a stub storage", () => {
     assert.equal(store.otherSitesOn, false);
     await saveLists({ sites: [...DEFAULT_SITES, ...NEWS], otherSitesOn: true });
     assert.equal(await keepFormerNewsPreset(), false, "or one with Custom already on");
+  });
+  test("a site added as a preset in 1.2.1 isn't redirected by the update if Custom was off", async () => {
+    const { getLists, saveLists, keepNewPresetsOff, redirectedSites } = await load();
+    await saveLists({ sites: [...DEFAULT_SITES, "pinterest.com", "a.com"], otherSitesOn: false });
+    await keepNewPresetsOff("1.2.0");
+    const lists = await getLists();
+    assert.deepEqual(lists.sites, [...DEFAULT_SITES, "a.com"]);
+    assert.deepEqual(redirectedSites(lists), DEFAULT_SITES);
+  });
+  test("it stays with Custom on, or once updated", async () => {
+    const { getLists, saveLists, keepNewPresetsOff } = await load();
+    const sites = [...DEFAULT_SITES, "pinterest.com"];
+    await saveLists({ sites, otherSitesOn: true });
+    await keepNewPresetsOff("1.2.0");
+    assert.deepEqual((await getLists()).sites, sites);
+    await saveLists({ sites, otherSitesOn: false });
+    for (const version of ["1.2.1", "1.3.0", "1.10.0", "2.0.0"]) await keepNewPresetsOff(version);
+    assert.deepEqual((await getLists()).sites, sites);
   });
 });
 
@@ -496,6 +527,14 @@ describe("syncFromApp with a stub extension", () => {
     const { syncFromApp, writes } = await load({ reply: { lists }, saved: lists });
     assert.equal(await syncFromApp(), true);
     assert.equal(writes(), 0);
+  });
+  test("tells the app about an interruption, only where there is one", async () => {
+    const safari = await load();
+    await safari.recordInApp("interruption", "reddit.com");
+    assert.deepEqual(safari.sent, [{ type: "event", kind: "interruption", site: "reddit.com" }]);
+    const chrome = await load({ permissions: ["storage"] });
+    await chrome.recordInApp("allow", "reddit.com");
+    assert.equal(chrome.sent.length, 0);
   });
   test("an app with nothing to say changes nothing", async () => {
     const { syncFromApp, writes } = await load({ reply: {} });

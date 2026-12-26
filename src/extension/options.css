@@ -4,10 +4,15 @@
 :root {
   /* --primary, --secondary, --ink and --line are in brand.css. */
   --pad: clamp(1.5rem, 6vw, 6rem);
-  --field: #fff;
+  --plain: #fff;
+  --shadow: var(--ink);
+  --glass: rgb(255 255 255 / 0.4);
+  --glass-edge: rgb(255 255 255 / 0.7);
   --check-gap: 0.85rem; /* between checkboxes, in a grid or stacked */
   --font: "Hanken Grotesk", system-ui, sans-serif;
 }
+
+:root.dark { --plain: #000; --shadow: #000; --glass: rgb(255 255 255 / 0.12); --glass-edge: rgb(255 255 255 / 0.25); }
 
 * { box-sizing: border-box; }
 
@@ -18,13 +23,12 @@ body {
   margin: 0;
   min-height: 100dvh;
   padding: var(--pad);
-  background: var(--ink);
+  background: var(--behind);
   color: var(--ink);
   font: 500 1rem/1.5 var(--font);
 }
 
-/* The page behind is ink, so browser bars match the text; the canvas falls
-   back to the primary if WebGL is unavailable. */
+/* The canvas falls back to the primary if WebGL is unavailable. */
 #bg {
   background: var(--primary);
   position: fixed;
@@ -36,7 +40,7 @@ body {
 
 main { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 44rem; }
 
-h1, h2 {
+h1, h2, h3 {
   margin: 0;
   font-family: Gloock, Georgia, serif;
   font-weight: 400;
@@ -52,7 +56,11 @@ h2 {
   line-height: 1.04;
 }
 
+h3 { font-size: 1.5rem; line-height: 1.04; }
+
 section + section { margin-top: clamp(2.25rem, 5vw, 3.25rem); }
+/* Closer than a new section, since it belongs to the one it's in. */
+.subsection { margin-top: 1.75rem; }
 /* As far from the bottom as the page's first line is from the top. */
 .help.support { margin: auto 0 0; padding-top: clamp(2.25rem, 5vw, 3.25rem); }
 
@@ -63,7 +71,7 @@ section + section { margin-top: clamp(2.25rem, 5vw, 3.25rem); }
 }
 .help a { color: inherit; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
 
-/* A checkbox drawn to match the fields: the real input sits invisibly over the box. */
+/* A drawn checkbox, in glass: the real input sits invisibly over the box. */
 .check {
   position: relative;
   display: flex;
@@ -87,12 +95,12 @@ section + section { margin-top: clamp(2.25rem, 5vw, 3.25rem); }
   place-items: center;
   width: 1.5rem;
   height: 1.5rem;
-  border: var(--line) solid var(--ink);
+  border: 1px solid var(--glass-edge);
   border-radius: 0.45rem;
-  background: var(--field);
+  background: var(--glass);
 }
 .check svg { width: 1rem; height: 1rem; fill: var(--primary); visibility: hidden; }
-.check input:checked + .box { background: var(--ink); }
+.check input:checked + .box { background: var(--ink); border-color: var(--ink); }
 .check input:checked + .box svg { visibility: visible; }
 .check input:focus-visible + .box { outline: 2px solid var(--ink); outline-offset: 3px; }
 .check input:disabled + .box { opacity: 0.6; }
@@ -101,21 +109,67 @@ section + section { margin-top: clamp(2.25rem, 5vw, 3.25rem); }
 .check + .check { margin-top: var(--check-gap); }
 
 /* The preset sites, ticked to redirect them, and the suggestion packs. */
+/* Two columns at most, as in the app. One when the page is too narrow to fit
+   the labels on one line in two. */
 .presets {
+  --column: 8.5rem;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(var(--column), 50% - 1rem), 1fr));
   gap: var(--check-gap) 1.5rem;
   margin: 1rem 0 1.75rem;
 }
+/* The packs have longer labels than the sites. */
+#packs { --column: 12rem; }
 .presets .check { margin: 0; }
+
+/* One choice of a few: a glass bar with a line between its segments, each a
+   radio button. The edge is a shadow so the chosen segment reaches it. */
+.segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin-top: 1rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
+}
+.segment { position: relative; cursor: pointer; }
+.segment + .segment { border-left: 1px solid color-mix(in oklab, var(--ink) 25%, transparent); }
+.segment input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.segment span {
+  display: block;
+  padding: 0.75rem 0.5rem;
+  font-weight: 600;
+  text-align: center;
+}
+.segment:hover input:not(:checked, :disabled) + span { background: color-mix(in oklab, var(--ink) 12%, transparent); }
+.segment input:checked + span { background: var(--ink); color: var(--primary); }
+/* Inside the segment, since the bar crops anything outside it. */
+.segment input:focus-visible + span::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+}
+.segment input:disabled + span { opacity: 0.6; }
 
 textarea {
   display: block;
   width: 100%;
   padding: 0.85rem 1.1rem;
-  border: var(--line) solid var(--ink);
+  border: 1px solid var(--glass-edge);
   border-radius: 1.1rem;
-  background: var(--field);
+  background: var(--glass);
   color: var(--ink);
   font: inherit;
   line-height: 1.6;
@@ -124,8 +178,9 @@ textarea {
 }
 #custom { max-height: 70dvh; overflow-y: auto; }
 textarea:disabled { opacity: 0.6; }
-textarea::placeholder { color: color-mix(in oklab, var(--ink) 60%, transparent); opacity: 1; }
-textarea[aria-invalid="true"] { border-style: dashed; }
+textarea::placeholder { color: color-mix(in oklab, var(--ink) 70%, transparent); opacity: 1; }
+/* In ink, because dashes in the glass edge's colour hardly show. */
+textarea[aria-invalid="true"] { border: var(--line) dashed var(--ink); }
 
 /* All bold text, in body copy and notes, uses one weight. */
 b, .note code { font-weight: 800; }
@@ -155,7 +210,7 @@ b, .note code { font-weight: 800; }
 }
 .note code { font-family: inherit; font-size: inherit; overflow-wrap: anywhere; }
 
-/* The access banner: an ink pill with a white button inset at its end,
+/* The access banner: an ink pill with a button inset at its end,
    centred in the page's top padding so the heading doesn't move. It sticks
    there, so it's seen wherever ticking a site brought it up. On a phone the
    pill is taller than the padding, and the padding grows to fit it. */
@@ -185,9 +240,9 @@ b, .note code { font-weight: 800; }
   font-weight: 600;
   text-wrap: pretty;
 }
-.banner .btn { flex: none; min-height: 2.25rem; padding: 0 1.1rem; font-size: 0.95rem; background: var(--field); }
-.banner .btn:hover { background: color-mix(in oklab, var(--field) 85%, var(--ink)); }
-.banner .btn:focus-visible { outline-color: var(--field); }
+.banner .btn { flex: none; min-height: 2.25rem; padding: 0 1.1rem; font-size: 0.95rem; background: var(--plain); }
+.banner .btn:hover { background: color-mix(in oklab, var(--plain) 85%, var(--ink)); }
+.banner .btn:focus-visible { outline-color: var(--plain); }
 
 
 .intro { margin-bottom: clamp(2.5rem, 6vw, 3.75rem); }
@@ -207,12 +262,12 @@ b, .note code { font-weight: 800; }
   background: var(--ink);
   color: var(--primary);
   font-weight: 600;
-  box-shadow: 0 6px 20px -8px color-mix(in oklab, var(--ink) 60%, transparent);
+  box-shadow: 0 6px 20px -8px color-mix(in oklab, var(--shadow) 60%, transparent);
 }
 .status[data-state="saving"] {
-  background: var(--field);
+  background: var(--plain);
   color: var(--ink);
-  box-shadow: inset 0 0 0 var(--line) var(--ink), 0 6px 20px -8px color-mix(in oklab, var(--ink) 40%, transparent);
+  box-shadow: inset 0 0 0 var(--line) var(--ink), 0 6px 20px -8px color-mix(in oklab, var(--shadow) 40%, transparent);
 }
 .status[data-state="error"]::before {
   content: "";

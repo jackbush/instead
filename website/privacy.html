@@ -59,8 +59,8 @@
 </head>
 <body>
   <canvas id="bg" aria-hidden="true"></canvas>
-  <div class="edge ink" data-edge="top"></div>
-  <div class="edge ink" data-edge="bottom"></div>
+  <div class="edge behind" data-edge="top"></div>
+  <div class="edge behind" data-edge="bottom"></div>
   <main>
     <h1>Privacy</h1>
     <p class="lede"><b>Instead</b> has no server. It collects no data, and sends nothing anywhere.</p>
@@ -69,8 +69,16 @@
     <p>Your settings: the sites to redirect, the pages that are always allowed, whether direct messages are allowed, which kinds of suggestion are turned off, and your own suggestions. They’re kept in your browser’s storage for extensions.</p>
     <p>If you’ve turned on syncing in your browser, the browser copies them to your other devices through your Google or Mozilla account, as it does for other extensions, under that company’s privacy policy. Instead never sees that copy.</p>
     <p>On iPhone, iPad and Mac, the Instead app keeps your settings and Safari’s extension reads them from it. The app keeps a copy in your own iCloud account so your devices have the same settings, under Apple’s privacy policy. Instead never sees that copy.</p>
-    <p>The apps you choose to block on iPhone and iPad stay on that device. Apple’s picker gives the app a token for each one, which it can’t read. When you’re let through to an app, it notes which one and when the 15&nbsp;minutes end, and deletes the note when they do.</p>
+    <p>The apps you choose to block on iPhone and iPad stay on that device. Apple’s picker gives the app a token for each one, which it can’t read. When you’re let through to an app, it notes which one and when the 15&nbsp;minutes end, and deletes the note when they do. When a blocked app opens, its name or its group’s is kept on the device until the next one, to show in “Allow&nbsp;…”. If you’ve turned on Trends, the app’s name is saved there too.</p>
     <p>When you use “Take me to&nbsp;…”, the extension notes the tab, the site and when the 15&nbsp;minutes end, so it can let that tab through. The note is deleted when the time runs out, when the tab closes, or when the browser quits.</p>
+
+    <h2>TestFlight</h2>
+    <p>If you got the app through TestFlight, Apple shows me the day you installed it, which version you have, and how many times you’ve used it and it’s crashed, but not your name or email address. If you send a crash report or feedback, I get that too, with some details about your device, and your email address if you add it.</p>
+
+    <h2>Trends</h2>
+    <p>Trends is in the iPhone, iPad and Mac app, and it’s off until you turn it on. It keeps a list of the times Instead got in your way: the site or app, the date and time, whether you went there anyway, and whether you were on an iPhone, iPad or Mac. It saves the site as it’s written on your list, never the page you were going to, and leaves out private windows in Safari.</p>
+    <p>The list is kept on your devices and, if you’re signed in, in your own iCloud account, where it’s encrypted, under Apple’s privacy policy. Instead never sees it.</p>
+    <p>You can export it as a CSV file, reset it, or stop Trends, all at the bottom of the Trends screen. Resetting or stopping deletes the list from that device and from iCloud. Your other devices delete their copies the next time you open Instead on them.</p>
 
     <h2>What the extension sees</h2>
     <ul>
@@ -85,7 +93,7 @@
     <h2>Questions</h2>
     <p>Open an issue on <a href="https://github.com/jackbush/instead/issues">GitHub</a>. The code is all there to read.</p>
 
-    <p class="updated">Updated 14 November 2026. <a href="./">Back to Instead</a></p>
+    <p class="updated">Updated 23 December 2026. <a href="./">Back to Instead</a></p>
   </main>
   <script src="privacy.js"></script>
 </body>

@@ -1,4 +1,5 @@
 import Foundation
+import WidgetKit
 
 /// What the app and its extensions share through the App Group. The app owns
 /// the Safari settings; the Safari extension fetches them through its native
@@ -17,6 +18,7 @@ nonisolated enum Shared {
     private static let savedAtKey = "savedAt"
     private static let joinedKey = "joined"
     private static let reportKey = "report"
+    private static let connectedKey = "safariConnected"
     private static let cloudKey = "settings"
 
     /// The saved settings, or nil until the app or the extension saves some.
@@ -55,6 +57,13 @@ nonisolated enum Shared {
         set { defaults.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: reportKey) }
     }
 
+    /// Whether Safari has ever had Instead on with every website allowed, which
+    /// tells access that has been lost from access never given.
+    static var safariConnected: Bool {
+        get { defaults.bool(forKey: connectedKey) }
+        set { defaults.set(newValue, forKey: connectedKey) }
+    }
+
     private struct Saved: Codable {
         var lists: Lists
         var savedAt: Date
@@ -71,6 +80,8 @@ nonisolated enum Shared {
         set {
             defaults.set(newValue.flatMap { try? JSONEncoder().encode($0.lists) }, forKey: listsKey)
             defaults.set(newValue?.savedAt, forKey: savedAtKey)
+            // The packs may have changed.
+            WidgetCenter.shared.reloadAllTimelines()
         }
     }
 
@@ -93,6 +104,7 @@ nonisolated struct Lists: Codable, Equatable {
     var packsOff: [String] = []
     var customOn = false
     var custom: [String] = []
+    var appearance = Appearance.auto
 
     init(sites: [String]) { self.sites = sites }
 
@@ -107,7 +119,13 @@ nonisolated struct Lists: Codable, Equatable {
         packsOff = try c.decodeIfPresent([String].self, forKey: .packsOff) ?? []
         customOn = try c.decodeIfPresent(Bool.self, forKey: .customOn) ?? false
         custom = try c.decodeIfPresent([String].self, forKey: .custom) ?? []
+        if let saved = try? c.decodeIfPresent(Appearance.self, forKey: .appearance) { appearance = saved }
     }
+}
+
+/// Whether the brand's colours are light, dark or the device's choice.
+nonisolated enum Appearance: String, Codable, CaseIterable {
+    case auto, light, dark
 }
 
 /// Whether the extension could redirect on every website when it last ran.
@@ -117,13 +135,14 @@ nonisolated struct Report: Codable, Equatable {
 }
 
 /// dist/app.json, which scripts/app-data.mjs writes from the same files the
-/// pages read: the background's params, the brand's colours for each hue,
-/// the site presets and the suggestion packs.
+/// pages read: the background's params, the brand's light and dark colours for
+/// each hue, the site presets and the suggestion packs.
 nonisolated struct AppData: Decodable {
     struct Param: Decodable { let min: Double; let max: Double; let value: Double }
-    struct Hue: Decodable { let gradient: [[Double]]; let primaryRGB: [Double]; let inkRGB: [Double] }
+    struct Colours: Decodable { let gradient: [[Double]]; let primaryRGB: [Double]; let inkRGB: [Double] }
+    struct Hue: Decodable { let light: Colours; let dark: Colours }
     struct Preset: Decodable { let name: String; let sites: [String]; let `default`: Bool? }
-    struct Pack: Decodable { let name: String; let items: [String] }
+    struct Pack: Decodable { let name: String; let label: String; let items: [String] }
 
     let params: [String: Param]
     let hues: [Hue]

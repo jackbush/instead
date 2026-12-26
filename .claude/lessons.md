@@ -4,3 +4,8 @@
 - Check bar tinting in iOS Simulator Safari, not Chrome. Headless Chrome can prove the colours are right but says nothing about what Safari's bars read. A probe page with loud colours (red/blue strips, yellow root, magenta theme-color) shows which source each bar uses.
 - What Safari reads, as measured: the topmost fixed element at each edge with a solid `background-color`, at least ~8px tall and fully on screen. Elements behind the canvas or content, thinner ones, part off-screen ones and ones with a `background-image` are skipped, and it falls back to the root background for both bars. It ignores `theme-color`.
 - It reads that colour once, when the element is added. Changing its colour or height does nothing, so a new colour needs a new element (`replaceWith` a clone).
+
+## Site presets
+- A new site in `PRESETS` starts unticked, always: no `default: true`, and nothing added to `host_permissions`. New host access makes Chrome turn the extension off for existing users until they accept it.
+- Check who already has the site on their list with Custom off. Making it a preset would start redirecting it, so an update has to take it off (`keepNewPresetsOff`).
+- Every list of checkboxes in settings is two columns at most. The sites have Custom last and on the left, so keep the number of sites even.

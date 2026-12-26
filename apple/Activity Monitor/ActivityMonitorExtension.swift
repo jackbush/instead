@@ -1,6 +1,6 @@
 import DeviceActivity
 
-/// Shields an app again when its 15 minutes let through end, and takes its
+/// Shields an app or a group again when its 15 minutes let through end, and takes its
 /// countdown down.
 class ActivityMonitorExtension: DeviceActivityMonitor {
 

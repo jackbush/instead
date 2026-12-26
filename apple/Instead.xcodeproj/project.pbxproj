@@ -85,6 +85,13 @@
 			remoteGlobalIDString = 0A1B2C3D0000000000000061;
 			remoteInfo = Countdown;
 		};
+		0A1B2C3D00000000000000A0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0A1B2C3D0000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0A1B2C3D0000000000000032;
+			remoteInfo = "Build dist";
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -163,6 +170,7 @@
 			membershipExceptions = (
 				CountdownWidget.swift,
 				Info.plist,
+				SuggestionWidget.swift,
 			);
 			target = 0A1B2C3D000000000000000A /* Instead */;
 		};
@@ -171,8 +179,18 @@
 			membershipExceptions = (
 				CountdownWidget.swift,
 				Info.plist,
+				SuggestionWidget.swift,
 			);
 			target = 0A1B2C3D000000000000002A /* Activity Monitor */;
+		};
+		0A1B2C3D0000000000000090 /* Exceptions for "Instead" folder in "Countdown" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Brand.swift,
+				Icons.xcassets,
+				Suggestion.swift,
+			);
+			target = 0A1B2C3D0000000000000061 /* Countdown */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -181,6 +199,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				0A1B2C3D0000000000000036 /* Exceptions for "Instead" folder in "Instead" target */,
+				0A1B2C3D0000000000000090 /* Exceptions for "Instead" folder in "Countdown" target */,
 			);
 			path = Instead;
 			sourceTree = "<group>";
@@ -235,9 +254,9 @@
 		0A1B2C3D000000000000006A /* Countdown */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				0A1B2C3D000000000000006B /* Exceptions for "Countdown" folder in "Countdown" target */,
 				0A1B2C3D000000000000006C /* Exceptions for "Countdown" folder in "Instead" target */,
 				0A1B2C3D000000000000006D /* Exceptions for "Countdown" folder in "Activity Monitor" target */,
+				0A1B2C3D000000000000006B /* Exceptions for "Countdown" folder in "Countdown" target */,
 			);
 			path = Countdown;
 			sourceTree = "<group>";
@@ -468,10 +487,11 @@
 			buildRules = (
 			);
 			dependencies = (
+				0A1B2C3D00000000000000A1 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				0A1B2C3D000000000000006A /* Countdown */,
 				0A1B2C3D0000000000000007 /* Shared */,
+				0A1B2C3D000000000000006A /* Countdown */,
 			);
 			name = Countdown;
 			packageProductDependencies = (
@@ -614,12 +634,11 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/app.json",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/icon-128.png",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "sh \"$SRCROOT/build-phases.sh\" files dist/app.json src/shared/icons/icon-128.png\n";
+			shellScript = "sh \"$SRCROOT/build-phases.sh\" files src/shared/icons/icon-128.png\n";
 		};
 		0A1B2C3D000000000000003E /* Copy shared files */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -658,10 +677,13 @@
 			);
 			outputPaths = (
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/icon-128.png",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/app.json",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/gloock-latin.woff2",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/hanken-grotesk-latin.woff2",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "sh \"$SRCROOT/build-phases.sh\" files src/shared/icons/icon-128.png\n";
+			shellScript = "sh \"$SRCROOT/build-phases.sh\" files src/shared/icons/icon-128.png dist/app.json src/shared/fonts/gloock-latin.woff2 src/shared/fonts/hanken-grotesk-latin.woff2\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -755,6 +777,11 @@
 			target = 0A1B2C3D0000000000000061 /* Countdown */;
 			targetProxy = 0A1B2C3D000000000000006F /* PBXContainerItemProxy */;
 		};
+		0A1B2C3D00000000000000A1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0A1B2C3D0000000000000032 /* Build dist */;
+			targetProxy = 0A1B2C3D00000000000000A0 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -763,10 +790,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Entitlements/ScreenTime.entitlements;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Entitlements/Shared.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Entitlements/App.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Entitlements/AppMac.entitlements;
 				"ENABLE_APP_SANDBOX[sdk=macosx*]" = YES;
 				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
+				"ENABLE_OUTGOING_NETWORK_CONNECTIONS[sdk=macosx*]" = YES;
+				"ENABLE_USER_SELECTED_FILES[sdk=macosx*]" = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Instead/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Instead;
@@ -801,10 +830,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Entitlements/ScreenTime.entitlements;
-				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Entitlements/Shared.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Entitlements/App.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Entitlements/AppMac.entitlements;
 				"ENABLE_APP_SANDBOX[sdk=macosx*]" = YES;
 				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
+				"ENABLE_OUTGOING_NETWORK_CONNECTIONS[sdk=macosx*]" = YES;
+				"ENABLE_USER_SELECTED_FILES[sdk=macosx*]" = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Instead/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Instead;
@@ -1080,7 +1111,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
@@ -1148,7 +1179,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
@@ -1168,6 +1199,7 @@
 		0A1B2C3D0000000000000064 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Entitlements/Shared.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Countdown/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Countdown;
@@ -1186,6 +1218,7 @@
 		0A1B2C3D0000000000000065 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Entitlements/Shared.entitlements;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Countdown/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Countdown;

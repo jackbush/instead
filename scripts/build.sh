@@ -48,10 +48,18 @@ for browser in chrome firefox safari; do
       m.permissions.push("nativeMessaging");
       m.host_permissions = m.optional_host_permissions;
       delete m.optional_host_permissions;
+      // The app opens this page to have the extension report its access
+      // (askExtensionToReport in AppModel.swift).
+      m.content_scripts = [{
+        matches: ["https://jackbush.github.io/instead/connect*"],
+        js: ["report.js"],
+        run_at: "document_end",
+      }];
     }
     fs.writeFileSync(file, JSON.stringify(m, null, 2) + "\n");
   ' "$out/manifest.json" "$browser"
 
+  [ "$browser" = safari ] || rm "$out/report.js"
   [ "$browser" = safari ] || (cd "$out" && zip -q -r -X "../instead-$browser.zip" .)
 done
 
